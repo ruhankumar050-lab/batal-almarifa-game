@@ -1,0 +1,9 @@
+{
+  "name": "batal-almarifa-game",
+  "version": "4.0.0",
+  "private": true,
+  "description": "بطل المعرفة 4.0 — single-file HTML game, developable source tree with an inliner build",
+  "scripts": {
+    "build": "node build.js"
+  }
+}

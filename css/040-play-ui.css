@@ -1,0 +1,10 @@
+
+/* 3.3: أثناء القتال كان زر «العودة إلى القائمة الرئيسية» وزر «الصوت» يغطيان جزءًا من السؤال والاختيارات؛ نصغّرهما وننقلهما إلى منتصف جانبي الحلبة */
+body.kg-playing #v3-core-back{top:50%!important;left:max(6px,env(safe-area-inset-left))!important;transform:translateY(-50%);padding:7px 9px!important;font-size:0!important;border-radius:12px!important;opacity:.86}
+body.kg-playing #v3-core-back::before{content:'↩ القائمة';font-size:12px;font-weight:800}
+body.kg-playing #baAudioRoot{top:50%!important;transform:translateY(-50%);right:max(6px,env(safe-area-inset-right))!important}
+body.kg-playing #baAudioToggle{font-size:0!important;padding:7px 10px!important;opacity:.86}
+body.kg-playing #baAudioToggle::before{content:'♫';font-size:17px}
+body.kg-playing #baAudioPanel{position:absolute;right:0;bottom:100%}
+/* 3.3: وضع الزجاجة لا يستخدم القوة الجبارة — كان زرها يظهر معطّلًا أثناء الهجمة فيوحي بأنه لا يعمل */
+body.core-duel-active #ultbtn{display:none!important}

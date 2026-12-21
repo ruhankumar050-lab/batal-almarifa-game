@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1c">
+<title>بطل المعرفة 4.0 — بنك أسئلة موسّع وأصوات أبطال محسّنة</title>
+<meta name="description" content="بطل المعرفة 4.0 — لعبة مراجعة الدراسات الاجتماعية والتاريخ للترم الأول من الرابع الابتدائي حتى الثاني الثانوي، ببنك أسئلة موسّع ومراجع على دروس المنهج.">
+<style>@@INCLUDE:css/010-base.css@@</style>
+</head>
+<body>
+<style id="v3-style">@@INCLUDE:css/020-v3-core.css@@</style>
+<style id="v5-royal">@@INCLUDE:css/030-v5-royal.css@@</style>
+<div id="v3-app"><div id="v3-content" aria-live="polite"></div></div>
+<button id="v3-core-back" type="button" data-action="return-core">↩ العودة إلى القائمة الرئيسية</button>
+
+<div id="safeProbe"></div>
+<div id="wrap">
+  <canvas id="cv" width="1280" height="720" tabindex="0" role="img" aria-label="ساحة القتال التعليمية: البطل في اليمين والخصم أمامه. الأسئلة وأشرطة الصحة تُعلن نصيًا."></canvas>
+  <div id="ui">
+
+    <div id="qbar" class="hidden">
+      <div id="qmeta"><span id="qunit"></span><span id="qnum"></span></div>
+      <div id="qtext"></div>
+      <img id="qimage" class="question-source-image hidden" alt="" decoding="async">
+      <div id="answers"></div>
+      <div id="timerwrap"><div id="timerfill"></div></div>
+    </div>
+
+    <div id="hud">
+      <div id="teambar" role="group" aria-label="حالة الفريقين"></div>
+      <div id="status" role="group" aria-label="شريط حالة القتال">
+        <div class="side" id="sideHero">
+          <div class="namerow"><span class="nm" id="heroname">البطل</span><span class="hp" id="herohpnum">100 / 100</span></div>
+          <div class="bar" id="herohpwrap" role="progressbar" aria-label="صحة البطل" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="herohp"></div></div>
+        </div>
+        <div id="center">
+          <div class="statline">
+            <span class="lv" id="levelv">الفصل 1</span>
+            <span class="ph" id="phasev">الحارس 1</span>
+            <span class="cb">كومبو <b id="combov">×0</b></span>
+            <span class="cb">ضربات <b id="hitsv">0</b></span>
+            <span class="sc">⭐ <b id="scorev">0</b></span>
+          </div>
+          <div id="powerwrap"><div id="powerfill"></div></div>
+          <div id="helps">
+            <button class="helpbtn" data-h="web" data-cost="25"><span class="ic">🕸️</span> شبكة العنكبوت <span class="c">25</span></button>
+            <button class="helpbtn" data-h="hulk" data-cost="50"><span class="ic">💪</span> سيبها على هالك <span class="c">50</span></button>
+            <button class="helpbtn" data-h="slow" data-cost="15"><span class="ic">⏳</span> خد وقتك <span class="c">15</span></button>
+          </div>
+          <div id="targetbar" class="hidden" role="group" aria-label="اختيار الخصم المستهدف"></div>
+          <button id="ultbtn" class="ultbtn" type="button" disabled aria-disabled="true"
+            aria-label="القوة الجبارة — تحتاج ٣ إجابات صحيحة">
+            <span class="uic" aria-hidden="true">⚡</span>
+            <span class="unm" id="ultname">القوة الجبارة</span>
+            <span class="uchg" id="ultchg">0 / 3</span>
+          </button>
+        </div>
+        <div class="side" id="sideEnemy">
+          <div class="namerow"><span class="nm" id="ename">العدو</span><span class="hp" id="ehpnum">1 / 1</span></div>
+          <div class="bar" id="ehpwrap" role="progressbar" aria-label="صحة الخصم" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="ehp"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="arenaStrip" class="hidden"></div>
+    <div id="srLive" class="sr-only" role="status" aria-live="polite"></div>
+    <div id="srAlert" class="sr-only" role="alert" aria-live="assertive"></div>
+    <div id="banner" class="hidden"></div>
+    <div id="toast" class="hidden"></div>
+    <div id="overlay" class="hidden"><div id="ovbox" class="ovbox"></div></div>
+
+  </div>
+</div>
+<script>@@INCLUDE:js/010-question-bank.js@@</script>
+
+<script id="v3-question-data" type="application/json">@@JSON:data/questions.js@@</script><script>@@INCLUDE:js/020-question-data-loader.js@@</script>
+
+<script id="ph3-a">@@INCLUDE:js/030-phase3-abilities-xp.js@@</script>
+<script id="ph3-b">@@INCLUDE:js/040-phase3-modes-bosses.js@@</script>
+<script id="batal-embedded-audio">@@INCLUDE:js/050-audio-assets.js@@</script>
+<script id="batal-extra-audio">@@INCLUDE:js/055-audio-assets-extra.js@@</script>
+<script id="batal-audio-runtime">@@INCLUDE:js/060-audio-bank.js@@</script>
+<script id="batal-audio-integration">@@INCLUDE:js/065-audio-integration.js@@</script>
+<style id="kg33-play-ui">@@INCLUDE:css/040-play-ui.css@@</style>
+<script id="kg33-play-ui-js">@@INCLUDE:js/070-play-ui.js@@</script>
+
+<script id="three-r160">@@INCLUDE:vendor/three-r160.js@@</script>
+<script id="batal-hulk-lib">@@INCLUDE:js/080-hulk-model-lib.js@@</script>
+<script>@@INCLUDE:js/085-glb-loader.js@@</script>
+<script type="text/plain" id="batal-win-audio">@@RAW:assets/audio/win.mp3@@</script>
+<script type="text/plain" id="batal-glbd-arab1">@@RAW:assets/models/arab1.glb@@</script>
+<script type="text/plain" id="batal-glbd-arab2">@@RAW:assets/models/arab2.glb@@</script>
+<script type="text/plain" id="batal-glbd-barb">@@RAW:assets/models/barb.glb@@</script>
+<script type="text/plain" id="batal-glbd-horse">@@RAW:assets/models/horse.glb@@</script>
+<script type="text/plain" id="batal-glbd-mehmed">@@RAW:assets/models/mehmed.glb@@</script>
+<script type="text/plain" id="batal-glbd-salah">@@RAW:assets/models/salah.glb@@</script>
+<script type="text/plain" id="batal-glbd-salah_lo">@@RAW:assets/models/salah_lo.glb@@</script>
+<script type="text/plain" id="batal-glbd-flash">@@RAW:assets/models/flash.glb@@</script>
+<script type="text/plain" id="batal-glbd-flash_lo">@@RAW:assets/models/flash_lo.glb@@</script>
+<script type="text/plain" id="batal-glbd-goblin">@@RAW:assets/models/goblin.glb@@</script>
+<script type="text/plain" id="batal-glbd-mehmed_lo">@@RAW:assets/models/mehmed_lo.glb@@</script>
+<script id="batal-entry-mehmed">@@INCLUDE:js/090-voice-entry-mehmed.js@@</script>
+<script id="batal-call-salah">@@INCLUDE:js/091-voice-call-salah.js@@</script>
+<script id="batal-call-qutuz">@@INCLUDE:js/092-voice-call-qutuz.js@@</script>
+<script id="batal-call-baybars">@@INCLUDE:js/093-voice-call-baybars.js@@</script>
+<script id="batal-call-tashfin">@@INCLUDE:js/094-voice-call-tashfin.js@@</script>
+<script id="batal-call-tariq">@@INCLUDE:js/095-voice-call-tariq.js@@</script>
+<script id="batal-call-mehmed">@@INCLUDE:js/096-voice-call-mehmed.js@@</script>
+<script id="batal-call-osman">@@INCLUDE:js/097-voice-call-osman.js@@</script>
+<script id="batal-call-alparslan">@@INCLUDE:js/098-voice-call-alparslan.js@@</script>
+<script type="text/plain" id="batal-glbd-hulk_lo">@@RAW:assets/models/hulk_lo.glb@@</script>
+<script type="text/plain" id="batal-glbd-hulk">@@RAW:assets/models/hulk.glb@@</script>
+<script type="text/plain" id="batal-glbd-superman_lo">@@RAW:assets/models/superman_lo.glb@@</script>
+<script type="text/plain" id="batal-glbd-superman">@@RAW:assets/models/superman.glb@@</script>
+<script type="text/plain" id="batal-glbd-spider_lo">@@RAW:assets/models/spider_lo.glb@@</script>
+<script type="text/plain" id="batal-glbd-spider">@@RAW:assets/models/spider.glb@@</script>
+<script type="text/plain" id="batal-glbd-venom_lo">@@RAW:assets/models/venom_lo.glb@@</script>
+<script type="text/plain" id="batal-glbd-venom">@@RAW:assets/models/venom.glb@@</script>
+<script type="text/plain" id="batal-glbd-thanos_lo">@@RAW:assets/models/thanos_lo.glb@@</script>
+<script type="text/plain" id="batal-glbd-thanos">@@RAW:assets/models/thanos.glb@@</script>
+<script type="text/plain" id="batal-glbd-joker_lo">@@RAW:assets/models/joker_lo.glb@@</script>
+<script type="text/plain" id="batal-glbd-joker">@@RAW:assets/models/joker.glb@@</script>
+<script type="text/plain" id="batal-glbd-batman_lo">@@RAW:assets/models/batman_lo.glb@@</script>
+<script type="text/plain" id="batal-glbd-batman">@@RAW:assets/models/batman.glb@@</script>
+<script type="text/plain" id="batal-glbd-ironman">@@RAW:assets/models/ironman.glb@@</script>
+<script type="text/plain" id="batal-glbd-thor">@@RAW:assets/models/thor.glb@@</script>
+<script type="text/plain" id="batal-glbd-hammer">@@RAW:assets/models/hammer.glb@@</script>
+<script type="text/plain" id="batal-glbd-goku">@@RAW:assets/models/goku.glb@@</script>
+<script type="text/plain" id="batal-glbd-vegeta">@@RAW:assets/models/vegeta.glb@@</script>
+<script id="batal-r3d">@@INCLUDE:js/100-r3d-engine.js@@</script>
+<script id="batal-fx-phase3">@@INCLUDE:js/110-fx-quality.js@@</script>
+<script type="text/plain" id="batal-map-stadium">@@RAW:assets/maps/stadium.glb@@</script>
+<script type="text/plain" id="batal-map-geonosis">@@RAW:assets/maps/geonosis.glb@@</script>
+<script type="text/plain" id="batal-map-arena">@@RAW:assets/maps/arena.glb@@</script>
+<script id="ph4-a">@@INCLUDE:js/120-ph4-clips.js@@</script>
+<script id="ph4-b">@@INCLUDE:js/121-ph4-world.js@@</script>
+<script id="ph4-c">@@INCLUDE:js/122-ph4-session.js@@</script>
+<script id="ph4-d">@@INCLUDE:js/123-ph4-menu-bridge.js@@</script>
+<script id="ph4-e">@@INCLUDE:js/124-ph4-arena.js@@</script>
+<script id="v5-net">@@INCLUDE:js/130-net.js@@</script>
+<script id="v5-upgrades">@@INCLUDE:js/140-upgrades.js@@</script>
+<script id="v5-online">@@INCLUDE:js/150-online.js@@</script>
+<style id="v7-final-css">@@INCLUDE:css/050-final.css@@</style>
+<script id="v7-final">@@INCLUDE:js/160-final.js@@</script>
+</body>
+</html>
+
+
