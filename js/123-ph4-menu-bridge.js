@@ -99,7 +99,8 @@
     switch (a) {
       case 'hub-duel': if (!c.requireProfile()) return true; {
         const hero = (app.hubPreset && app.hubPreset.hero) || 'thor';
-        PH4.start({ map: 'arena', hero, cam: 'shoulder', rows: [], duel: { enemy: (app.duelEnemy || 'superman'), difficulty: (app.duelDiff || 'medium') }, onExit: res => { app.notice = res ? (res.win ? 'كسبت النزال!' : 'خسرت النزال — جرّب تاني.') : ''; try { c.render(); } catch (e) { } window.scrollTo(0, 0); } });
+        const duelRoot = document.getElementById('v3-app'); duelRoot && duelRoot.classList.add('v3-hidden');   /* نخفي واجهة القوائم زي launch() بالظبط */
+        PH4.start({ map: 'arena', hero, cam: 'shoulder', rows: [], duel: { enemy: (app.duelEnemy || 'superman'), difficulty: (app.duelDiff || 'medium') }, onExit: res => { duelRoot && duelRoot.classList.remove('v3-hidden'); app.notice = res ? (res.win ? 'كسبت النزال!' : 'خسرت النزال — جرّب تاني.') : ''; try { c.render(); } catch (e) { } window.scrollTo(0, 0); } });
         return true;
       }
       case 'hub-adv': if (!c.requireProfile()) return true; app.hubPreset = { mode: 'adv' }; app.advScope = false; app.screen = 'adv-hub'; app.stack = ['hub']; renderAdv(); return true;
