@@ -20,7 +20,7 @@
   const greetedThisRound = new Set();
   const history = new Set(['salah','qutuz','baybars','mehmed','osman','alparslan','tariq','tashfin']);
   const song = new Audio(audioSrc('audio/Batal-Almaarifa-song-final.mp3'));
-  song.preload = 'metadata';
+  song.preload = 'none';   /* الأغنية بتتحمّل عند أول تشغيل، مش مع فتح الصفحة */
   song.loop = false;
 
   function soundAllowed() {
@@ -408,6 +408,7 @@
     if (song.paused) {
       if (song.ended) song.currentTime = 0;
       song.volume = masterMuted ? 0 : musicVolume;
+      try { if (song.preload === 'none') song.preload = 'auto'; } catch (e) { }
       song.play().then(syncControls).catch(err => console.warn('Song playback blocked:', err && err.message));
     } else { song.pause(); syncControls(); }
   });

@@ -59,7 +59,15 @@
     PH4._css(); AU.on = !(window.localStorage && localStorage.getItem('ph4_mute') === '1');
     const map = PH4.MAPS[opts.map || 'stadium']; const root = document.createElement('div'); root.id = 'ph4'; root.innerHTML = HUD; document.body.appendChild(root); document.body.classList.add('ph4-on');
     const S = { opts, map, root, state: 'loading', t: 0, hero: null, enemies: [], score: { c: 0, w: 0, def: 0, byLesson: {} }, Q: null, res: null, cam: { mode: opts.cam || 'shoulder', yaw: 0, pitch: -.12, dist: 1, shake: 0 }, cdt: {}, rows: (opts.rows || []).filter(r => r && Array.isArray(r.options) && r.options.length >= 2), order: [], ptr: 0, fx: [], flashT: 0, caps: [], ended: false, clusters: [], keys: {}, acc: 0 };
-    PH4._setS(S); S.root.querySelector('#ph4cap').textContent = 'جارٍ تحميل العالم ثلاثي الأبعاد…'; S.root.querySelector('#ph4cap').classList.add('on');
+    PH4._setS(S);
+    const _capEl = S.root.querySelector('#ph4cap');
+    /* مؤشر تحميل واضح: نسبة + نص لكل مرحلة (الخريطة والموديلات بتنزل عند الطلب) */
+    const setCap = (pct, txt) => { try { _capEl.innerHTML = '<div style="min-width:min(78vw,340px);text-align:center">' +
+      '<b style="display:block;font-size:15px;margin-bottom:8px">' + txt + '</b>' +
+      '<div style="height:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden">' +
+      '<i style="display:block;height:100%;width:' + pct + '%;background:linear-gradient(90deg,#ffd166,#3ee08f);transition:width .25s"></i></div>' +
+      '<small style="display:block;margin-top:6px;opacity:.8">' + pct + '%</small></div>'; } catch (e) { } };
+    setCap(4, 'بحمّل الحلبة…'); _capEl.classList.add('on');
     try {
       const canvas = $('canvas.ph4c', root); const tier = (window.BQ && typeof BQ.tier === 'number') ? BQ.tier : 1;
       S.tier = tier; S.renderer = new T.WebGLRenderer({ canvas, antialias: tier >= 2, powerPreference: 'high-performance', alpha: false, precision: (tier <= 0 && !window.__NOOPT) ? 'mediump' : 'highp' });
@@ -70,12 +78,12 @@
       PH4._setupLights(S.scene, map.story.mood);
       const g = await PH4._loadMapGLB(map.id); S.mapObj = g.scene; S.scene.add(S.mapObj); S.mapObj.updateMatrixWorld(true);
       S.mapObj.traverse(o => { if (o.isMesh) { o.frustumCulled = true; if (o.material && o.material.map) o.material.map.anisotropy = 4; } });
-      await PH4.layoutMap(S);
-      const hk = opts.hero || 'spider'; S.hero = makeHero(S, await PH4.loadHero(hk)); S.scene.add(S.hero.A.holder); applyMidSel(S, opts.mid || 0);
+      await PH4.layoutMap(S); setCap(45, 'بجهّز الحلبة…');
+      const hk = opts.hero || 'spider'; setCap(62, 'بحمّل بطلّك…'); S.hero = makeHero(S, await PH4.loadHero(hk)); S.scene.add(S.hero.A.holder); applyMidSel(S, opts.mid || 0); setCap(85, 'بحمّل الخصوم…');
       if (map.id === 'stadium') { PH4._buildCrowd(S, S.mapObj, tier <= 0 ? 700 : (tier >= 2 ? 2600 : 1500)); PH4._buildMatch(S); }
       await buildStory(S); try { buildCover(S); } catch (e) { console.warn('cover', e); } PH4._optimize(S);
     } catch (e) { console.warn('PH4 start failed', e); S.root.querySelector('#ph4cap').textContent = 'تعذر تشغيل وضع 3D على هذا الجهاز: ' + (e && e.message || e); S.state = 'failed'; setTimeout(() => PH4.stop(), 3500); return S; }
-    bind(S); resize(S); S.state = S.duelOn ? 'play' : 'intro'; S.introT = 0; S.root.querySelector('#ph4cap').classList.remove('on'); updateHudStatic(S);
+    setCap(100, 'جاهز!'); bind(S); resize(S); S.state = S.duelOn ? 'play' : 'intro'; S.introT = 0; setTimeout(() => { try { _capEl.classList.remove('on'); } catch (e) { } }, 260); updateHudStatic(S);
     try { if (!S.duelOn && /^(salah|qutuz|baybars|mehmed|osman|alparslan|tariq|tashfin)$/.test(opts.hero || '') && opts.entrance !== false && window.WFX && WFX.horse3dPrewarm) { WFX.horse3dPrewarm(); S._entWait = performance.now(); S.state = 'entrWait'; } } catch (e) { }
     if (S.duelOn) {
       const H = S.hero, e = S.enemies[0];

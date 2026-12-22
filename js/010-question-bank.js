@@ -344,12 +344,14 @@ const SPEECH = {
   "venom_pain": PAIN_BANK["mon_4"],
   "historical_warcry": "assets/audio/051.mp3"
 }
-  const files = Object.fromEntries(Object.entries(SOURCES).map(([k,src]) => [k, new Audio(src)]));
-  const speechFiles = Object.fromEntries(Object.entries(SPEECH).map(([k,src]) => [k, new Audio(src)]));
-  const painFiles = Object.fromEntries(Object.entries(PAIN_BANK).map(([k,src]) => [k, new Audio(src)]));
+  /* تحميل كسول: مفيش أي ملف صوت بينزل قبل أول تشغيل فعلي (كان بينزّل ~١ ميجا مع أول فتح للصفحة) */
+  const mkAudio = src => { const a = new Audio(src); try { a.preload = 'none'; } catch (e) { } return a; };
+  const files = Object.fromEntries(Object.entries(SOURCES).map(([k,src]) => [k, mkAudio(src)]));
+  const speechFiles = Object.fromEntries(Object.entries(SPEECH).map(([k,src]) => [k, mkAudio(src)]));
+  const painFiles = Object.fromEntries(Object.entries(PAIN_BANK).map(([k,src]) => [k, mkAudio(src)]));
   let enabled=true, volume=.78, musicOn=false, sfxOn=true, ready=false, active=[];
   const voiceKinds=['goku','vegeta','spider','black','hulk','thor','ironman','batman','superman','venom','thanos','goblin','joker','doom','flash','magneto','sold','pistol','rifle','knife','salah','qutuz','baybars','mehmed','osman','alparslan','tariq','tashfin'];
-  function init(){ if(ready){active.forEach(a=>{try{a.load()}catch(e){}});return;} ready=true; Object.values(files).forEach(a=>{a.preload='auto';a.volume=0;try{a.load()}catch(e){}}); }
+  function init(){ ready = true; }   /* كان هنا تحميل مسبق لكل الأصوات — اتشال؛ كل صوت بيتحمّل عند أول تشغيله */
   function keyFor(name){
     if(!name) return 'click';
     if(/laser|beam|lightning|electric|bolt|thunder|energy|sonic|stone/i.test(name)) return 'laser';
