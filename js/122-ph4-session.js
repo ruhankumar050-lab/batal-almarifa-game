@@ -945,8 +945,8 @@ bool _bvhIntersectFirstHit(
     addObj(S, { m: sl, t: 0, life: .16, kind: 'slashfx', update(dt) {
       const k = this.t / this.life; const ang = Math.random() * PI;
       sl.position.copy(P); sl.rotation.set(ang * .3, ang, ang * .7);
-      sl.scale.setScalar((1.0 + k * 1.35) * power);
-      sl.material.opacity = .95 * (1 - k);
+      sl.scale.set((1.15 + k * 1.05) * power, (.10 + k * .06) * power, 1);   /* شقّ رفيع مسطّح مش مربع أبيض بيغطّي الكادر */
+      sl.material.opacity = .85 * (1 - k);
     } });
     const n = Math.round(7 + 5 * power);
     for (let i = 0; i < n; i++) {
@@ -957,8 +957,8 @@ bool _bvhIntersectFirstHit(
       addObj(S, { m, t: 0, life: rnd(.22, .42), kind: 'spark', v, update(dt) {
         this.v.y -= 20 * dt;
         m.position.copy(P).addScaledVector(this.v, this.t);
-        const len = Math.max(.08, this.v.length() * .055);
-        m.scale.set(.038, len, .038);
+        const len = Math.max(.12, this.v.length() * .075);
+        m.scale.set(.055, len, .055);
         m.quaternion.setFromUnitVectors(_UPV, this.v.clone().normalize());
         m.material.opacity = clamp(1 - this.t / this.life, 0, 1);
       } });
@@ -966,7 +966,7 @@ bool _bvhIntersectFirstHit(
     /* شظايا صغيرة تقع على الأرض */
     for (let i = 0; i < Math.round(2 + power); i++) {
       const m = new T.Mesh(new T.BoxGeometry(1, 1, 1), mat('#6b6257', false, .95));
-      m.scale.set(rnd(.05, .12) * power, rnd(.04, .09) * power, rnd(.05, .12) * power);
+      m.scale.set(rnd(.08, .18) * power, rnd(.06, .14) * power, rnd(.08, .18) * power);
       m.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
       const v = new V3(rnd(-4, 4), rnd(2.5, 7), rnd(-4, 4));
       addObj(S, { m, t: 0, life: rnd(.45, .8), kind: 'debris', v, update(dt) {
@@ -977,7 +977,7 @@ bool _bvhIntersectFirstHit(
     /* حلقة صدمة صغيرة في مستوى الضربة */
     const rg = new T.Mesh(_ringGeo, mat(C, true, .55)); rg.renderOrder = 7;
     rg.position.copy(P); rg.rotation.x = -PI / 2;
-    addObj(S, { m: rg, t: 0, life: .22, kind: 'ihit', update(dt) { const k = this.t / this.life; rg.scale.setScalar((.18 + k * .85) * power); rg.material.opacity = .6 * (1 - k); } });
+    addObj(S, { m: rg, t: 0, life: .22, kind: 'ihit', update(dt) { const k = this.t / this.life; rg.scale.setScalar((.25 + k * .85) * power); rg.material.opacity = .6 * (1 - k); } });
   }
   PH4.impactFx = impactFx;
   function damageEnemy(S, e, dmg, opts) {
@@ -2334,16 +2334,16 @@ PH4.cycleMid = () => { const S = PH4.session(); S && cycleMid(S); };
 
 /*THOR*/
 /* ===== مطرقة ثور (mjolnir GLB حقيقي): في اليد اليمنى، تُرمى وتعود عند مهارة «رمية المطرقة»، وصواعق «عاصفة الرعد» ===== */
-const HAM_S = .055, HAM_PIV = new V3(0, -5.0, 0);
+const HAM_S = .055, HAM_PIV = new V3(0, 0, 0);   /* المقبض في أصل المجسّم الإجرائي، فمركز الإزاحة صفر */
 let HAM_K = 0;   /* معامل تحجيم المطرقة المحسوب من حجم المجسّم نفسه (٠.٥٢ م) — يُستخدم للمحمولة والمُرمية معًا */
 let _hamP = null;
 /* ===== Mjolnir: رأس بلوك ضخم بزوايا حادة + مقبض قصير سميك بلفّ جلد + حلقة وشنطة جلد ===== */
 function mjolnirMesh() {
   const g = new T.Group();
-  const steel = new T.MeshStandardMaterial({ color: '#cfd6de', metalness: .38, roughness: .34 });
-  const edge = new T.MeshStandardMaterial({ color: '#9aa4ae', metalness: .45, roughness: .42 });
+  const steel = new T.MeshStandardMaterial({ color: '#5e6a77', metalness: .62, roughness: .42 });
+  const edge = new T.MeshStandardMaterial({ color: '#c2ccd8', metalness: .70, roughness: .24 });
   const leather = new T.MeshStandardMaterial({ color: '#3b2517', roughness: .92, metalness: .05 });
-  const glow = new T.MeshBasicMaterial({ color: '#8fc4ff' });
+  const glow = new T.MeshBasicMaterial({ color: '#dcecff' });
   /* الرأس: بلوك مستطيل + حواف بارزة */
   const HX = .46, HY = .30, HZ = .27;
   const head = new T.Mesh(new T.BoxGeometry(HX, HY, HZ), steel); head.position.y = .20; g.add(head);
@@ -2356,7 +2356,7 @@ function mjolnirMesh() {
   /* نقوش على وش الرأس */
   for (let i = 0; i < 3; i++) { const r = new T.Mesh(new T.BoxGeometry(.02, .11, .012), glow); r.position.set(-.06 + i * .06, .20, HZ / 2 + .004); g.add(r); }
   /* المقبض: قصير وسميك */
-  const handle = new T.Mesh(new T.CylinderGeometry(.034, .040, .30, 12), edge); handle.position.y = -.04; g.add(handle);
+  const handle = new T.Mesh(new T.CylinderGeometry(.042, .050, .32, 12), edge); handle.position.y = -.04; g.add(handle);
   /* لفّ جلد على المقبض */
   for (let i = 0; i < 6; i++) { const w = new T.Mesh(new T.TorusGeometry(.036, .009, 6, 14), leather); w.rotation.x = PI / 2; w.position.y = -.19 + i * .052; g.add(w); }
   /* حلقة التعليق + شنطة جلد */
@@ -2379,10 +2379,10 @@ async function attachHammer(A) {
   const hq = new T.Quaternion(), hq2 = new T.Quaternion(), hs = new V3(), hp = new V3(), fp = new V3();
   hand.matrixWorld.decompose(hp, hq, hs); fp.setFromMatrixPosition(fore.matrixWorld); A.holder.getWorldQuaternion(hq2);
   const ldW = hp.clone().sub(fp).normalize(), ld = ldW.clone().applyQuaternion(hq.clone().invert());
-  const dY = new V3(0, -.88, .48).normalize().applyQuaternion(hq2), fw = new V3(0, 0, 1).applyQuaternion(hq2); fw.addScaledVector(dY, -fw.dot(dY)).normalize();
+  const dY = new V3(0, .90, .44).normalize()   /* الرأس لأعلى: حمل بطولي واضح بدل ما الرأس يقع عند الركبة */.applyQuaternion(hq2), fw = new V3(0, 0, 1).applyQuaternion(hq2); fw.addScaledVector(dY, -fw.dot(dY)).normalize();
   const dZ = new V3().crossVectors(fw, dY).normalize(), M = new T.Matrix4().makeBasis(fw, dY, dZ), qw = new T.Quaternion().setFromRotationMatrix(M);
   const wrap = mkHammer(src); wrap.quaternion.copy(hq.clone().invert().multiply(qw));
-  if (!HAM_K) { try { const bb = new T.Box3().setFromObject(src), sz = new V3(); bb.getSize(sz); const mx = Math.max(sz.x, sz.y, sz.z) || 1; HAM_K = .52 / mx; } catch (e) { HAM_K = HAM_S; } }   /* طول المطرقة الحقيقي ٥٢ سم */
+  if (!HAM_K) { try { const bb = new T.Box3().setFromObject(src), sz = new V3(); bb.getSize(sz); const mx = Math.max(sz.x, sz.y, sz.z) || 1; HAM_K = ((A.cfg.h || 2) * .62) / mx; } catch (e) { HAM_K = HAM_S; } }   /* مقياس بطولي */
   const kk = HAM_K / (hs.x || 1);
   wrap.scale.setScalar(kk); wrap.position.copy(ld).multiplyScalar(.055 / (hs.x || 1));
   hand.add(wrap); A.__ham = { wrap, src, hand };
