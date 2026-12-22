@@ -353,7 +353,7 @@
     }
     const nw = _now(), dtw = clamp(nw - (p._cwT || nw), 0, .1); p._cwT = nw;
     if (id !== p._cid) { p._cid = id; if (id) p._cw = dead ? Math.min(p._cw || 0, .3) : Math.min(p._cw || 0, .2); }
-    p._cw = (p._cw || 0) + (wt - (p._cw || 0)) * (1 - Math.exp(-dtw * (dead ? 25 : 16)));
+    p._cw = (p._cw || 0) + (wt - (p._cw || 0)) * (1 - Math.exp(-dtw * (dead ? 18 : 9)));   /* تدرّج أطول = انتقال ناعم لا قطع */
     if (p._cinst) p._cw = wt;
     if (!id || p._cw < .004) { if (!id) p._cw = 0; return D; }
     const c = clipGet(id), S = clipSample(c, t, loop), w = clamp(p._cw, 0, 1);

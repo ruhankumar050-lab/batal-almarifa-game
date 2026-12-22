@@ -789,7 +789,13 @@ bool _bvhIntersectFirstHit(
     if (S._autoQ && S.t >= S._autoQ && !S.res && S.hero.en < 10) { S._autoQ = 0; S._autoQLast = S.t; startQuestion(S, null, true); updateHudLive(S); return; }
     updateHero(S, wdt); updateEnemies(S, wdt); updateBolts(S, wdt); if (!window.__NOOPT) enemyLOD(S); updateEncounter(S, dt); updateHudLive(S);
     updatePending(S, wdt); try { PH4._skDrive(S, wdt); PH4._skUpdate(S, wdt); } catch (e) { console.warn('skills', e); } try { updateDebug(S); } catch (e) { }
-    if (H.strikeT != null && H.strikeT >= 0) { H.strikeT += wdt; const p = H.A.p, dur = H.strikeDur || .4; p.actT = clamp(H.strikeT / dur, 0, 1); if (H.strikeT > dur + .04) { H.strikeT = -1; p.act = null; p.hand = null; } }
+    if (H.strikeT != null && H.strikeT >= 0) {
+      /* استعداد قصير (anticipation) ثم تنفيذ، مع إبقاء وضعية النهاية لحظة (follow-through) */
+      H.strikeT += wdt; const p = H.A.p, dur = H.strikeDur || .4;
+      const u = clamp(H.strikeT / dur, 0, 1), ant = clamp(H.strikeT / .07, 0, 1);
+      p.actT = u * (.14 + .86 * ant);
+      if (H.strikeT > dur + .04) { H.strikeT = -1; H.followT = .14; p.actT = 1; }
+    } else if (H.followT > 0) { H.followT -= wdt; if (H.followT <= 0) { H.followT = 0; H.A.p.act = null; H.A.p.hand = null; } }
     if (H.dodgeT > 0) H.dodgeT -= wdt;
     if (H.stepT == null) H.stepT = 0;
     if (H.onGround && H.mode === 'ground') { const spd2 = Math.hypot(H.vel.x, H.vel.z); if (spd2 > 1.6) { H.stepT -= wdt * (0.8 + spd2 / 6); if (H.stepT <= 0) { H.stepT = .36; AU.on && PH4._auBurst('step', H.A.key); } } }
@@ -889,8 +895,10 @@ bool _bvhIntersectFirstHit(
       p.act = H.guardT < .16 ? 'guard' : 'guardHold';
       p.actT = H.guardT < .16 ? clamp(H.guardT / .16, 0, 1) : clamp((H.guardT - .16) / .3, 0, 1);
       if (H.en <= 0) { endGuard(S); flashMsg(S, 'نفدت الطاقة — انتهى الصدّ'); }
-    } else if ((S.res && S.res.kind === 'heroAtk') || (H.strikeT != null && H.strikeT >= 0)) { /* الضربة/القدرة تدير الوضعية */ } else { p.act = null; }
+    } else if ((S.res && S.res.kind === 'heroAtk') || (H.strikeT != null && H.strikeT >= 0) || H.followT > 0) { /* الضربة/القدرة تدير الوضعية */ } else { p.act = null; }
     PH4.applyPose(A);
+    /* تنفّس خفيف في الوقوف: يكسر جمود الوقفة بلا حركة إضافية */
+    if (H.mode === 'ground' && H.onGround && !H.guard && H.strikeT < 0 && !(H.followT > 0)) { H._ph0 = H._ph0 == null ? Math.random() * 6.28 : H._ph0; const br = Math.sin(S.t * 1.7 + H._ph0) * .012; if (A.tilt) A.tilt.position.y = A.pivY + br; }
   }
 
   /* v6-3d: قتال يدوي — ضربات، مراوغة، قدرات لكل بطل، طاقة موحدة */
@@ -925,6 +933,10 @@ bool _bvhIntersectFirstHit(
     if (lethal) hs = Math.max(hs, .16);
     S._hs = Math.max(S._hs || 0, hs);
     e.hp = Math.max(0, e.hp - dmg); e.flash = .3;
+    /* رد فعل الإصابة: اتجاه الضربة + قطع استعداد العدو (تبادل الضربات يُحسّ) */
+    { const hx = S.hero.pos.x - e.pos.x, hz = S.hero.pos.z - e.pos.z, hl = Math.hypot(hx, hz) || 1;
+      e.hitDir = { x: hx / hl, z: hz / hl }; e.hitTN = dmg >= 120 ? .46 : .32; e.hitT = e.hitTN;
+      if (e.windup != null) { e.windup = null; e.atkCd = Math.max(e.atkCd || 0, .9); floatText(S, 'انقطع!', 'info'); } }
     if (!opts.noGore) { goreOnEnemyHit(S, e, dmg, opts); goreMaybeThrow(S, e, opts); }
     const dx = e.pos.x - S.hero.pos.x, dz = e.pos.z - S.hero.pos.z, L = Math.hypot(dx, dz) || 1; const kb = opts.knock != null ? opts.knock : (e.boss ? .5 : 2.2);
     e.pos.x += dx / L * kb; e.pos.z += dz / L * kb;
@@ -936,11 +948,35 @@ bool _bvhIntersectFirstHit(
     if (PH4._auVoice && S.t - (e.vT || -9) > .6) { e.vT = S.t; PH4._auVoice(foeVoice(S, e), e.hp <= 0 ? 'painHeavy' : (dmg >= 150 ? 'painHeavy' : 'pain'), .8); }
     if (e.boss) maybeBossPhase(S, e);
     if (e.hp <= 0) killEnemy(S, e);
+    else if (opts.launch && !(e.downT > 0)) launchEnemy(S, e, opts.launch);
     else if (opts.knockdown && !(e.downT > 0)) knockdownEnemy(S, e);
     return dmg;
   }
   /* ===== السقوط والنهوض ===== */
   const KNOCK = { fall: .45, hold: 1.2, up: .95 };
+  const LPHYS = { g: 24 };
+  /* إطلاق الخصم في الهواء: اتجاه بعيدًا عن البطل + سرعة رأسية، ثم هبوط وانزلاق ثم نهوض */
+  function launchEnemy(S, e, power) {
+    if (!e || e.boss || e.hp <= 0 || e.launch) return;
+    const H = S.hero; let dx = e.pos.x - H.pos.x, dz = e.pos.z - H.pos.z; const L = Math.hypot(dx, dz) || 1;
+    dx /= L; dz /= L;
+    const pw = clamp(power || 1, .5, 2.2);
+    e.launch = { vx: dx * (5.0 + 5.5 * pw), vz: dz * (5.0 + 5.5 * pw), vy: 4.8 + 3.6 * pw, t: 0, landed: 0, y: e.pos.y, y0: e.pos.y };
+    e.downT = 0; e.invT = 0; e.stunT = 0; e.hitT = 0; e.windup = null; e.mood = null; e.atkCd = 2.2; e.thr = null;
+    if (e.A.p) e.A.p.ko = null;
+    e.A.holder.rotation.x = 0;
+    floatText(S, 'طيران!', 'dmg'); S.cam.shake = Math.max(S.cam.shake, .55); AU.on && PH4._auBurst('boom');
+  }
+  /* سحب الخصم نحو البطل (شبكة/جاذبية): سرعة نحو البطل مع قفزة قصيرة */
+  function pullEnemy(S, e, power) {
+    if (!e || e.boss || e.hp <= 0 || e.launch) return;
+    const H = S.hero; let dx = H.pos.x - e.pos.x, dz = H.pos.z - e.pos.z; const L = Math.hypot(dx, dz) || 1;
+    const pw = clamp(power || 1, .5, 2);
+    e.launch = { vx: dx / L * (7 + 4 * pw), vz: dz / L * (7 + 4 * pw), vy: 2.2, t: 0, landed: 0, pull: 1 };
+    e.downT = 0; e.invT = 0; e.stunT = 0; e.hitT = 0; e.windup = null; e.mood = null; e.atkCd = 2.0;
+    if (e.A.p) e.A.p.ko = null; e.A.holder.rotation.x = 0;
+    floatText(S, 'سحب!', 'info');
+  }
   function knockdownEnemy(S, e) {
     if (!e || e.boss || e.hp <= 0) return;
     const p = e.A.p; e.downT = KNOCK.fall + KNOCK.hold + KNOCK.up; e.invT = e.downT;
@@ -1082,7 +1118,7 @@ bool _bvhIntersectFirstHit(
       if (!tg) { H.airSwing = (H.airSwing || 0) + 1; return; }         /* ضربة في الهواء: لا ضرر ولا خصم طاقة */
       if (H.en <= 0 || !consumeEnergy(S, Math.min(cost, H.en))) return;
       const heavy = !!(fv && fv.act === 'fheavy');
-      damageEnemy(S, tg, calcDmg(tg, dd.base * (H.dmgK || 1), 'strike'), { knock: fv ? fv.knock : 2.4, shake: heavy ? .8 : .45, size: heavy ? .9 : .62, hitstop: heavy ? .10 : (kind === 'kick' ? .07 : .05), knockdown: heavy, hitPart: heavy ? 'chest' : 'head', sound: kind === 'kick' ? 'kick' : 'punch', tier: 'strike' });
+      damageEnemy(S, tg, calcDmg(tg, dd.base * (H.dmgK || 1), 'strike'), { knock: fv ? fv.knock : 2.4, shake: heavy ? .8 : .45, size: heavy ? .9 : .62, hitstop: heavy ? .10 : (kind === 'kick' ? .07 : .05), launch: heavy ? 1.05 : 0, knockdown: false, hitPart: heavy ? 'chest' : 'head', sound: kind === 'kick' ? 'kick' : 'punch', tier: 'strike' });
     });
     return true;
   }
@@ -1182,30 +1218,112 @@ bool _bvhIntersectFirstHit(
     m.rotation.x = -PI / 2; m.position.set(x, y + .07, z); m.scale.set(.6, .6, 1);
     S.scene.add(m); S.fx.push({ m, t: 0, life: life || .55, size: .6, grow: maxR || 5.5, kind: 'slam' });
   }
-  function charHitFx(S, k, targets, isUlt) {
-    const t0 = targets && targets[0]; if (!t0) return;
-    const tgt = () => new V3(t0.pos.x, t0.pos.y + (t0.cfgH || 1.8) * .58, t0.pos.z);
-    const key = String(k.key || '');
-    if (/web|shot|dome|bind/.test(key)) {
-      /* سبايدر مان: خيط شبكة حقيقي يخرج من اليد ويلتصق بالهدف (يتبع اليد كل إطار) */
-      strand(S, () => handW(S, 'R'), tgt, '#f4f8ff', .55, .032);
-      strand(S, () => handW(S, 'L'), tgt, '#dfe9ff', .48, .02);
-      webSplat(S, t0, '#f2f7ff');
-      spawnFx(S, 'flash', tgt(), .26, '#ffffff', .8);
-      sfx(S, 'whoosh');
-    } else if (/heat|solar|laser|vision|kame/.test(key)) {
-      /* سوبرمان: شعاعا الرؤية الحرارية من العينين */
-      for (const sg of [-1, 1]) { spawnFx(S, 'flash', eyeW(S, sg), .16, '#ff6a55', .2); strand(S, () => eyeW(S, sg), tgt, '#ff3b30', .5, .055); }
-      spawnFx(S, 'flash', tgt(), .32, '#ff6b4a', 1.6);
-      S.cam.shake = Math.max(S.cam.shake, .35); sfx(S, 'beam');
-    } else if (/slam|leap|rock|quake|pound/.test(key)) {
-      /* هالك: موجة صدمة أرضية دائرية من القدمين */
-      const H = S.hero;
-      slamRing(S, H.pos.x, S.ground, H.pos.z, '#ffd9a0', isUlt ? 7.5 : 5.5, isUlt ? .7 : .55);
-      slamRing(S, H.pos.x, S.ground, H.pos.z, '#fff2d0', isUlt ? 5.0 : 3.6, .4);
-      for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; spawnFx(S, 'flash', new V3(H.pos.x + Math.cos(a) * 1.25, S.ground + .28, H.pos.z + Math.sin(a) * 1.25), .3, '#e8d3ae', .5); }
-      S.cam.shake = Math.max(S.cam.shake, isUlt ? .9 : .6); sfx(S, 'boom');
+  /* ===== أطقم مهارات لكل بطل: لكل بطل حركتان مميزتان (شكل + سلوك) ===== */
+  const SIG = {
+    spider:   { mid: { fx: 'web',      col: '#eef6ff', mod: 'pull' },   ult: { fx: 'dome',     col: '#eef6ff', mod: 'stun' } },
+    superman: { mid: { fx: 'rush',     col: '#ffd166', mod: 'launch' }, ult: { fx: 'eyes',     col: '#ff3b30', mod: 'beam' } },
+    hulk:     { mid: { fx: 'slam',     col: '#ffd9a0', mod: 'launch' }, ult: { fx: 'quake',    col: '#ffc09a', mod: 'launch' } },
+    ironman:  { mid: { fx: 'palms',    col: '#7fe8ff', mod: 'launch' }, ult: { fx: 'missiles', col: '#9be8ff', mod: 'burst' } },
+    flash:    { mid: { fx: 'rapid',    col: '#ffe95a', mod: 'multi' },  ult: { fx: 'cyclone',  col: '#ffe95a', mod: 'stun' } },
+    batman:   { mid: { fx: 'rang',     col: '#c9ced6', mod: 'stun' },   ult: { fx: 'dark',     col: '#8a7dff', mod: 'launch' } },
+    venom:    { mid: { fx: 'tendril',  col: '#7dff9a', mod: 'pull' },   ult: { fx: 'scream',   col: '#b967ff', mod: 'stun' } },
+    goblin:   { mid: { fx: 'blade',    col: '#ff9f3c', mod: 'launch' }, ult: { fx: 'pumpkin',  col: '#ff7f2a', mod: 'burst' } },
+    thanos:   { mid: { fx: 'power',    col: '#c77dff', mod: 'launch' }, ult: { fx: 'snap',     col: '#e0b0ff', mod: 'stun' } },
+    salah:    { mid: { fx: 'cavalry',  col: '#ffd166', mod: 'launch' }, ult: { fx: 'storm',    col: '#ffd166', mod: 'multi' } },
+    mehmed:   { mid: { fx: 'cannon',   col: '#d0d0d0', mod: 'launch' }, ult: { fx: 'barrage',  col: '#ffd9a0', mod: 'multi' } },
+    joker:    { mid: { fx: 'gas',      col: '#8aff5a', mod: 'stun' },   ult: { fx: 'punchline',col: '#ff5a7a', mod: 'burst' } }
+  };
+  PH4.SIG = SIG;
+  function sigFx(S, kind, t0, col, isUlt) {
+    const H = S.hero, tgt = () => new V3(t0.pos.x, t0.pos.y + (t0.cfgH || 1.8) * .58, t0.pos.z);
+    const at = new V3(H.pos.x, H.pos.y + H.cfg.h * .72, H.pos.z);
+    const big = isUlt ? 1.5 : 1;
+    switch (kind) {
+      case 'web':   /* شبكة من اليد + لصقة على الصدر */
+        strand(S, () => handW(S, 'R'), tgt, '#f4f8ff', .55, .032); strand(S, () => handW(S, 'L'), tgt, '#dfe9ff', .48, .02);
+        webSplat(S, t0, '#f2f7ff'); spawnFx(S, 'flash', tgt(), .26, '#ffffff', .8); sfx(S, 'whoosh'); break;
+      case 'dome':  /* قبة شبكات: خيوط إلى كل الأعداء القريبين */
+        { let n = 0; for (const e of aliveEnemies(S)) { if (n >= 4) break; const d = Math.hypot(e.pos.x - H.pos.x, e.pos.z - H.pos.z); if (d > 7) continue; n++;
+            strand(S, () => handW(S, n % 2 ? 'R' : 'L'), () => new V3(e.pos.x, e.pos.y + (e.cfgH || 1.8) * .55, e.pos.z), '#f4f8ff', .6, .028); webSplat(S, e, '#eef6ff'); } }
+        slamRing(S, H.pos.x, S.ground, H.pos.z, '#dfe9ff', 6.5, .5); sfx(S, 'whoosh'); break;
+      case 'eyes':  /* رؤية حرارية من العينين */
+        for (const sg of [-1, 1]) { spawnFx(S, 'flash', eyeW(S, sg), .16, '#ff6a55', .2); strand(S, () => eyeW(S, sg), tgt, '#ff3b30', .5, .055); }
+        spawnFx(S, 'flash', tgt(), .32, '#ff6b4a', 1.6 * big); S.cam.shake = Math.max(S.cam.shake, .35); sfx(S, 'beam'); break;
+      case 'slam': case 'quake':   /* موجة صدمة أرضية */
+        slamRing(S, H.pos.x, S.ground, H.pos.z, col, (isUlt ? 8.5 : 5.5), isUlt ? .75 : .55);
+        slamRing(S, H.pos.x, S.ground, H.pos.z, '#fff2d0', (isUlt ? 5.6 : 3.6), .42);
+        if (isUlt) slamRing(S, H.pos.x, S.ground, H.pos.z, col, 11, .95);
+        for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; spawnFx(S, 'flash', new V3(H.pos.x + Math.cos(a) * 1.3, S.ground + .28, H.pos.z + Math.sin(a) * 1.3), .3, '#e8d3ae', .55); }
+        S.cam.shake = Math.max(S.cam.shake, isUlt ? .95 : .6); sfx(S, 'boom'); break;
+      case 'rush':  /* اندفاع النسر: أثر خلفي + اصطدام */
+        spawnBeam(S, at, tgt(), col, .3, .16); spawnFx(S, 'flash', tgt(), .3, col, 1.3 * big); sfx(S, 'whoosh'); break;
+      case 'palms': /* دافعتا اليدين */
+        for (const sd of ['L', 'R']) strand(S, () => handW(S, sd), tgt, col, .34, .06);
+        spawnFx(S, 'flash', tgt(), .3, col, 1.2 * big); sfx(S, 'beam'); break;
+      case 'missiles': /* وابل صواريخ: ثلاث مسارات متقاربة */
+        for (let i = 0; i < 3; i++) { const o = new V3(H.pos.x + (i - 1) * .5, H.pos.y + 1.6 + i * .15, H.pos.z); spawnBeam(S, o, tgt(), col, .28 + i * .05, .07); }
+        for (let i = 0; i < 3; i++) later(S, i * .08, () => { spawnFx(S, 'flash', tgt(), .26, col, .9); }); sfx(S, 'boom'); break;
+      case 'rapid':  /* وابل لكمات: ومضات سريعة متتابعة */
+        for (let i = 0; i < 5; i++) later(S, i * .05, () => { spawnFx(S, 'flash', tgt(), .18, col, .55); strand(S, () => handW(S, i % 2 ? 'L' : 'R'), tgt, col, .12, .04); });
+        sfx(S, 'hit'); break;
+      case 'cyclone': /* لفة الإعصار */
+        for (let i = 0; i < 3; i++) later(S, i * .1, () => { slamRing(S, H.pos.x, S.ground + .6 + i * .3, H.pos.z, col, 4.5, .5); });
+        spawnFx(S, 'flash', tgt(), .3, col, 1.2); sfx(S, 'whoosh'); break;
+      case 'rang':   /* باترانج: قوس طائر */
+        { const m = new T.Mesh(new T.TorusGeometry(.34, .05, 6, 20), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: .95, fog: false })); m.position.copy(at); S.scene.add(m);
+          const o = { m, t: 0, life: .45, update(dt) { const k = clamp(this.t / this.life, 0, 1); m.position.lerpVectors(at, tgt(), k); m.rotation.x += dt * 18; m.rotation.y += dt * 12; }, onEnd() { spawnFx(S, 'flash', tgt(), .22, col, .8); } };
+          SK(S).obj.push(o); } sfx(S, 'whoosh'); break;
+      case 'dark':   /* ضربة من الظلام */
+        spawnFx(S, 'flash', tgt(), .45, col, 2.0 * big); slamRing(S, t0.pos.x, S.ground, t0.pos.z, col, 5, .55); sfx(S, 'boom'); break;
+      case 'tendril': /* أذرع فينوم */
+        for (const sd of ['L', 'R']) strand(S, () => handW(S, sd), tgt, col, .5, .05);
+        webSplat(S, t0, col); sfx(S, 'whoosh'); break;
+      case 'scream': /* صرخة الفوضى */
+        for (let i = 0; i < 3; i++) later(S, i * .09, () => { slamRing(S, H.pos.x, S.ground + .5, H.pos.z, col, 6.5, .6); });
+        spawnFx(S, 'flash', tgt(), .3, col, 1.4); S.cam.shake = Math.max(S.cam.shake, .6); sfx(S, 'boom'); break;
+      case 'blade':  /* شفرة الشراع */
+        try { swordArc(S, 1, col); } catch (e) { }
+        spawnBeam(S, at, tgt(), col, .22, .09); spawnFx(S, 'flash', tgt(), .26, col, 1.0); sfx(S, 'slash'); break;
+      case 'pumpkin': /* انفجار القرع */
+        spawnFx(S, 'flash', tgt(), .4, col, 2.1 * big); for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; spawnFx(S, 'flash', new V3(t0.pos.x + Math.cos(a) * 1.4, t0.pos.y + 1.0 + Math.sin(a) * .8, t0.pos.z), .35, col, .6); } sfx(S, 'boom'); break;
+      case 'power':  /* لكمة القوة */
+        spawnBeam(S, at, tgt(), col, .26, .2); spawnFx(S, 'flash', tgt(), .34, col, 1.6 * big); S.cam.shake = Math.max(S.cam.shake, .5); sfx(S, 'hit'); break;
+      case 'snap':   /* طقطقة الأصبع */
+        spawnFx(S, 'flash', tgt(), .5, col, 2.4 * big); slamRing(S, t0.pos.x, S.ground, t0.pos.z, col, 7, .7); sfx(S, 'boom'); break;
+      case 'cavalry': /* اندفاع الفرسان */
+        slamRing(S, H.pos.x, S.ground, H.pos.z, col, 5, .45); spawnBeam(S, at, tgt(), col, .3, .18); sfx(S, 'whoosh'); break;
+      case 'storm':  /* عاصفة الفرسان: أعمدة ضوء */
+        for (let i = 0; i < 4; i++) later(S, i * .07, () => { const x = t0.pos.x + (Math.random() - .5) * 2.4, z = t0.pos.z + (Math.random() - .5) * 2.4; spawnBeam(S, new V3(x, t0.pos.y + 9, z), new V3(x, t0.pos.y + .3, z), col, .3, .12); spawnFx(S, 'flash', new V3(x, t0.pos.y + .5, z), .3, col, 1.1); });
+        sfx(S, 'boom'); break;
+      case 'cannon': /* قذيفة المدفع */
+        spawnFx(S, 'flash', at, .18, '#ffffff', .9); spawnBeam(S, at, tgt(), col, .34, .22); spawnFx(S, 'flash', tgt(), .34, col, 1.5 * big); sfx(S, 'boom'); break;
+      case 'barrage': /* وابل الفتح */
+        for (let i = 0; i < 5; i++) later(S, i * .09, () => { const p = tgt().add(new V3((Math.random() - .5) * 2, (Math.random() - .5) * 1.4, (Math.random() - .5) * 2)); spawnBeam(S, new V3(p.x, p.y + 8, p.z), p, col, .26, .12); spawnFx(S, 'flash', p, .3, col, 1.2); });
+        sfx(S, 'boom'); break;
+      case 'gas':    /* غاز الضحك */
+        for (let i = 0; i < 3; i++) later(S, i * .1, () => { slamRing(S, t0.pos.x, S.ground + .3 + i * .5, t0.pos.z, col, 3.2, .8); });
+        spawnFx(S, 'flash', tgt(), .4, col, 1.3); sfx(S, 'whoosh'); break;
+      case 'punchline': /* قفشة الجوكر */
+        spawnFx(S, 'flash', tgt(), .45, col, 2.2 * big); slamRing(S, t0.pos.x, S.ground, t0.pos.z, col, 5.5, .6); sfx(S, 'boom'); break;
+      default:
+        spawnFx(S, 'flash', tgt(), .28, col || '#ffffff', 1.1);
     }
+  }
+  function charHitFx(S, k, targets, isUlt, slot) {
+    const t0 = targets && targets[0]; if (!t0) return;
+    const key = String((k && k.key) || '');
+    const sig = SIG[heroKey(S)] || {};
+    let mv = (slot === 'ult' ? sig.ult : slot === 'mid' ? sig.mid : null);
+    /* توافق مع المهارات المبنية على المفتاح (sp_shot / hk_slam …) */
+    if (!mv) { if (/web|shot|bind/.test(key)) mv = { fx: 'web', col: '#f4f8ff', mod: 'pull' }; else if (/dome/.test(key)) mv = { fx: 'dome', col: '#eef6ff', mod: 'stun' }; else if (/heat|solar|laser|vision|kame/.test(key)) mv = { fx: 'eyes', col: '#ff3b30', mod: 'beam' }; else if (/slam|leap|rock|quake|pound/.test(key)) mv = { fx: 'slam', col: '#ffd9a0', mod: 'launch' }; }
+    if (!mv) return;
+    try { sigFx(S, mv.fx, t0, mv.col, !!isUlt); } catch (e) { console.warn('sigFx', mv.fx, e); }
+    try {
+      if (mv.mod === 'launch') launchEnemy(S, t0, isUlt ? 1.6 : .95);
+      else if (mv.mod === 'pull') pullEnemy(S, t0, isUlt ? 1.4 : 1);
+      else if (mv.mod === 'stun') { t0.stunT = Math.max(t0.stunT || 0, isUlt ? 1.8 : 1.3); floatText(S, 'مذهول', 'miss'); }
+      else if (mv.mod === 'multi') later(S, .22, () => { if (t0.hp > 0 && !t0.launch) damageEnemy(S, t0, calcDmg(t0, (isUlt ? 120 : 80), isUlt ? 'ult' : 'mid'), { knock: 1.4, hitstop: .05, size: .7, col: mv.col, sound: 'hit', tier: isUlt ? 'ult' : 'mid' }); });
+    } catch (e) { console.warn('sigMod', e); }
   }
   function applyKit(S, k, which, cost) {
     const H = S.hero; if (!H || H.hp <= 0) return;
@@ -1214,32 +1332,32 @@ bool _bvhIntersectFirstHit(
     if (!targets.length) { flashMsg(S, 'فاتت القدرة — لم تُخصم الطاقة'); return; }
     if (!consumeEnergy(S, cost)) return;
     S.cdt[k.key] = S.t + k.cd;
-    try { charHitFx(S, k, targets, isUlt); } catch (e) { console.warn('charFx', e); }
+    try { charHitFx(S, k, targets, isUlt, which); } catch (e) { console.warn('charFx', e); }
     const dm = e => calcDmg(e, k.dmg, tier);
     if (k.aoe || k.cone) {
       spawnFx(S, 'flash', new V3(H.pos.x, H.pos.y + 1.0, H.pos.z), .38, k.col || '#ffffff', isUlt ? 2.4 : 1.6);
       if (isUlt) S.cam.shake = Math.max(S.cam.shake, .9);
       AU.on && PH4._auBurst(isUlt ? 'boom' : 'hit', heroKey(S));
-      for (const e of targets) { if (k.stun) e.stunT = Math.max(e.stunT || 0, k.stun); damageEnemy(S, e, dm(e), { knock: 3, size: .85, col: k.col, shake: isUlt ? .7 : .4, sound: isUlt ? 'boom' : 'hit', tier, hitstop: isUlt ? .10 : .06, knockdown: isUlt }); }
+      for (const e of targets) { if (k.stun) e.stunT = Math.max(e.stunT || 0, k.stun); damageEnemy(S, e, dm(e), { knock: 3, size: .85, col: k.col, shake: isUlt ? .7 : .4, sound: isUlt ? 'boom' : 'hit', tier, hitstop: isUlt ? .10 : .06, launch: isUlt ? 1.6 : 0 }); }
     } else if (k.line) {
       const a = new V3(H.pos.x, H.pos.y + H.cfg.h * .78, H.pos.z), b = new V3(H.pos.x + fwd.x * k.line, a.y, H.pos.z + fwd.z * k.line);
       if (!CHARFX[k.key]) spawnBeam(S, a, b, k.col || '#ff4040', .34, .14); AU.on && PH4._auBurst('beam'); spawnFx(S, 'flash', a, .16, k.col || '#ff4040', 1.1);
       try { if (k.key === 'hammer') PH4._hamThrow(S, a, b); else if (k.key === 'storm') PH4._thorStorm(S, targets); } catch (e) { }
-      for (const e of targets) damageEnemy(S, e, dm(e), { knock: 1.3, col: k.col, shake: .5, sound: 'hit', tier, hitstop: isUlt ? .10 : .06, knockdown: isUlt });
+      for (const e of targets) damageEnemy(S, e, dm(e), { knock: 1.3, col: k.col, shake: .5, sound: 'hit', tier, hitstop: isUlt ? .10 : .06, launch: isUlt ? 1.6 : 0 });
     } else if (k.dash) {
       H.dashT = .3; H.dashDir = { x: fwd.x, z: fwd.z }; AU.on && PH4._auBurst('whoosh');
-      for (const e of targets) { if (k.stun) e.stunT = Math.max(e.stunT || 0, k.stun); if (k.slow) e.slowT = Math.max(e.slowT || 0, k.slow); damageEnemy(S, e, dm(e), { knock: 2.2, col: k.col, shake: .45, sound: 'hit', tier, hitstop: isUlt ? .10 : .06, knockdown: isUlt }); }
+      for (const e of targets) { if (k.stun) e.stunT = Math.max(e.stunT || 0, k.stun); if (k.slow) e.slowT = Math.max(e.slowT || 0, k.slow); damageEnemy(S, e, dm(e), { knock: 2.2, col: k.col, shake: .45, sound: 'hit', tier, hitstop: isUlt ? .10 : .06, launch: isUlt ? 1.6 : 0 }); }
     } else if (k.beam) {
       const t = targets[0], a = new V3(H.pos.x, H.pos.y + H.cfg.h * .78, H.pos.z), b = new V3(t.pos.x, t.pos.y + 1.2, t.pos.z);
       if (!CHARFX[k.key]) spawnBeam(S, a, b, k.col || '#ffffff', .26, k.thin ? .05 : .1); AU.on && PH4._auBurst('beam'); spawnFx(S, 'flash', a, .13, k.col || '#ffffff', .8);
       if (k.stun) t.stunT = Math.max(t.stunT || 0, k.stun); if (k.slow) t.slowT = Math.max(t.slowT || 0, k.slow);
       if (k.teleport) { const d = new V3(t.pos.x - H.pos.x, 0, t.pos.z - H.pos.z); const L = d.length() || 1; H.pos.x = t.pos.x + d.x / L * 1.9; H.pos.z = t.pos.z + d.z / L * 1.9; flashMsg(S, 'ضربة من الظلام!'); }
-      damageEnemy(S, t, dm(t), { knock: 1.6, col: k.col, shake: .45, sound: 'hit', tier, hitstop: isUlt ? .10 : .06, knockdown: isUlt });
+      damageEnemy(S, t, dm(t), { knock: 1.6, col: k.col, shake: .45, sound: 'hit', tier, hitstop: isUlt ? .10 : .06, launch: isUlt ? 1.6 : 0 });
     } else {
       const t = targets[0];
       if (k.slow) t.slowT = Math.max(t.slowT || 0, k.slow); if (k.stun) t.stunT = Math.max(t.stunT || 0, k.stun);
       spawnFx(S, 'flash', new V3(t.pos.x, t.pos.y + 1.3, t.pos.z), .3, k.col || '#ffffff', 1.1);
-      damageEnemy(S, t, dm(t), { knock: 2.6, col: k.col, size: .8, shake: .5, sound: isUlt ? 'boom' : 'hit', tier, hitstop: isUlt ? .10 : .06, knockdown: isUlt });
+      damageEnemy(S, t, dm(t), { knock: 2.6, col: k.col, size: .8, shake: .5, sound: isUlt ? 'boom' : 'hit', tier, hitstop: isUlt ? .10 : .06, launch: isUlt ? 1.6 : 0 });
     }
   }
   /* شحن الطاقة بسؤال: زر «اشحن رصيدك» */
@@ -1254,6 +1372,38 @@ bool _bvhIntersectFirstHit(
     const H = S.hero;
     for (const e of S.enemies) {
       if (!e.active || !e.A.holder.visible) continue; const A = e.A, p = A.p;
+      if (e.launch) {   /* إطلاق حقيقي: سرعة أفقية ورأسية، قوس، هبوط، ثم انزلاق */
+        const L = e.launch; L.t += dt;
+        if (L.y == null) { L.y = e.pos.y; L.y0 = e.pos.y; }
+        L.y += L.vy * dt; L.vy -= LPHYS.g * dt;
+        e.pos.x += L.vx * dt; e.pos.z += L.vz * dt; e.pos.y = L.y;
+        const B3 = S.B; e.pos.x = clamp(e.pos.x, B3.x0 + .4, B3.x1 - .4); e.pos.z = clamp(e.pos.z, B3.z0 + .4, B3.z1 - .4);
+        if (L.t > .16 && L.y <= L.y0 + .02) {
+          L.y = L.y0; e.pos.y = L.y; L.vy = 0;
+          if (!L.landed) { L.landed = 1; L.vx *= .34; L.vz *= .34; S.cam.shake = Math.max(S.cam.shake, .5); spawnFx(S, 'flash', new V3(e.pos.x, S.ground + .1, e.pos.z), .3, '#e8d3ae', 1.2); AU.on && PH4._auBurst('boom'); floatText(S, 'ارتدّ!', 'info'); }
+          L.vx -= L.vx * 5.2 * dt; L.vz -= L.vz * 5.2 * dt;
+          if (Math.abs(L.vx) + Math.abs(L.vz) < 1.0 || L.t > 2.6) { e.launch = null; e.A.holder.rotation.x = 0; knockdownEnemy(S, e); }
+        }
+        p.spd = 0; p.act = null; p.air = L.landed ? 0 : 1;
+        A.holder.position.copy(e.pos); A.holder.rotation.y = e.yaw;
+        A.holder.rotation.x = L.landed ? 0 : -clamp(L.t * 2.8, 0, 1.1);   /* دوران الجسم في الهواء */
+        if (A.shadow) { A.shadow.position.y = (L.y0 - L.y) + .03; A.shadow.scale.setScalar(clamp(1 - Math.max(0, L.y - L.y0) * .22, .45, 1)); }
+        PH4.applyPose(A);
+        A.holder.position.y = L.y;   /* ارتفاع الطيران بعد الوضعية: لا يُدهس */
+        continue;
+      }
+      if (e.hitT > 0) {   /* رد فعل الإصابة: ميل بحسب اتجاه الضربة، ويقطع استعداد العدو */
+        e.hitT -= dt;
+        p.spd = 0; p.act = 'hit'; p.actT = clamp(1 - e.hitT / (e.hitTN || .34), 0, 1);
+        A.holder.rotation.y = e.yaw; PH4.applyPose(A);
+        const hd = e.hitDir || { x: 0, z: 1 }, fwx = Math.sin(e.yaw), fwz = Math.cos(e.yaw);
+        const fwd = hd.x * fwx + hd.z * fwz;               /* +1 من الأمام · -1 من الخلف */
+        const side = hd.x * fwz - hd.z * fwx;
+        const k = clamp(e.hitT / (e.hitTN || .34), 0, 1);
+        if (A.tilt) { A.tilt.rotation.x += fwd * .30 * k; A.tilt.rotation.z += -side * .26 * k; }
+        else if (A.body) { A.body.rotation.x = -fwd * .26 * k; A.body.rotation.z = side * .22 * k; }
+        continue;
+      } else if (A.body && (A.body.rotation.x || A.body.rotation.z)) { A.body.rotation.x *= .75; A.body.rotation.z *= .75; if (Math.abs(A.body.rotation.x) < .003) { A.body.rotation.x = 0; A.body.rotation.z = 0; } }
       if (e.thr && e.hp > 0 && goreThrowUpdate(S, e, dt)) { PH4.applyPose(A); continue; }
       if (e.hp <= 0) { const CK = PH4.clipsOn && window.__PH4_CLIPS; if (CK && !(e.dead > 0)) { const bx = Math.sin(e.yaw), bz = Math.cos(e.yaw); p.deathBack = ((H.pos.x - e.pos.x) * bx + (H.pos.z - e.pos.z) * bz) < 0; } e.dead = Math.min(1, e.dead + dt * (CK ? .48 : 1.6)); p.dead = CK ? e.dead : sstep(e.dead); p.spd = 0; p.act = null; A.holder.rotation.y = e.yaw; PH4.applyPose(A); continue; }
       if (e.downT > 0) {   /* ساقط ← ثبات ← نهوض: لا هجوم ولا حركة، ومناعة أثناء النهوض */
@@ -1333,6 +1483,12 @@ bool _bvhIntersectFirstHit(
       const B2 = S.B; e.pos.x = clamp(e.pos.x, B2.x0, B2.x1); e.pos.z = clamp(e.pos.z, B2.z0, B2.z1); pushCover(S, e.pos, .5, true, e);
       p.spd = lerp(p.spd, spd, .2); p.ph += dt * (PH4.gait ? PH4.gait.omega((A.cfg && A.cfg.h) || (e.cfgH) || 1.8, p.spd, p.spd * 3) : 3 + 6 * p.spd); A.holder.rotation.y = e.yaw; if (A.shadow) A.shadow.position.y = .03;
       PH4.applyPose(A);
+      /* حركة وقوف بسيطة: التفات الرأس وتمايل الجذع حتى لا يبدو العدو مجمّدًا */
+      e._ph0 = e._ph0 == null ? Math.random() * 6.28 : e._ph0;
+      if (e.state === 'idle' && !e.mood && !(e.hitT > 0)) {
+        if (A.hd) A.hd.rotation.y = Math.sin(S.t * .9 + e._ph0) * .16;
+        if (A.body) A.body.rotation.y = Math.sin(S.t * .55 + e._ph0 * 1.7) * .05;
+      } else { if (A.hd && A.hd.rotation.y) A.hd.rotation.y *= .9; if (A.body && A.body.rotation.y) A.body.rotation.y *= .9; }
     }
   }
 
@@ -1962,7 +2118,7 @@ function useSkill(S, slot) {
     if (sk.reach) { const f = fwdOf(S); const near = aliveEnemies(S).some(e => { const dx = e.pos.x - H.pos.x, dz = e.pos.z - H.pos.z, d = Math.hypot(dx, dz); return d <= sk.reach + BAL.hitTolerance && (d < 1.2 || (f.x * dx + f.z * dz) / (d || 1) > .2); }); if (!near) { H.airSwing = (H.airSwing || 0) + 1; return; } }   /* مهارة قريبة المدى: حركة في الهواء بلا ضرر ولا خصم طاقة */
     if (!consumeEnergy(S, sk.cost)) return;                      /* الخصم لحظة الإطلاق الفعلي فقط */
     S.cdt[sk.key] = S.t + sk.cd; S.curSkill = { key: sk.key, t: S.t }; if (slot === 'ult') { const xs = aliveEnemies(S).sort((a, b) => Math.hypot(a.pos.x - H.pos.x, a.pos.z - H.pos.z) - Math.hypot(b.pos.x - H.pos.x, b.pos.z - H.pos.z)); if (xs.length && Math.hypot(xs[0].pos.x - H.pos.x, xs[0].pos.z - H.pos.z) < 7) goreXray(S, xs); } try { sk.run(S); } catch (e) { console.warn('skill fail', sk.key, e); }
-    try { const tg0 = skTarget(S, 30) || aliveEnemies(S)[0]; charHitFx(S, sk, tg0 ? [tg0] : [], slot === 'ult'); } catch (e) { console.warn('charFx', e); }
+    try { const tg0 = skTarget(S, 30) || aliveEnemies(S)[0]; charHitFx(S, sk, tg0 ? [tg0] : [], slot === 'ult', slot); } catch (e) { console.warn('charFx', e); }
     S.sk && (S.sk.last = { key: sk.key, t: S.t });
   });
   return true;
