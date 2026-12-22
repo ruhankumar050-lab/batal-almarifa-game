@@ -1150,7 +1150,7 @@ bool _bvhIntersectFirstHit(
   /* =====================================================================
      مؤثرات هجوم مبنية بالكود (لا حركات جاهزة): خيط شبكة من اليد، رؤية حرارية من العينين، موجة صدمة أرضية
      ===================================================================== */
-  const CHARFX = { webshot: 1, webdome: 1, heat: 1, slam: 1, leap: 1 };
+  const CHARFX = { webshot: 1, webdome: 1, heat: 1, slam: 1, leap: 1, sp_shot: 1, sp_dome: 1, hk_slam: 1, hk_leap: 1 };
   function handW(S, side) {
     try { return boneW(S, side || 'R', 'hand'); } catch (e) { const H = S.hero; return new V3(H.pos.x, H.pos.y + H.cfg.h * .6, H.pos.z); }
   }
@@ -1185,20 +1185,20 @@ bool _bvhIntersectFirstHit(
   function charHitFx(S, k, targets, isUlt) {
     const t0 = targets && targets[0]; if (!t0) return;
     const tgt = () => new V3(t0.pos.x, t0.pos.y + (t0.cfgH || 1.8) * .58, t0.pos.z);
-    const key = k.key;
-    if (key === 'webshot' || key === 'webdome') {
+    const key = String(k.key || '');
+    if (/web|shot|dome|bind/.test(key)) {
       /* سبايدر مان: خيط شبكة حقيقي يخرج من اليد ويلتصق بالهدف (يتبع اليد كل إطار) */
       strand(S, () => handW(S, 'R'), tgt, '#f4f8ff', .55, .032);
       strand(S, () => handW(S, 'L'), tgt, '#dfe9ff', .48, .02);
       webSplat(S, t0, '#f2f7ff');
       spawnFx(S, 'flash', tgt(), .26, '#ffffff', .8);
       sfx(S, 'whoosh');
-    } else if (key === 'heat') {
+    } else if (/heat|solar|laser|vision|kame/.test(key)) {
       /* سوبرمان: شعاعا الرؤية الحرارية من العينين */
       for (const sg of [-1, 1]) { spawnFx(S, 'flash', eyeW(S, sg), .16, '#ff6a55', .2); strand(S, () => eyeW(S, sg), tgt, '#ff3b30', .5, .055); }
       spawnFx(S, 'flash', tgt(), .32, '#ff6b4a', 1.6);
       S.cam.shake = Math.max(S.cam.shake, .35); sfx(S, 'beam');
-    } else if (key === 'slam' || key === 'leap') {
+    } else if (/slam|leap|rock|quake|pound/.test(key)) {
       /* هالك: موجة صدمة أرضية دائرية من القدمين */
       const H = S.hero;
       slamRing(S, H.pos.x, S.ground, H.pos.z, '#ffd9a0', isUlt ? 7.5 : 5.5, isUlt ? .7 : .55);
@@ -1962,6 +1962,7 @@ function useSkill(S, slot) {
     if (sk.reach) { const f = fwdOf(S); const near = aliveEnemies(S).some(e => { const dx = e.pos.x - H.pos.x, dz = e.pos.z - H.pos.z, d = Math.hypot(dx, dz); return d <= sk.reach + BAL.hitTolerance && (d < 1.2 || (f.x * dx + f.z * dz) / (d || 1) > .2); }); if (!near) { H.airSwing = (H.airSwing || 0) + 1; return; } }   /* مهارة قريبة المدى: حركة في الهواء بلا ضرر ولا خصم طاقة */
     if (!consumeEnergy(S, sk.cost)) return;                      /* الخصم لحظة الإطلاق الفعلي فقط */
     S.cdt[sk.key] = S.t + sk.cd; S.curSkill = { key: sk.key, t: S.t }; if (slot === 'ult') { const xs = aliveEnemies(S).sort((a, b) => Math.hypot(a.pos.x - H.pos.x, a.pos.z - H.pos.z) - Math.hypot(b.pos.x - H.pos.x, b.pos.z - H.pos.z)); if (xs.length && Math.hypot(xs[0].pos.x - H.pos.x, xs[0].pos.z - H.pos.z) < 7) goreXray(S, xs); } try { sk.run(S); } catch (e) { console.warn('skill fail', sk.key, e); }
+    try { const tg0 = skTarget(S, 30) || aliveEnemies(S)[0]; charHitFx(S, sk, tg0 ? [tg0] : [], slot === 'ult'); } catch (e) { console.warn('charFx', e); }
     S.sk && (S.sk.last = { key: sk.key, t: S.t });
   });
   return true;

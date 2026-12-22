@@ -173,6 +173,24 @@ body:has(#ph4q[style*="block"]) #ph4mini{display:none}
 #ph4foehp .bar{width:104px;height:5px;margin:5px auto 0;border-radius:5px;background:rgba(0,0,0,.55);overflow:hidden;border:1px solid rgba(255,255,255,.35)}
 #ph4foehp .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff5d6c,#ffb454);transition:width .18s}
 #ph4foehp .down{font-size:12px;font-weight:900;color:#7fe3ff}
+/* ===== ترتيب أزرار اللمس على الهاتف: لا تتقاطع مع العصا ولا مع زر التخطي ===== */
+@media (pointer:coarse) and (orientation:portrait){
+  .ph4-top{flex-wrap:wrap;gap:6px}
+  .ph4-hp{min-width:118px;flex:1 1 auto}
+  .ph4-obj{order:3;flex:1 1 100%;max-width:none;font-size:12.5px}
+  .ph4-btns{flex:0 0 auto}
+  #ph4skip{bottom:auto!important;top:8px!important;inset-inline-end:8px!important;inset-inline-start:auto!important;font-size:12px;padding:6px 10px}
+  .ph4-bpx,.ph4-bkx,.ph4-bdg,#ph4guard,.ph4-bs2,.ph4-bs3,.ph4-bult{width:52px!important;height:52px!important;font-size:11px!important}
+  .ph4-bpx{bottom:14px!important;inset-inline-start:64px!important}
+  .ph4-bkx{bottom:72px!important;inset-inline-start:64px!important}
+  .ph4-bdg{bottom:130px!important;inset-inline-start:64px!important}
+  .ph4-bmd{bottom:14px!important;inset-inline-start:120px!important}
+  .ph4-bult{bottom:72px!important;inset-inline-start:120px!important}
+  #ph4guard{bottom:130px!important;inset-inline-start:120px!important}
+  .ph4-bs2{bottom:14px!important;inset-inline-start:176px!important}
+  .ph4-bs3{bottom:72px!important;inset-inline-start:176px!important}
+  #ph4energy.compact{width:min(230px,52vw)!important}
+}
 body.ph4-on{overflow:hidden}
 `;
   function injectCSS() { if (document.getElementById('ph4-css')) return; const s = document.createElement('style'); s.id = 'ph4-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -182,8 +200,9 @@ body.ph4-on{overflow:hidden}
     /* سماء متدرّجة حقيقية: قمة داكنة ← منتصف ← شريط أفق دافئ ← ما تحت الأفق، مع توهّج شمس قرب الأفق */
     const c = document.createElement('canvas'); c.width = 256; c.height = 512; const x = c.getContext('2d');
     const g = x.createLinearGradient(0, 0, 0, 512);
-    g.addColorStop(0, cols[0]); g.addColorStop(.26, cols[0]); g.addColorStop(.42, cols[1]);
-    g.addColorStop(.5, cols[2]); g.addColorStop(.56, cols[2]); g.addColorStop(.72, cols[1]); g.addColorStop(1, cols[0]);
+    /* الشريط المرئي فوق خط الأفق هو الصفوف ~٢٠٠–٢٥٦ من ٥١٢، فيجب أن يقع التدرّج داخل هذا النطاق ليُرى فعلًا */
+    g.addColorStop(0, cols[0]); g.addColorStop(.38, cols[0]); g.addColorStop(.465, cols[1]);
+    g.addColorStop(.5, cols[2]); g.addColorStop(.56, cols[2]); g.addColorStop(.70, cols[1]); g.addColorStop(1, cols[0]);
     x.fillStyle = g; x.fillRect(0, 0, 256, 512);
     const sg = x.createRadialGradient(150, 232, 4, 150, 232, 130);
     sg.addColorStop(0, 'rgba(255,246,224,.95)'); sg.addColorStop(.35, 'rgba(255,214,150,.42)'); sg.addColorStop(1, 'rgba(255,190,120,0)');
