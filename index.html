@@ -15848,7 +15848,7 @@ window.__core={V3,app,content,backBar,btn,esc,render,go,saveProfile,requireProfi
   const heroOptions = sel => heroList().map(h => '<option value="' + esc(h.id) + '"' + (h.id === sel ? ' selected' : '') + '>' + esc(h.name) + (h.historic ? ' · تاريخي' : '') + '</option>').join('');
 
   /* ---------------- شاشات ---------------- */
-  const LANE_SOLO = ['hub-adv', 'solo', 'hub-boss', 'hub-train', 'practice'];
+  const LANE_SOLO = ['hub-adv', 'solo', 'hub-boss', 'hub-duel', 'hub-train', 'practice'];
   const LANE_TEAM = ['hub-teams2', 'hub-teams3', 'hub-free', 'hub-bottle'];
   function renderHub(group) {
     const c = C(), app = c.app; app.hubPreset = null;
