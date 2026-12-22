@@ -1,8 +1,8 @@
 
 (function(){
 'use strict';
-const bankNode=document.getElementById('v3-question-data');
-let V3={questions:[]};try{V3=JSON.parse(bankNode.textContent);}catch(e){console.error('تعذر قراءة بنك الأسئلة المضمن',e);}
+const bankNode=document.getElementById('v3-question-data')||{textContent:''};
+let V3={questions:[]};try{V3=(window.V3_QUESTION_DATA&&window.V3_QUESTION_DATA.questions)?window.V3_QUESTION_DATA:JSON.parse(bankNode.textContent);}catch(e){console.error('تعذر قراءة بنك الأسئلة المضمن',e);}
 for(const q of (V3.questions||[])){if(q.imageKey&&V3.assets&&V3.assets[q.imageKey]){q.imageData=V3.assets[q.imageKey].data;q.imageAlt=q.imageAlt||V3.assets[q.imageKey].alt||'صورة من مذكرة التاريخ';}}
 const KEY='batal-maarifa-3-profiles-v1';
 const AUTHOR_PHONE='201125244998';
