@@ -2808,7 +2808,7 @@ SW.load = function () {
   SW._p = new Promise(res => {
     try {
       const bin = atob(SW_B64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-      new window.__HulkLib.GLTFLoader().parse(u.buffer, '', g => {
+      window.__gltfLoader().parse(u.buffer, '', g => {
         try {
           swTpl = g.scene;
           for (const a of g.animations) {            /* الملف الأصلي: القنوات تستهدف Web_Mesh و Joint_00..06 (انزياح بمقدار واحد) → نعيد توجيهها إلى Joint_00..07 */

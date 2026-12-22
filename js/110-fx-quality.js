@@ -2889,7 +2889,7 @@
     try {
       const b64 = window.__HORSE_B64; if (!b64 || !window.__HulkLib) throw new Error('missing');
       const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer; window.__HORSE_B64 = null;
-      new window.__HulkLib.GLTFLoader().parse(bin, '', g => { g.scene.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; n.frustumCulled = false; } }); tpl = g.scene; }, e => { failed = true; console.warn('horse3d parse', e); });
+      window.__gltfLoader().parse(bin, '', g => { g.scene.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; n.frustumCulled = false; } }); tpl = g.scene; }, e => { failed = true; console.warn('horse3d parse', e); });
     } catch (e) { failed = true; console.warn('horse3d', e); }
   }
   W.horse3dOn = function () { try { if (!(window.R3D && R3D.on && R3D.active3d) || failed) return false; if (!tpl) { load(); return false; } return true; } catch (e) { return false; } };

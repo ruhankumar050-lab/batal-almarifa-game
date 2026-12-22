@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#0a0e1c">
 <title>بطل المعرفة 4.0 — بنك أسئلة موسّع وأصوات أبطال محسّنة</title>
 <meta name="description" content="بطل المعرفة 4.0 — لعبة مراجعة الدراسات الاجتماعية والتاريخ للترم الأول من الرابع الابتدائي حتى الثاني الثانوي، ببنك أسئلة موسّع ومراجع على دروس المنهج.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Tajawal:wght@500;700;800;900&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{
   --bg:#05070d; --panel:rgba(10,15,28,.92); --line:rgba(255,255,255,.14);
@@ -594,6 +596,22 @@ body.arena-mode #toast{bottom:92px}
 </style>
 </head>
 <body>
+<div id="boot-splash" role="status" aria-live="polite">
+  <img id="boot-logo" src="assets/images/sultan-logo.png" alt="بطل المعرفة" width="132" height="132" decoding="async">
+  <div id="boot-name">بطل المعرفة</div>
+  <div id="boot-bar"><i id="boot-fill"></i></div>
+  <div id="boot-pct">0%</div>
+</div>
+<style id="boot-css">
+#boot-splash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(120% 90% at 50% 0%,#16224a 0%,#0a0e1c 62%,#06080f 100%);color:#f2e6c8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .35s ease}
+#boot-splash.hide{opacity:0;pointer-events:none}
+#boot-logo{width:132px;height:132px;filter:drop-shadow(0 10px 28px rgba(245,197,66,.35));animation:bootFloat 2.6s ease-in-out infinite}
+#boot-name{font-weight:800;font-size:1.15rem;letter-spacing:.5px;color:#f5c542}
+#boot-bar{width:min(240px,62vw);height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+#boot-fill{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#d9a21b,#f5c542,#ffe9a3);transition:width .25s ease}
+#boot-pct{font-variant-numeric:tabular-nums;font-size:.95rem;opacity:.85}
+@keyframes bootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+</style>
 <style id="v3-style">
 :root{--v3-ink:#09111d;--v3-card:#101d2e;--v3-card2:#13253a;--v3-line:rgba(218,187,112,.22);--v3-gold:#d9b86e;--v3-gold2:#f4d894;--v3-muted:#a9b4c3;--v3-text:#f8f3e8;--v3-teal:#49c9ba;--v3-red:#ed6a75;--v3-shadow:0 24px 70px rgba(0,0,0,.35);}
 #v3-app{position:fixed;inset:0;z-index:10000;overflow:auto;direction:rtl;color:var(--v3-text);font-family:Tahoma,"Arial",sans-serif;background:radial-gradient(900px 480px at 88% -8%,rgba(37,106,111,.24),transparent 68%),radial-gradient(600px 450px at -8% 55%,rgba(172,126,54,.12),transparent 70%),linear-gradient(140deg,#07101b,#0c1725 55%,#09111d);}
@@ -626,7 +644,6 @@ body.arena-mode #toast{bottom:92px}
    مع دعم التبديل الفوري إلى الوضع النهاري المشمس الناصع!
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Tajawal:wght@500;700;800;900&display=swap');
 
 :root {
   --v3-ink: #0b2d5c;
@@ -1882,9 +1899,11 @@ body.v5-spectating-turn #dopts button {
 
   </div>
 </div>
-<script data-defer="js/010-question-bank.js"></script>
+<script data-defer="js/010-question-bank.js" data-defer-size="931087"></script>
 
-<script data-defer="data/questions.js"></script><script>
+
+<script>window.__ONLY_GRADE="p4";</script>
+<script data-defer="data/q/p4.js" data-defer-size="1222322"></script><script>
 (function(){
 'use strict';
 const bankNode=document.getElementById('v3-question-data')||{textContent:''};
@@ -1893,6 +1912,21 @@ for(const q of (V3.questions||[])){if(q.imageKey&&V3.assets&&V3.assets[q.imageKe
 function __ingestBank(){try{const src=window.V3_QUESTION_DATA;if(!src||!src.questions||!src.questions.length)return false;V3=src;for(const q of (V3.questions||[])){if(q.imageKey&&V3.assets&&V3.assets[q.imageKey]){q.imageData=V3.assets[q.imageKey].data;q.imageAlt=q.imageAlt||V3.assets[q.imageKey].alt||'صورة من مذكرة التاريخ';}}window.__core&&(window.__core.V3=V3);return true;}catch(e){console.error('بنك الأسئلة',e);return false;}}
 window.__onQuestionBank=function(){if(!__ingestBank())return false;try{window.__bankResolve&&window.__bankResolve(true);}catch(e){}try{render();}catch(e){}return true;};
 window.__bankReady=new Promise(function(res){window.__bankResolve=res;if(V3.questions&&V3.questions.length)res(true);});
+let __gradeKey=null, __idxLoading=null, __idxTried=false;
+function __localBank(){const m=window.V3_QUESTION_DATA;return (m&&m.questions&&m.questions.length)?m:null;}
+function __applyGrade(payload){V3={questions:payload.questions||[],assets:payload.assets||{}};window.__core&&(window.__core.V3=V3);
+  for(const q of V3.questions){if(q.imageKey&&V3.assets&&V3.assets[q.imageKey]){q.imageData=V3.assets[q.imageKey].data;q.imageAlt=q.imageAlt||V3.assets[q.imageKey].alt||'صورة من مذكرة التاريخ';}}
+  __gradeKey=payload.key||null;window.__bankResolve&&window.__bankResolve(true);}
+function __buildIndexFrom(bank){const KEYS={'الصف الرابع الابتدائي':'p4','الصف الخامس الابتدائي':'p5','الصف السادس الابتدائي':'p6','الصف الأول الإعدادي':'m1','الصف الثاني الإعدادي':'m2','الصف الثالث الإعدادي':'m3','الصف الأول الثانوي':'s1','الصف الثاني الثانوي':'s2'};const idx={grades:{}};for(const q of bank.questions){const k=KEYS[q.grade];if(!k)continue;const g=idx.grades[k]=idx.grades[k]||{name:q.grade,subject:q.subject,stage:q.stage,count:0,lessons:{}};g.count++;const id=q.lessonId||q.lesson;const L=g.lessons[id]=g.lessons[id]||{id:id,title:q.lesson||q.lessonLabel||id,unit:q.unit||'',count:0};L.count++;}for(const k in idx.grades)idx.grades[k].lessons=Object.values(idx.grades[k].lessons);return idx;}
+function __ensureIndex(){if(window.V3_QUESTION_INDEX)return Promise.resolve(window.V3_QUESTION_INDEX);const m=__localBank();if(m){window.V3_QUESTION_INDEX=__buildIndexFrom(m);return Promise.resolve(window.V3_QUESTION_INDEX);}
+  if(__idxLoading)return __idxLoading;
+  __idxLoading=new Promise(function(res){const s=document.createElement('script');s.src='data/q/index.js';s.async=true;s.onload=function(){res(window.V3_QUESTION_INDEX||{grades:{}});};s.onerror=function(){console.warn('q index failed');res({grades:{}});};document.head.appendChild(s);});return __idxLoading;}
+function __ensureGrade(k){if(__gradeKey===k&&V3.questions&&V3.questions.length)return Promise.resolve();
+  var pre=window.V3_QUESTION_GRADE;if(pre&&pre.key===k&&pre.questions&&pre.questions.length){__applyGrade(pre);return Promise.resolve();}
+  const m=__localBank();if(m){const name=classMap[k]&&classMap[k].sourceGrade;__applyGrade({key:k,questions:m.questions.filter(q=>q.grade===name),assets:m.assets});return Promise.resolve();}
+  if(window['__qLoad_'+k])return window['__qLoad_'+k];
+  return window['__qLoad_'+k]=new Promise(function(res){const s=document.createElement('script');s.src='data/q/'+k+'.js';s.async=true;s.onload=function(){const pl=window.V3_QUESTION_GRADE;if(pl&&pl.key===k)__applyGrade(pl);else if(pl)__applyGrade({key:k,questions:pl.questions,assets:pl.assets});res();};s.onerror=function(){console.warn('grade load failed',k);res();};document.head.appendChild(s);});}
+function __cnt(k){const idx=window.V3_QUESTION_INDEX;if(idx&&idx.grades&&idx.grades[k])return idx.grades[k].count;const m=__localBank();if(m){const n=classMap[k]&&classMap[k].sourceGrade;return m.questions.filter(q=>q.grade===n).length;}return (V3.questions||[]).filter(q=>q.grade===classMap[k].sourceGrade).length;}
 const KEY='batal-maarifa-3-profiles-v1';
 const AUTHOR_PHONE='201125244998';
 const classMap={
@@ -1925,7 +1959,10 @@ function btn(label,action,cls='btn',extra=''){return `<button class="${cls}" typ
 function backBar(sub=''){return `<div class="v3-top"><button class="back-btn" data-action="back" aria-label="رجوع">‹ <span>رجوع</span></button><div class="top-title">${esc(sub||title())}</div><div class="top-mark">بطل المعرفة <b>4.0</b></div></div>`;}
 function go(screen,push=true){if(push&&app.screen!==screen)app.stack.push(app.screen);app.screen=screen;render();}
 function back(){if(app.screen==='exam-review'&&app.exam&&!app.exam.submitted){app.screen='exam';renderExamQuestion();return;}if(app.screen==='exam'&&app.exam&&!app.exam.submitted){if(!confirm('العودة ستسلّم الامتحان الآن وتحفظ نتيجته. هل تريد المتابعة؟'))return;finishExam(false);return;}if(app.stack.length){app.screen=app.stack.pop();render();}else if(app.grade){app.screen='dashboard';render();}else{app.screen='home';render();}}
-function selectGrade(k){app.gradeKey=k;app.grade=classMap[k];app.lastGradeKey=k;app.lessons=new Set();app.soloLessons=new Set();app.multiLessons=new Set();app.stack=[];const last=app.lastProfileByGrade[k];if(last&&app.profileStore[last]){loadProfile(app.profileStore[last].studentName||'طالب');app.screen='dashboard';render();return;}app.profile=null;app.profileKey='';app.profileName='';app.creatingProfile=false;persist();const existing=Object.keys(app.profileStore).filter(id=>id.startsWith(`${k}::`));ensureStudentDefault(k);app.notice='';app.screen='dashboard';app.stack=[];render();}
+function selectGradeNow(k){app.gradeKey=k;app.grade=classMap[k];app.lastGradeKey=k;app.lessons=new Set();app.soloLessons=new Set();app.multiLessons=new Set();app.stack=[];const last=app.lastProfileByGrade[k];if(last&&app.profileStore[last]){loadProfile(app.profileStore[last].studentName||'طالب');app.screen='dashboard';render();return;}app.profile=null;app.profileKey='';app.profileName='';app.creatingProfile=false;persist();const existing=Object.keys(app.profileStore).filter(id=>id.startsWith(`${k}::`));ensureStudentDefault(k);app.notice='';app.screen='dashboard';app.stack=[];render();}
+function selectGrade(k){if(__gradeKey===k&&V3.questions&&V3.questions.length)return selectGradeNow(k);
+  app.notice='بجيب أسئلة '+((classMap[k]&&classMap[k].grade)||'')+'…';try{render();}catch(e){}
+  return __ensureGrade(k).then(function(){app.notice='';selectGradeNow(k);});}
 function ensureStudentDefault(k){const gradeKey=k||app.gradeKey;const nm='طالب';const id=studentStorageId(gradeKey,nm);let p=app.profileStore[id];if(!p){p=blankProfile(nm);p.studentName=nm;p.gradeKey=gradeKey;p.subject=(app.grade&&app.grade.subject)||'';p.grade=(app.grade&&app.grade.grade)||'';if(!p.coreSaveId)p.coreSaveId='id-'+p.profileId;app.profileStore[id]=p;app.lastProfileByGrade[gradeKey]=id;persist();}app.profile=p;app.profileKey=id;app.profileName=p.studentName||nm;app.creatingProfile=false;return p;}
 function badge(text){return `<span class="badge">${esc(text)}</span>`;}
 function emptyBank(){return `<div class="empty-box">لا يتوفر بنك أسئلة لهذا الصف حتى الآن. لن تُعرض أسئلة بديلة.</div>`;}
@@ -1989,7 +2026,7 @@ function renderHome(){
   </div>`);
 }
 
-function renderFlowGrade(){const order=['p4','p5','p6','m1','m2','m3','s1','s2'];const cnt=k=>(V3.questions||[]).filter(q=>q.grade===classMap[k].sourceGrade).length;const stages=[['ابتدائي','الابتدائية'],['إعدادي','الإعدادية'],['ثانوي','الثانوية']];if(!app.flowStage||!stages.some(x=>x[0]===app.flowStage)){const lk=app.lastGradeKey&&classMap[app.lastGradeKey];app.flowStage=lk&&stages.some(x=>x[0]===lk.stage)?lk.stage:'ابتدائي';}const st=app.flowStage;const ks=order.filter(k=>classMap[k].stage===st);const tabs=stages.map(([s,l])=>`<button type="button" data-action="fstage:${s}" aria-pressed="${s===st}" style="flex:1;min-width:0;padding:14px 8px;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;border-radius:14px;border:2px solid ${s===st?'#f5c542':'rgba(255,255,255,.18)'};background:${s===st?'linear-gradient(180deg,#f5c542,#d9a21b)':'rgba(255,255,255,.06)'};color:${s===st?'#1b1b1b':'inherit'}">${l}</button>`).join('');content(`${backBar('اختيار الصف')}<main class="page-wrap"><div class="section-intro"><span class="kicker">الخطوة 1</span><h1>اختر صفك الدراسي</h1><p>اختر المرحلة أولًا ثم الصف — تقدمك وأخطاؤك محفوظة لكل صف على حدة.</p></div><div role="tablist" style="display:flex;gap:10px;margin:0 0 18px">${tabs}</div><div class="grade-grid">${ks.map(k=>{const n=cnt(k);const ok=n>0;return `<button class="grade-card ${ok?'':'disabled'}" ${ok?`data-action="fg:${k}"`:'disabled'}><span class="grade-token">${ok?'✦':'◌'}</span><strong>${esc(classMap[k].grade)}</strong><span>${esc(classMap[k].subject)} · ${ok?n.toLocaleString('ar-EG')+' سؤال':'غير مفعّل'}</span><i>${ok?'اختيار ←':'قريبًا'}</i></button>`;}).join('')}</div></main>`);}
+function renderFlowGrade(){if(!window.V3_QUESTION_INDEX&&!__idxTried){__idxTried=true;__ensureIndex().then(function(){try{render();}catch(e){}});return;}const order=['p4','p5','p6','m1','m2','m3','s1','s2'];const cnt=__cnt;const stages=[['ابتدائي','الابتدائية'],['إعدادي','الإعدادية'],['ثانوي','الثانوية']];if(!app.flowStage||!stages.some(x=>x[0]===app.flowStage)){const lk=app.lastGradeKey&&classMap[app.lastGradeKey];app.flowStage=lk&&stages.some(x=>x[0]===lk.stage)?lk.stage:'ابتدائي';}const st=app.flowStage;const ks=order.filter(k=>classMap[k].stage===st);const tabs=stages.map(([s,l])=>`<button type="button" data-action="fstage:${s}" aria-pressed="${s===st}" style="flex:1;min-width:0;padding:14px 8px;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;border-radius:14px;border:2px solid ${s===st?'#f5c542':'rgba(255,255,255,.18)'};background:${s===st?'linear-gradient(180deg,#f5c542,#d9a21b)':'rgba(255,255,255,.06)'};color:${s===st?'#1b1b1b':'inherit'}">${l}</button>`).join('');content(`${backBar('اختيار الصف')}<main class="page-wrap"><div class="section-intro"><span class="kicker">الخطوة 1</span><h1>اختر صفك الدراسي</h1><p>اختر المرحلة أولًا ثم الصف — تقدمك وأخطاؤك محفوظة لكل صف على حدة.</p></div><div role="tablist" style="display:flex;gap:10px;margin:0 0 18px">${tabs}</div><div class="grade-grid">${ks.map(k=>{const n=cnt(k);const ok=n>0;return `<button class="grade-card ${ok?'':'disabled'}" ${ok?`data-action="fg:${k}"`:'disabled'}><span class="grade-token">${ok?'✦':'◌'}</span><strong>${esc(classMap[k].grade)}</strong><span>${esc(classMap[k].subject)} · ${ok?n.toLocaleString('ar-EG')+' سؤال':'غير مفعّل'}</span><i>${ok?'اختيار ←':'قريبًا'}</i></button>`;}).join('')}</div></main>`);}
 function renderFlowType(){const m=classMap[app.flowKey];if(!m){app.screen='flow-grade';return renderFlowGrade();}content(`${backBar('نوع اللعب')}<main class="page-wrap"><div class="section-intro"><span class="kicker">الخطوة 2 · ${esc(m.grade)} · ${esc(m.subject)}</span><h1>كيف تريد أن تلعب؟</h1><p>المادة لهذا الصف: <b>${esc(m.subject)}</b>. اختر نوع اللعب، وبعدها نطاق الوحدات والدروس ثم الوضع ثم البطل.</p></div><div class="choice-grid"><button class="choice-card social" data-action="ft:solo"><span class="card-icon">👤</span><strong>فردي</strong><span>مغامرة 3D · قتال · زعماء · تدريب · مراجعة</span><i>اختيار ←</i></button><button class="choice-card history" data-action="ft:team"><span class="card-icon">👥</span><strong>جماعي (على نفس الجهاز)</strong><span>فرق 2 ضد 2 · 3 ضد 3 · المعركة الحرة · الزجاجة</span><i>اختيار ←</i></button><button class="choice-card history" data-action="ft:online"><span class="card-icon">🛜</span><strong>أونلاين مع الأصدقاء</strong><span>غرفة بالرابط — كل لاعب من جهازه</span><i>اختيار ←</i></button></div></main>`);}
 function renderSubjects(){content(`${backBar('اختيار المادة')}<main class="page-wrap"><div class="section-intro"><span class="kicker">الخطوة الأولى</span><h1>اختر مسارك التعليمي</h1><p>سنُظهر الصفوف والمحتوى المتاحين فقط، ويمكنك العودة في أي وقت.</p></div><div class="choice-grid"><button class="choice-card history" data-action="subject-history"><span class="card-icon">⌛</span><span class="card-kicker">المسار التاريخي</span><strong>التاريخ</strong><span>المرحلة الثانوية</span><i>استكشاف المسار ←</i></button><button class="choice-card social" data-action="subject-social"><span class="card-icon">⌖</span><span class="card-kicker">المسار الاجتماعي</span><strong>الدراسات الاجتماعية</strong><span>الابتدائي والإعدادي</span><i>استكشاف المسار ←</i></button></div></main>`);}
 function renderStages(){content(`${backBar('الدراسات الاجتماعية')}<main class="page-wrap"><div class="section-intro"><span class="kicker">اختيار المرحلة</span><h1>الدراسات الاجتماعية</h1><p>اختر المرحلة التعليمية للانتقال إلى صفوفها.</p></div><div class="choice-grid compact"><button class="choice-card social" data-action="stage-primary"><span class="card-icon">⌂</span><strong>المرحلة الابتدائية</strong><span>الصفوف الرابع إلى السادس</span><i>اختيار المرحلة ←</i></button><button class="choice-card history" data-action="stage-prep"><span class="card-icon">⚑</span><strong>المرحلة الإعدادية</strong><span>الصفوف الأول إلى الثالث</span><i>اختيار المرحلة ←</i></button></div></main>`);}
@@ -2255,7 +2292,7 @@ function returnFromCore(){const kg=window.KnowledgeGame;try{if(kg?.Arena?.active
 function runCoreDuel(attackerIndex,targetIndex,onDone){const m=app.multi,kg=window.KnowledgeGame;if(!m||!kg||!app.profileKey||!Array.isArray(m.questionPool)||!m.questionPool.length){onDone(0);return;}const scope=m.scope||app.scopeConfig||makeScope('multi',app.multiLessons);if(!installCoreScope(m.questionPool,scope)||!activateCoreSave(scope)){restoreCoreBank();onDone(0);return;}const attacker=m.players[attackerIndex],target=m.players[targetIndex];if(!attacker||!target||attacker.hp<=0||target.hp<=0){restoreCoreBank();onDone(0);return;}let oldMp;try{oldMp=JSON.parse(JSON.stringify(kg.Save.data.mp));}catch(e){oldMp=null;}const color=(c,fallback)=>/^#[0-9a-f]{6}$/i.test(String(c||''))?c:fallback;kg.Save.data.mp={size:1,rounds:4,difficulty:2,teams:[{name:attacker.name,color:color(attacker.color,'#4ea8ff'),members:[{name:attacker.name,hero:attacker.hero,color:'default',hp:attacker.hp,active:true,defeated:false}]},{name:target.name,color:color(target.color,'#ff8a5b'),members:[{name:target.name,hero:target.hero,color:'default',hp:target.hp,active:true,defeated:false}]}]};app.coreDuel={active:true};app.gameInCore=true;document.getElementById('v3-app').classList.add('v3-hidden');document.body.classList.add('v3-core-active','core-duel-active');const wrap=document.getElementById('wrap');if(wrap)wrap.style.display='';let done=false,safety=null,initialHp=0,actorA=null,actorB=null;const finish=()=>{if(done)return;done=true;if(safety)clearTimeout(safety);let dealt=0;try{if(actorB)dealt=Math.max(0,Math.round(initialHp-actorB.hp));if(dealt>0&&kg.Match?.active){const result=kg.Match.applyDamageAt(1,0,dealt,0);dealt=result?.damage||0;kg.Roster?.syncFromMatch?.();}}catch(e){dealt=0;}try{if(oldMp)kg.Save.data.mp=oldMp;kg.Game.toMenu();}catch(e){}restoreCoreBank();document.body.classList.remove('v3-core-active','core-duel-active');document.getElementById('v3-app').classList.remove('v3-hidden');if(wrap)wrap.style.display='none';app.gameInCore=false;app.coreDuel=null;app.screen='multi';onDone(dealt);};try{kg.Game.startPVP();kg.Match.gate=false;kg.Game.pvp.over=false;kg.Game.pvp.turn=1;kg.Game.mode='pvp';kg.Game.state='play';kg.Game.answerLock=true;kg.Game.timerOn=false;kg.Game.userPause=false;kg.Game.q=null;kg.UI.hideQuestion?.();kg.UI.hideOverlay?.();kg.UI.showHud?.(true);actorA=kg.Roster.actorOf(0,0);actorB=kg.Roster.actorOf(1,0);if(!actorA||!actorB)throw Error('roster');initialHp=actorB.hp;const attack=kg.Attacks.choose(actorA,actorB);if(!attack)throw Error('attack');kg.Combat.start(actorA,actorB,attack,10,'pvp',finish);if(!kg.Combat.active){finish();return;}safety=setTimeout(()=>{try{kg.Combat.cancel();}catch(e){}finish();},12000);}catch(e){if(oldMp)kg.Save.data.mp=oldMp;try{kg.Game.toMenu();}catch(_){}restoreCoreBank();document.body.classList.remove('v3-core-active','core-duel-active');document.getElementById('v3-app').classList.remove('v3-hidden');if(wrap)wrap.style.display='none';app.gameInCore=false;app.coreDuel=null;onDone(0);}}
 function render(){if(app.screen==='flow-grade')return renderFlowGrade();if(app.screen==='flow-type')return renderFlowType();if(app.screen==='svc-exams')return renderSvcExams();if(app.screen==='svc-errors')return renderSvcErrors();if(app.screen==='my-errors')return renderMyErrors();
 if(window.PH3UI&&PH3UI.render&&PH3UI.render(app.screen))return;document.title='بطل المعرفة 4.0 — حلبة المواجهات المطورة';if(app.screen==='home')return renderHome();if(app.screen==='subjects')return renderSubjects();if(app.screen==='stages')return renderStages();if(app.screen==='grades')return renderGrades();if(app.screen==='profiles'||app.screen==='profile'){app.screen='dashboard';return renderDashboard();}if(app.screen==='dashboard'){app.flowKey=app.gradeKey||app.flowKey;return renderFlowType();}if(app.screen==='practice')return renderPractice();if(app.screen==='solo-setup')return renderSoloSetup();if(app.screen==='solo-summary')return renderSoloSummary();if(app.screen==='solo-mode')return renderSoloMode();if(app.screen==='multi-scope')return renderMultiLessonSelect();if(app.screen==='multi-modes')return renderMultiModes();if(app.screen==='arena-style')return renderArenaStyle();if(app.screen==='exam-setup')return renderExamSetup();if(app.screen==='exam-summary')return renderSummary();if(app.screen==='exam-review')return renderExamReview();if(app.screen==='result')return renderResult();if(app.screen==='progress')return renderProgress();if(app.screen==='settings')return renderSettings();if(app.screen==='multi-setup')return renderMultiSetup();if(app.screen==='multi')return renderMultiHome(app.multi?.mode==='free'?`<div class="panel">${btn('بدء المواجهة داخل الحلبة','free-start','btn btn-gold btn-large')}</div>`:`${btn('دوران الزجاجة','bottle-spin','btn btn-gold btn-large')}`);if(app.screen==='multi-result')return renderMultiResult();}
-function handleAction(a,target){if(window.PH3UI&&PH3UI.action&&PH3UI.action(a,target))return;if(!(V3.questions&&V3.questions.length)&&/^(fg:|ft:|resume-grade$)/.test(a)&&!window.__bankWait){window.__bankWait=1;app.notice='بجيب بنك الأسئلة…';render();(window.__ensureDeferred?window.__ensureDeferred():Promise.resolve()).then(function(){setTimeout(function(){window.__bankWait=0;if(window.__onQuestionBank)window.__onQuestionBank();handleAction(a,target);},40);});return;}
+function handleAction(a,target){if(a==='begin'&&window.__ONLY_GRADE&&classMap[window.__ONLY_GRADE]){app.flowType=null;selectGrade(window.__ONLY_GRADE);return;}if(window.PH3UI&&PH3UI.action&&PH3UI.action(a,target))return;
 if(a==='profiles'||a==='new-profile'||a==='select-profile'||a==='edit-profile'||a==='save-profile'||a==='delete-profile'||a==='export-profile'||a==='import-profile'||a==='backup'||a==='restore-backup'){app.notice='تمت إزالة نظام ملفات الطلاب — تقدمك محفوظ تلقائيًا على هذا الجهاز.';go('dashboard');return;}
 if(a==='svc-exams'){app.screen='svc-exams';render();return;}
 if(a==='svc-errors'){app.screen='svc-errors';render();return;}
@@ -2268,7 +2305,7 @@ if(a.indexOf('svc-exam-grade:')===0){const k=a.split(':')[1];try{selectGrade(k);
 if(a.indexOf('svc-errors-grade:')===0){const k=a.split(':')[1];app.__errGrade=k;app.__errF=null;try{selectGrade(k);}catch(_){}go('my-errors');return;}
 if(a==='solo'||a==='solo-launch'||a==='solo-setup'||a==='solo-mode')window.__bmMode='solo';else if(a==='open-create'||a==='quick-join')window.__bmMode='online';else if(a.indexOf('quick-multi')===0||a.indexOf('multi')===0||a.indexOf('team')===0||a.indexOf('hub-teams')===0||a.indexOf('hub-free')===0||a.indexOf('hub-bottle')===0||a.indexOf('hub-boss')===0)window.__bmMode='multi';else if(a==='exam-setup'||a==='exam-start')window.__bmMode='exam';
 if(a.indexOf('choose-')===0&&classMap[a.slice(7)])window.__bmGrade=(classMap[a.slice(7)].sourceGrade||classMap[a.slice(7)].grade);
-if(a==='begin'){app.flowType=null;go('flow-grade');return;}
+if(a==='begin'){app.flowType=null;if(window.__ONLY_GRADE&&classMap[window.__ONLY_GRADE]){selectGrade(window.__ONLY_GRADE);return;}go('flow-grade');return;}
 if(a==='flow-solo'||a==='flow-team'){app.flowType=a.slice(5);go('flow-grade');return;}
 if(a.indexOf('rmode:')===0){if(window.R3D&&R3D.ok)R3D.setOn(a.slice(6)==='3d',true);renderSettings();return;}if(a.indexOf('fstage:')===0){app.flowStage=a.slice(7);renderFlowGrade();return;}
 if(a.indexOf('fg:')===0){const k=a.slice(3);if(!classMap[k])return;app.flowKey=k;window.__bmGrade=(classMap[k].sourceGrade||classMap[k].grade);if(app.flowType){const ty=app.flowType;app.flowType=null;handleAction('ft:'+ty);return;}go('flow-type');return;}
@@ -2308,8 +2345,8 @@ window.__core={V3,app,content,backBar,btn,esc,render,go,saveProfile,requireProfi
 
 </script>
 
-<script data-defer="js/030-phase3-abilities-xp.js"></script>
-<script data-defer="js/040-phase3-modes-bosses.js"></script>
+<script data-defer="js/030-phase3-abilities-xp.js" data-defer-size="26524"></script>
+<script data-defer="js/040-phase3-modes-bosses.js" data-defer-size="35680"></script>
 <script id="batal-embedded-audio">window.BATAL_AUDIO_ASSETS={"audio/Batal-Almaarifa-song-final.mp3":"assets/audio/052.mp3","audio/dialogue/clips/alparslan-01.mp3":"assets/audio/053.mp3","audio/dialogue/clips/alparslan-02.mp3":"assets/audio/054.mp3","audio/dialogue/clips/alparslan-03.mp3":"assets/audio/055.mp3","audio/dialogue/clips/alparslan-04.mp3":"assets/audio/056.mp3","audio/dialogue/clips/alparslan-05.mp3":"assets/audio/057.mp3","audio/dialogue/clips/batman-01.mp3":"assets/audio/058.mp3","audio/dialogue/clips/batman-02.mp3":"assets/audio/059.mp3","audio/dialogue/clips/batman-03.mp3":"assets/audio/060.mp3","audio/dialogue/clips/batman-04.mp3":"assets/audio/061.mp3","audio/dialogue/clips/batman-05.mp3":"assets/audio/062.mp3","audio/dialogue/clips/baybars-01.mp3":"assets/audio/063.mp3","audio/dialogue/clips/baybars-02.mp3":"assets/audio/064.mp3","audio/dialogue/clips/baybars-03.mp3":"assets/audio/065.mp3","audio/dialogue/clips/baybars-04.mp3":"assets/audio/066.mp3","audio/dialogue/clips/baybars-05.mp3":"assets/audio/067.mp3","audio/dialogue/clips/black-01.mp3":"assets/audio/068.mp3","audio/dialogue/clips/black-02.mp3":"assets/audio/069.mp3","audio/dialogue/clips/black-03.mp3":"assets/audio/070.mp3","audio/dialogue/clips/black-04.mp3":"assets/audio/071.mp3","audio/dialogue/clips/black-05.mp3":"assets/audio/072.mp3","audio/dialogue/clips/captain-01.mp3":"assets/audio/073.mp3","audio/dialogue/clips/captain-02.mp3":"assets/audio/074.mp3","audio/dialogue/clips/captain-03.mp3":"assets/audio/075.mp3","audio/dialogue/clips/captain-04.mp3":"assets/audio/076.mp3","audio/dialogue/clips/captain-05.mp3":"assets/audio/077.mp3","audio/dialogue/clips/doom-01.mp3":"assets/audio/078.mp3","audio/dialogue/clips/doom-02.mp3":"assets/audio/079.mp3","audio/dialogue/clips/doom-03.mp3":"assets/audio/080.mp3","audio/dialogue/clips/doom-04.mp3":"assets/audio/081.mp3","audio/dialogue/clips/doom-05.mp3":"assets/audio/082.mp3","audio/dialogue/clips/flash-01.mp3":"assets/audio/083.mp3","audio/dialogue/clips/flash-02.mp3":"assets/audio/084.mp3","audio/dialogue/clips/flash-03.mp3":"assets/audio/085.mp3","audio/dialogue/clips/flash-04.mp3":"assets/audio/086.mp3","audio/dialogue/clips/flash-05.mp3":"assets/audio/087.mp3","audio/dialogue/clips/goblin-01.mp3":"assets/audio/088.mp3","audio/dialogue/clips/goblin-02.mp3":"assets/audio/089.mp3","audio/dialogue/clips/goblin-03.mp3":"assets/audio/090.mp3","audio/dialogue/clips/goblin-04.mp3":"assets/audio/091.mp3","audio/dialogue/clips/goblin-05.mp3":"assets/audio/092.mp3","audio/dialogue/clips/goblin-06.mp3":"assets/audio/093.mp3","audio/dialogue/clips/goblin-07.mp3":"assets/audio/094.mp3","audio/dialogue/clips/goblin-08.mp3":"assets/audio/095.mp3","audio/dialogue/clips/hulk-01.mp3":"assets/audio/096.mp3","audio/dialogue/clips/hulk-02.mp3":"assets/audio/097.mp3","audio/dialogue/clips/hulk-03.mp3":"assets/audio/098.mp3","audio/dialogue/clips/hulk-04.mp3":"assets/audio/099.mp3","audio/dialogue/clips/hulk-05.mp3":"assets/audio/100.mp3","audio/dialogue/clips/hulk-06.mp3":"assets/audio/101.mp3","audio/dialogue/clips/ironman-01.mp3":"assets/audio/102.mp3","audio/dialogue/clips/ironman-02.mp3":"assets/audio/103.mp3","audio/dialogue/clips/ironman-03.mp3":"assets/audio/104.mp3","audio/dialogue/clips/ironman-04.mp3":"assets/audio/105.mp3","audio/dialogue/clips/ironman-05.mp3":"assets/audio/106.mp3","audio/dialogue/clips/ironman-06.mp3":"assets/audio/107.mp3","audio/dialogue/clips/ironman-07.mp3":"assets/audio/108.mp3","audio/dialogue/clips/ironman-08.mp3":"assets/audio/109.mp3","audio/dialogue/clips/ironman-09.mp3":"assets/audio/110.mp3","audio/dialogue/clips/ironman-10.mp3":"assets/audio/111.mp3","audio/dialogue/clips/ironman-11.mp3":"assets/audio/112.mp3","audio/dialogue/clips/joker-01.mp3":"assets/audio/113.mp3","audio/dialogue/clips/joker-02.mp3":"assets/audio/114.mp3","audio/dialogue/clips/joker-03.mp3":"assets/audio/115.mp3","audio/dialogue/clips/joker-04.mp3":"assets/audio/116.mp3","audio/dialogue/clips/joker-05.mp3":"assets/audio/117.mp3","audio/dialogue/clips/magneto-01.mp3":"assets/audio/118.mp3","audio/dialogue/clips/magneto-02.mp3":"assets/audio/119.mp3","audio/dialogue/clips/magneto-03.mp3":"assets/audio/120.mp3","audio/dialogue/clips/magneto-04.mp3":"assets/audio/121.mp3","audio/dialogue/clips/magneto-05.mp3":"assets/audio/122.mp3","audio/dialogue/clips/mehmed-01.mp3":"assets/audio/123.mp3","audio/dialogue/clips/mehmed-02.mp3":"assets/audio/124.mp3","audio/dialogue/clips/mehmed-03.mp3":"assets/audio/125.mp3","audio/dialogue/clips/mehmed-04.mp3":"assets/audio/126.mp3","audio/dialogue/clips/mehmed-05.mp3":"assets/audio/127.mp3","audio/dialogue/clips/osman-01.mp3":"assets/audio/128.mp3","audio/dialogue/clips/osman-02.mp3":"assets/audio/129.mp3","audio/dialogue/clips/osman-03.mp3":"assets/audio/130.mp3","audio/dialogue/clips/osman-04.mp3":"assets/audio/131.mp3","audio/dialogue/clips/osman-05.mp3":"assets/audio/132.mp3","audio/dialogue/clips/qutuz-01.mp3":"assets/audio/133.mp3","audio/dialogue/clips/qutuz-02.mp3":"assets/audio/134.mp3","audio/dialogue/clips/qutuz-03.mp3":"assets/audio/135.mp3","audio/dialogue/clips/qutuz-04.mp3":"assets/audio/136.mp3","audio/dialogue/clips/qutuz-05.mp3":"assets/audio/137.mp3","audio/dialogue/clips/salah-01.mp3":"assets/audio/138.mp3","audio/dialogue/clips/salah-02.mp3":"assets/audio/139.mp3","audio/dialogue/clips/salah-03.mp3":"assets/audio/140.mp3","audio/dialogue/clips/salah-04.mp3":"assets/audio/141.mp3","audio/dialogue/clips/salah-05.mp3":"assets/audio/142.mp3","audio/dialogue/clips/soldier-01.mp3":"assets/audio/143.mp3","audio/dialogue/clips/soldier-02.mp3":"assets/audio/144.mp3","audio/dialogue/clips/soldier-03.mp3":"assets/audio/145.mp3","audio/dialogue/clips/soldier-04.mp3":"assets/audio/146.mp3","audio/dialogue/clips/soldier-05.mp3":"assets/audio/147.mp3","audio/dialogue/clips/spider-01.mp3":"assets/audio/148.mp3","audio/dialogue/clips/spider-02.mp3":"assets/audio/149.mp3","audio/dialogue/clips/spider-03.mp3":"assets/audio/150.mp3","audio/dialogue/clips/spider-04.mp3":"assets/audio/151.mp3","audio/dialogue/clips/spider-05.mp3":"assets/audio/152.mp3","audio/dialogue/clips/spider-06.mp3":"assets/audio/153.mp3","audio/dialogue/clips/spider-07.mp3":"assets/audio/154.mp3","audio/dialogue/clips/spider-08.mp3":"assets/audio/155.mp3","audio/dialogue/clips/spider-09.mp3":"assets/audio/156.mp3","audio/dialogue/clips/spider-10.mp3":"assets/audio/157.mp3","audio/dialogue/clips/spider-11.mp3":"assets/audio/158.mp3","audio/dialogue/clips/superman-01.mp3":"assets/audio/159.mp3","audio/dialogue/clips/superman-02.mp3":"assets/audio/160.mp3","audio/dialogue/clips/superman-03.mp3":"assets/audio/161.mp3","audio/dialogue/clips/superman-04.mp3":"assets/audio/162.mp3","audio/dialogue/clips/superman-05.mp3":"assets/audio/163.mp3","audio/dialogue/clips/tariq-01.mp3":"assets/audio/164.mp3","audio/dialogue/clips/tariq-02.mp3":"assets/audio/165.mp3","audio/dialogue/clips/tariq-03.mp3":"assets/audio/166.mp3","audio/dialogue/clips/tariq-04.mp3":"assets/audio/167.mp3","audio/dialogue/clips/tariq-05.mp3":"assets/audio/168.mp3","audio/dialogue/clips/tashfin-01.mp3":"assets/audio/169.mp3","audio/dialogue/clips/tashfin-02.mp3":"assets/audio/170.mp3","audio/dialogue/clips/tashfin-03.mp3":"assets/audio/171.mp3","audio/dialogue/clips/tashfin-04.mp3":"assets/audio/172.mp3","audio/dialogue/clips/tashfin-05.mp3":"assets/audio/173.mp3","audio/dialogue/clips/thanos-01.mp3":"assets/audio/174.mp3","audio/dialogue/clips/thanos-02.mp3":"assets/audio/175.mp3","audio/dialogue/clips/thanos-03.mp3":"assets/audio/176.mp3","audio/dialogue/clips/thanos-04.mp3":"assets/audio/177.mp3","audio/dialogue/clips/thanos-05.mp3":"assets/audio/178.mp3","audio/dialogue/clips/thor-01.mp3":"assets/audio/179.mp3","audio/dialogue/clips/thor-02.mp3":"assets/audio/180.mp3","audio/dialogue/clips/thor-03.mp3":"assets/audio/181.mp3","audio/dialogue/clips/thor-04.mp3":"assets/audio/182.mp3","audio/dialogue/clips/thor-05.mp3":"assets/audio/183.mp3","audio/dialogue/clips/thor-06.mp3":"assets/audio/184.mp3","audio/dialogue/clips/thor-07.mp3":"assets/audio/185.mp3","audio/dialogue/clips/thor-08.mp3":"assets/audio/186.mp3","audio/dialogue/clips/thor-09.mp3":"assets/audio/187.mp3","audio/dialogue/clips/thor-10.mp3":"assets/audio/188.mp3","audio/dialogue/clips/venom-01.mp3":"assets/audio/189.mp3","audio/dialogue/clips/venom-02.mp3":"assets/audio/190.mp3","audio/dialogue/clips/venom-03.mp3":"assets/audio/191.mp3","audio/dialogue/clips/venom-04.mp3":"assets/audio/192.mp3","audio/dialogue/clips/venom-05.mp3":"assets/audio/193.mp3","audio/dialogue/clips/venom-06.mp3":"assets/audio/194.mp3","audio/dialogue/clips/venom-07.mp3":"assets/audio/195.mp3","audio/dialogue/clips/venom-08.mp3":"assets/audio/196.mp3","audio/dialogue/clips/venom-09.mp3":"assets/audio/197.mp3","audio/sfx/hulk-heavy.mp3":"assets/audio/198.mp3","audio/sfx/hulk-pain.mp3":"assets/audio/199.mp3","audio/sfx/hulk-ready.mp3":"assets/audio/200.mp3","audio/sfx/hulk-step.mp3":"assets/audio/201.mp3","audio/sfx/hulk-threat.mp3":"assets/audio/202.mp3","audio/sfx/hulk-ultimate.mp3":"assets/audio/203.mp3","audio/sfx/hulk-victory.mp3":"assets/audio/204.mp3","audio/sfx/repulsor-blast.mp3":"assets/audio/205.mp3","audio/sfx/repulsor-charge.mp3":"assets/audio/206.mp3","audio/sfx/thor-charge.mp3":"assets/audio/207.mp3","audio/sfx/thor-hammer.mp3":"assets/audio/208.mp3","audio/sfx/thor-lightning.mp3":"assets/audio/209.mp3","audio/sfx/thor-thunder.mp3":"assets/audio/210.mp3","audio/uploaded/hulk-raw-01.mp3":"assets/audio/211.mp3","audio/uploaded/hulk-raw-02.mp3":"assets/audio/212.mp3","audio/uploaded/hulk-raw-03.mp3":"assets/audio/213.mp3","audio/uploaded/hulk-raw-04.mp3":"assets/audio/214.mp3","audio/uploaded/hulk-raw-05.mp3":"assets/audio/215.mp3","audio/uploaded/hulk-raw-06.mp3":"assets/audio/216.mp3","audio/uploaded/hulk-raw-07.mp3":"assets/audio/217.mp3","audio/uploaded/hulk-raw-08.mp3":"assets/audio/218.mp3","audio/uploaded/hulk-raw-09.mp3":"assets/audio/219.mp3","audio/uploaded/hulk-raw-10.mp3":"assets/audio/220.mp3","audio/uploaded/hulk-raw-11.mp3":"assets/audio/221.mp3","audio/uploaded/hulk-raw-12.mp3":"assets/audio/222.mp3","audio/uploaded/hulk-raw-13.mp3":"assets/audio/223.mp3","audio/uploaded/hulk-raw-14.mp3":"assets/audio/224.mp3","audio/uploaded/hulk-raw-15.mp3":"assets/audio/225.mp3","audio/uploaded/hulk-raw-16.mp3":"assets/audio/226.mp3","audio/uploaded/hulk-raw-17.mp3":"assets/audio/227.mp3","audio/uploaded/hulk-raw-18.mp3":"assets/audio/228.mp3","audio/uploaded/hulk-raw-19.mp3":"assets/audio/229.mp3","audio/uploaded/hulk-raw-20.mp3":"assets/audio/230.mp3","audio/uploaded/hulk-raw-21.mp3":"assets/audio/231.mp3","audio/uploaded/hulk-raw-22.mp3":"assets/audio/232.mp3","audio/uploaded/hulk-raw-23.mp3":"assets/audio/233.mp3","audio/uploaded/hulk-raw-24.mp3":"assets/audio/234.mp3","audio/uploaded/hulk-raw-25.mp3":"assets/audio/235.mp3","audio/uploaded/hulk-raw-26.mp3":"assets/audio/236.mp3","audio/uploaded/hulk-raw-27.mp3":"assets/audio/237.mp3","audio/uploaded/hulk-raw-28.mp3":"assets/audio/238.mp3","audio/uploaded/hulk-raw-29.mp3":"assets/audio/239.mp3","audio/uploaded/ironman-repulsor.mp3":"assets/audio/240.mp3","audio/uploaded/ironman-steps.mp3":"assets/audio/241.mp3"};</script>
 <script id="batal-extra-audio">window.BATAL_AUDIO_ASSETS=window.BATAL_AUDIO_ASSETS||{};window.BATAL_AUDIO_ASSETS["audio/uploaded/ironman-repulsor-blast.mp3"]="assets/audio/242.mp3";</script>
 <script id="batal-audio-runtime">
@@ -2777,9 +2814,10 @@ body.core-duel-active #ultbtn{display:none!important}
 (function(){function tick(){try{var G=window.KnowledgeGame&&window.KnowledgeGame.Game;var on=!!(G&&G.state==='play'&&document.body.classList.contains('v3-core-active'));document.body.classList.toggle('kg-playing',on);}catch(e){}}setInterval(tick,250);tick();})();
 </script>
 
-<script data-defer="vendor/three-r160.js"></script>
-<script data-defer="js/080-hulk-model-lib.js"></script>
-<script data-defer="js/085-glb-loader.js"></script>
+<script data-defer="vendor/three-r160.js" data-defer-size="669884"></script>
+<script data-defer="vendor/meshopt_decoder.js" data-defer-size="25675"></script>
+<script data-defer="js/080-hulk-model-lib.js" data-defer-size="61159"></script>
+<script data-defer="js/085-glb-loader.js" data-defer-size="696"></script>
 <script type="text/plain" id="batal-win-audio" data-src="assets/audio/win.mp3"></script>
 <script type="text/plain" id="batal-glbd-arab1" data-src="assets/models/arab1.glb"></script>
 <script type="text/plain" id="batal-glbd-arab2" data-src="assets/models/arab2.glb"></script>
@@ -2792,15 +2830,15 @@ body.core-duel-active #ultbtn{display:none!important}
 <script type="text/plain" id="batal-glbd-flash_lo" data-src="assets/models/flash_lo.glb"></script>
 <script type="text/plain" id="batal-glbd-goblin" data-src="assets/models/goblin.glb"></script>
 <script type="text/plain" id="batal-glbd-mehmed_lo" data-src="assets/models/mehmed_lo.glb"></script>
-<script data-defer="js/090-voice-entry-mehmed.js"></script>
-<script data-defer="js/091-voice-call-salah.js"></script>
-<script data-defer="js/092-voice-call-qutuz.js"></script>
-<script data-defer="js/093-voice-call-baybars.js"></script>
-<script data-defer="js/094-voice-call-tashfin.js"></script>
-<script data-defer="js/095-voice-call-tariq.js"></script>
-<script data-defer="js/096-voice-call-mehmed.js"></script>
-<script data-defer="js/097-voice-call-osman.js"></script>
-<script data-defer="js/098-voice-call-alparslan.js"></script>
+<script data-defer="js/090-voice-entry-mehmed.js" data-defer-size="109"></script>
+<script data-defer="js/091-voice-call-salah.js" data-defer-size="103"></script>
+<script data-defer="js/092-voice-call-qutuz.js" data-defer-size="103"></script>
+<script data-defer="js/093-voice-call-baybars.js" data-defer-size="107"></script>
+<script data-defer="js/094-voice-call-tashfin.js" data-defer-size="107"></script>
+<script data-defer="js/095-voice-call-tariq.js" data-defer-size="103"></script>
+<script data-defer="js/096-voice-call-mehmed.js" data-defer-size="105"></script>
+<script data-defer="js/097-voice-call-osman.js" data-defer-size="103"></script>
+<script data-defer="js/098-voice-call-alparslan.js" data-defer-size="111"></script>
 <script type="text/plain" id="batal-glbd-hulk_lo" data-src="assets/models/hulk_lo.glb"></script>
 <script type="text/plain" id="batal-glbd-hulk" data-src="assets/models/hulk.glb"></script>
 <script type="text/plain" id="batal-glbd-superman_lo" data-src="assets/models/superman_lo.glb"></script>
@@ -2820,19 +2858,19 @@ body.core-duel-active #ultbtn{display:none!important}
 <script type="text/plain" id="batal-glbd-hammer" data-src="assets/models/hammer.glb"></script>
 <script type="text/plain" id="batal-glbd-goku" data-src="assets/models/goku.glb"></script>
 <script type="text/plain" id="batal-glbd-vegeta" data-src="assets/models/vegeta.glb"></script>
-<script data-defer="js/100-r3d-engine.js"></script>
-<script data-defer="js/110-fx-quality.js"></script>
+<script data-defer="js/100-r3d-engine.js" data-defer-size="1085671"></script>
+<script data-defer="js/110-fx-quality.js" data-defer-size="333772"></script>
 <script type="text/plain" id="batal-map-stadium" data-src="assets/maps/stadium.glb"></script>
 <script type="text/plain" id="batal-map-geonosis" data-src="assets/maps/geonosis.glb"></script>
 <script type="text/plain" id="batal-map-arena" data-src="assets/maps/arena.glb"></script>
-<script data-defer="js/120-ph4-clips.js"></script>
-<script data-defer="js/121-ph4-world.js"></script>
-<script data-defer="js/122-ph4-session.js"></script>
-<script data-defer="js/123-ph4-menu-bridge.js"></script>
-<script data-defer="js/124-ph4-arena.js"></script>
-<script data-defer="js/130-net.js"></script>
-<script data-defer="js/140-upgrades.js"></script>
-<script data-defer="js/150-online.js"></script>
+<script data-defer="js/120-ph4-clips.js" data-defer-size="242218"></script>
+<script data-defer="js/121-ph4-world.js" data-defer-size="40385"></script>
+<script data-defer="js/122-ph4-session.js" data-defer-size="729504"></script>
+<script data-defer="js/123-ph4-menu-bridge.js" data-defer-size="25572"></script>
+<script data-defer="js/124-ph4-arena.js" data-defer-size="28535"></script>
+<script data-defer="js/130-net.js" data-defer-size="17632"></script>
+<script data-defer="js/140-upgrades.js" data-defer-size="69980"></script>
+<script data-defer="js/150-online.js" data-defer-size="108491"></script>
 <style id="v7-final-css">
 .v5-lanes{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))!important}
 .v5-services{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:14px 0;direction:rtl}
@@ -2875,35 +2913,66 @@ body.core-duel-active #ultbtn{display:none!important}
 @keyframes bmCtaIn{0%{opacity:0;transform:translateY(26px) scale(.8)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#bmWelcome *{animation:none!important;transition:none!important}}
 </style>
-<script data-defer="js/160-final.js"></script>
+<script data-defer="js/160-final.js" data-defer-size="5873"></script>
 <script id="defer-loader">
 (function(){
   'use strict';
-  var list=[].slice.call(document.querySelectorAll('script[data-defer]'));
+  var splash=document.getElementById('boot-splash'), fill=document.getElementById('boot-fill'), pct=document.getElementById('boot-pct');
+  var all=[].slice.call(document.querySelectorAll('script[data-defer]'));
   var resolveReady; window.__deferredReady=new Promise(function(r){resolveReady=r;});
-  if(!list.length){ resolveReady(true); return; }
-  var chip=null,started=false,total=list.length;
-  function ui(msg){ if(!chip){ chip=document.createElement('div'); chip.id='defer-chip';
-      chip.style.cssText='position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:99999;background:rgba(12,18,36,.93);color:#e8eeff;border:1px solid rgba(150,185,255,.35);border-radius:99px;padding:7px 15px;font:13px/1.5 system-ui,-apple-system,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.45);pointer-events:none';
-      document.body.appendChild(chip); }
-    chip.textContent=msg; chip.style.display='block'; }
-  function load(){
-    if(started) return; started=true; ui('بجهّز الألعاب… 0%');
-    var i=0,done=0;
-    (function next(){
-      if(i>=total){ ui('جاهز ✓'); setTimeout(function(){ if(chip) chip.style.display='none'; },1100);
-        resolveReady(true); window.__deferredReadyDone=true;
-        window.dispatchEvent(new Event('deferred-ready')); return; }
-      var el=list[i++], src=el.getAttribute('data-defer');
-      var s=document.createElement('script'); s.src=src; s.async=false;
-      s.onload=function(){ done++; ui('بجهّز الألعاب… '+Math.round(done/total*100)+'%'); if(src.indexOf('questions')>=0&&window.__onQuestionBank){try{window.__onQuestionBank();}catch(e){console.warn(e);}} next(); };
-      s.onerror=function(){ console.warn('defer failed',src); done++; next(); };
-      document.body.appendChild(s);
-    })();
+  function tierOf(src){
+    if(/(data\/q\/p4|010-question-bank|030-phase3|040-phase3)\.js$/.test(src)) return 1;
+    if(/(09[0-8]-voice|130-net|140-upgrades|150-online)\.js$/.test(src)) return 3;
+    return 2;
   }
-  window.__ensureDeferred=function(){ load(); return window.__deferredReady; };
-  function kick(){ setTimeout(load,40); }
-  if(document.readyState==='complete') kick(); else window.addEventListener('load',kick);
+  var t1=[],t2=[],t3=[];
+  all.forEach(function(el){ var k=tierOf(el.getAttribute('data-defer')); (k===1?t1:k===2?t2:t3).push(el); });
+  var t1Bytes=t1.reduce(function(a,el){return a+(+(el.getAttribute('data-defer-size')||0));},0);
+  var t23Bytes=t2.concat(t3).reduce(function(a,el){return a+(+(el.getAttribute('data-defer-size')||0));},0);
+  var got1=0, got2=0, lastPct=-1, chip=null, lifted=false, ready=false, started=false;
+  function concat(chunks){var n=0,k;for(k=0;k<chunks.length;k++)n+=chunks[k].length;var out=new Uint8Array(n),o=0;for(k=0;k<chunks.length;k++){out.set(chunks[k],o);o+=chunks[k].length;}return out;}
+  function paint1(){ var p=t1Bytes?Math.min(99,Math.round(got1/t1Bytes*100)):99; if(p!==lastPct){lastPct=p; if(fill)fill.style.width=p+'%'; if(pct)pct.textContent=p+'%';} }
+  function paint2(){ if(chip) chip.textContent='بجهّز القتال… '+Math.round(Math.min(99,got2/Math.max(1,t23Bytes)*100))+'%'; }
+  function fetchOne(el){
+    var src=el.getAttribute('data-defer'), size=+(el.getAttribute('data-defer-size')||0), tier=tierOf(src);
+    function add(n){ if(tier===1){got1+=n;paint1();} else {got2+=n;paint2();} }
+    return fetch(src).then(function(r){
+      if(!r.ok) throw new Error(r.status+' '+src);
+      if(!r.body||!r.body.getReader) return r.text().then(function(t){ add(size||t.length); return t; });
+      var reader=r.body.getReader(), chunks=[];
+      function pump(){ return reader.read().then(function(x){ if(x.done) return; chunks.push(x.value); add(x.value.length); return pump(); }); }
+      return pump().then(function(){ return new TextDecoder('utf-8').decode(concat(chunks)); });
+    }).catch(function(e){ console.warn('defer failed',src,e); return ''; });
+  }
+  function loadTier(arr){
+    if(!arr.length) return Promise.resolve();
+    return Promise.all(arr.map(fetchOne)).then(function(texts){
+      return texts.reduce(function(p,txt,i){ return p.then(function(){
+        if(!txt) return;
+        var s=document.createElement('script'); s.textContent=txt; document.body.appendChild(s);
+        return new Promise(function(r){ setTimeout(r, 16); });
+      }); }, Promise.resolve());
+    });
+  }
+  function lift(){
+    if(lifted) return; lifted=true;
+    if(fill)fill.style.width='100%'; if(pct)pct.textContent='100%';
+    if(splash){ setTimeout(function(){ splash.classList.add('hide'); setTimeout(function(){ splash.style.display='none'; },420); },140); }
+    chip=document.createElement('div'); chip.id='defer-chip';
+    chip.style.cssText='position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:99999;background:rgba(12,18,36,.93);color:#e8eeff;border:1px solid rgba(150,185,255,.35);border-radius:99px;padding:6px 14px;font:12px/1.5 system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.45);pointer-events:none;display:block';
+    document.body.appendChild(chip); chip.textContent='بجهّز القتال… 0%';
+    window.dispatchEvent(new Event('menu-ready'));
+  }
+  function markReady(){ if(ready) return; ready=true; if(chip){chip.textContent='جاهز ✓'; setTimeout(function(){chip.style.display='none';},900);}
+    resolveReady(true); window.__deferredReadyDone=true; window.dispatchEvent(new Event('deferred-ready')); }
+  function start(){
+    if(started) return; started=true;
+    loadTier(t1).then(function(){ lift(); return loadTier(t2); })
+      .then(function(){ markReady(); return loadTier(t3); })
+      .then(function(){ markReady(); });
+  }
+  window.__ensureDeferred=function(){ start(); return window.__deferredReady; };
+  setTimeout(start,60);
 })();
 </script>
 <script id="linked-asset-loader">

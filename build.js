@@ -50,11 +50,17 @@ out = out.replace(/@@JSON:([^@]+)@@/g, (m, p) => {
 });
 out = out.replace(/@@RAW:([^@]+)@@/g, (m, p) => { nRaw++; return b64(p); });
 
+// 3a. <!--DEFER-INLINE:file--> -> only the standalone (inline) build carries it
+out = out.replace(/<!--DEFER-INLINE:([^>]+)-->/g, (m, p) => {
+  if (LINKED) return '';
+  return '<script>' + rd(p.trim()).toString('utf8') + '</script>';
+});
+
 // 3b. <!--DEFER:file--> -> linked build: external <script data-defer> loaded on demand; inline build: inlined
 let nDefer = 0;
 out = out.replace(/<!--DEFER:([^>]+)-->/g, (m, p) => {
   nDefer++;
-  if (LINKED) return `<script data-defer="${p.trim()}"></script>`;
+  if (LINKED) return `<script data-defer="${p.trim()}" data-defer-size="${rd(p.trim()).length}"></script>`;
   return '<script>' + rd(p.trim()).toString('utf8') + '</script>';
 });
 

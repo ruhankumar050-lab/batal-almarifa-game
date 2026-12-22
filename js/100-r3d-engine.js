@@ -2152,7 +2152,7 @@ function hgEnsure(kind) {
     if (!b64 || !window.__HulkLib) throw new Error('model/lib missing');
     const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer;
     if (!HG_CFG[kind].src) window.__GLB_B64[kind] = null;
-    new window.__HulkLib.GLTFLoader().parse(bin, '', g => { try { if (HG_CFG[kind].rc) hgRecolor(g.scene, HG_CFG[kind].rc); HG.models[kind] = hgPrepare(kind, g.scene); } catch (e) { HG.failed[kind] = true; console.warn('GLB prepare failed', kind, e); } },
+    window.__gltfLoader().parse(bin, '', g => { try { if (HG_CFG[kind].rc) hgRecolor(g.scene, HG_CFG[kind].rc); HG.models[kind] = hgPrepare(kind, g.scene); } catch (e) { HG.failed[kind] = true; console.warn('GLB prepare failed', kind, e); } },
       e => { HG.failed[kind] = true; console.warn('GLB parse failed', kind, e); });
   } catch (e) { HG.failed[kind] = true; console.warn('GLB load failed', kind, e); }
 }

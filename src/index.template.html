@@ -6,9 +6,27 @@
 <meta name="theme-color" content="#0a0e1c">
 <title>بطل المعرفة 4.0 — بنك أسئلة موسّع وأصوات أبطال محسّنة</title>
 <meta name="description" content="بطل المعرفة 4.0 — لعبة مراجعة الدراسات الاجتماعية والتاريخ للترم الأول من الرابع الابتدائي حتى الثاني الثانوي، ببنك أسئلة موسّع ومراجع على دروس المنهج.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Tajawal:wght@500;700;800;900&display=swap" media="print" onload="this.media='all'">
 <style>@@INCLUDE:css/010-base.css@@</style>
 </head>
 <body>
+<div id="boot-splash" role="status" aria-live="polite">
+  <img id="boot-logo" src="assets/images/sultan-logo.png" alt="بطل المعرفة" width="132" height="132" decoding="async">
+  <div id="boot-name">بطل المعرفة</div>
+  <div id="boot-bar"><i id="boot-fill"></i></div>
+  <div id="boot-pct">0%</div>
+</div>
+<style id="boot-css">
+#boot-splash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(120% 90% at 50% 0%,#16224a 0%,#0a0e1c 62%,#06080f 100%);color:#f2e6c8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .35s ease}
+#boot-splash.hide{opacity:0;pointer-events:none}
+#boot-logo{width:132px;height:132px;filter:drop-shadow(0 10px 28px rgba(245,197,66,.35));animation:bootFloat 2.6s ease-in-out infinite}
+#boot-name{font-weight:800;font-size:1.15rem;letter-spacing:.5px;color:#f5c542}
+#boot-bar{width:min(240px,62vw);height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+#boot-fill{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#d9a21b,#f5c542,#ffe9a3);transition:width .25s ease}
+#boot-pct{font-variant-numeric:tabular-nums;font-size:.95rem;opacity:.85}
+@keyframes bootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+</style>
 <style id="v3-style">@@INCLUDE:css/020-v3-core.css@@</style>
 <style id="v5-royal">@@INCLUDE:css/030-v5-royal.css@@</style>
 <div id="v3-app"><div id="v3-content" aria-live="polite"></div></div>
@@ -74,7 +92,9 @@
 </div>
 <!--DEFER:js/010-question-bank.js-->
 
-<!--DEFER:data/questions.js--><script>@@INCLUDE:js/020-question-data-loader.js@@</script>
+<!--DEFER-INLINE:data/questions.js-->
+<script>window.__ONLY_GRADE="p4";</script>
+<!--DEFER:data/q/p4.js--><script>@@INCLUDE:js/020-question-data-loader.js@@</script>
 
 <!--DEFER:js/030-phase3-abilities-xp.js-->
 <!--DEFER:js/040-phase3-modes-bosses.js-->
@@ -86,6 +106,7 @@
 <script id="kg33-play-ui-js">@@INCLUDE:js/070-play-ui.js@@</script>
 
 <!--DEFER:vendor/three-r160.js-->
+<!--DEFER:vendor/meshopt_decoder.js-->
 <!--DEFER:js/080-hulk-model-lib.js-->
 <!--DEFER:js/085-glb-loader.js-->
 <script type="text/plain" id="batal-win-audio">@@RAW:assets/audio/win.mp3@@</script>
@@ -146,31 +167,62 @@
 <script id="defer-loader">
 (function(){
   'use strict';
-  var list=[].slice.call(document.querySelectorAll('script[data-defer]'));
+  var splash=document.getElementById('boot-splash'), fill=document.getElementById('boot-fill'), pct=document.getElementById('boot-pct');
+  var all=[].slice.call(document.querySelectorAll('script[data-defer]'));
   var resolveReady; window.__deferredReady=new Promise(function(r){resolveReady=r;});
-  if(!list.length){ resolveReady(true); return; }
-  var chip=null,started=false,total=list.length;
-  function ui(msg){ if(!chip){ chip=document.createElement('div'); chip.id='defer-chip';
-      chip.style.cssText='position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:99999;background:rgba(12,18,36,.93);color:#e8eeff;border:1px solid rgba(150,185,255,.35);border-radius:99px;padding:7px 15px;font:13px/1.5 system-ui,-apple-system,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.45);pointer-events:none';
-      document.body.appendChild(chip); }
-    chip.textContent=msg; chip.style.display='block'; }
-  function load(){
-    if(started) return; started=true; ui('بجهّز الألعاب… 0%');
-    var i=0,done=0;
-    (function next(){
-      if(i>=total){ ui('جاهز ✓'); setTimeout(function(){ if(chip) chip.style.display='none'; },1100);
-        resolveReady(true); window.__deferredReadyDone=true;
-        window.dispatchEvent(new Event('deferred-ready')); return; }
-      var el=list[i++], src=el.getAttribute('data-defer');
-      var s=document.createElement('script'); s.src=src; s.async=false;
-      s.onload=function(){ done++; ui('بجهّز الألعاب… '+Math.round(done/total*100)+'%'); if(src.indexOf('questions')>=0&&window.__onQuestionBank){try{window.__onQuestionBank();}catch(e){console.warn(e);}} next(); };
-      s.onerror=function(){ console.warn('defer failed',src); done++; next(); };
-      document.body.appendChild(s);
-    })();
+  function tierOf(src){
+    if(/(data\/q\/p4|010-question-bank|030-phase3|040-phase3)\.js$/.test(src)) return 1;
+    if(/(09[0-8]-voice|130-net|140-upgrades|150-online)\.js$/.test(src)) return 3;
+    return 2;
   }
-  window.__ensureDeferred=function(){ load(); return window.__deferredReady; };
-  function kick(){ setTimeout(load,40); }
-  if(document.readyState==='complete') kick(); else window.addEventListener('load',kick);
+  var t1=[],t2=[],t3=[];
+  all.forEach(function(el){ var k=tierOf(el.getAttribute('data-defer')); (k===1?t1:k===2?t2:t3).push(el); });
+  var t1Bytes=t1.reduce(function(a,el){return a+(+(el.getAttribute('data-defer-size')||0));},0);
+  var t23Bytes=t2.concat(t3).reduce(function(a,el){return a+(+(el.getAttribute('data-defer-size')||0));},0);
+  var got1=0, got2=0, lastPct=-1, chip=null, lifted=false, ready=false, started=false;
+  function concat(chunks){var n=0,k;for(k=0;k<chunks.length;k++)n+=chunks[k].length;var out=new Uint8Array(n),o=0;for(k=0;k<chunks.length;k++){out.set(chunks[k],o);o+=chunks[k].length;}return out;}
+  function paint1(){ var p=t1Bytes?Math.min(99,Math.round(got1/t1Bytes*100)):99; if(p!==lastPct){lastPct=p; if(fill)fill.style.width=p+'%'; if(pct)pct.textContent=p+'%';} }
+  function paint2(){ if(chip) chip.textContent='بجهّز القتال… '+Math.round(Math.min(99,got2/Math.max(1,t23Bytes)*100))+'%'; }
+  function fetchOne(el){
+    var src=el.getAttribute('data-defer'), size=+(el.getAttribute('data-defer-size')||0), tier=tierOf(src);
+    function add(n){ if(tier===1){got1+=n;paint1();} else {got2+=n;paint2();} }
+    return fetch(src).then(function(r){
+      if(!r.ok) throw new Error(r.status+' '+src);
+      if(!r.body||!r.body.getReader) return r.text().then(function(t){ add(size||t.length); return t; });
+      var reader=r.body.getReader(), chunks=[];
+      function pump(){ return reader.read().then(function(x){ if(x.done) return; chunks.push(x.value); add(x.value.length); return pump(); }); }
+      return pump().then(function(){ return new TextDecoder('utf-8').decode(concat(chunks)); });
+    }).catch(function(e){ console.warn('defer failed',src,e); return ''; });
+  }
+  function loadTier(arr){
+    if(!arr.length) return Promise.resolve();
+    return Promise.all(arr.map(fetchOne)).then(function(texts){
+      return texts.reduce(function(p,txt,i){ return p.then(function(){
+        if(!txt) return;
+        var s=document.createElement('script'); s.textContent=txt; document.body.appendChild(s);
+        return new Promise(function(r){ setTimeout(r, 16); });
+      }); }, Promise.resolve());
+    });
+  }
+  function lift(){
+    if(lifted) return; lifted=true;
+    if(fill)fill.style.width='100%'; if(pct)pct.textContent='100%';
+    if(splash){ setTimeout(function(){ splash.classList.add('hide'); setTimeout(function(){ splash.style.display='none'; },420); },140); }
+    chip=document.createElement('div'); chip.id='defer-chip';
+    chip.style.cssText='position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:99999;background:rgba(12,18,36,.93);color:#e8eeff;border:1px solid rgba(150,185,255,.35);border-radius:99px;padding:6px 14px;font:12px/1.5 system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.45);pointer-events:none;display:block';
+    document.body.appendChild(chip); chip.textContent='بجهّز القتال… 0%';
+    window.dispatchEvent(new Event('menu-ready'));
+  }
+  function markReady(){ if(ready) return; ready=true; if(chip){chip.textContent='جاهز ✓'; setTimeout(function(){chip.style.display='none';},900);}
+    resolveReady(true); window.__deferredReadyDone=true; window.dispatchEvent(new Event('deferred-ready')); }
+  function start(){
+    if(started) return; started=true;
+    loadTier(t1).then(function(){ lift(); return loadTier(t2); })
+      .then(function(){ markReady(); return loadTier(t3); })
+      .then(function(){ markReady(); });
+  }
+  window.__ensureDeferred=function(){ start(); return window.__deferredReady; };
+  setTimeout(start,60);
 })();
 </script>
 </body>
