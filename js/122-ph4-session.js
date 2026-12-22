@@ -1009,7 +1009,7 @@ bool _bvhIntersectFirstHit(
     floatText(S, '-' + Math.round(dmg), 'dmg'); S.cam.shake = Math.max(S.cam.shake, opts.shake || .4); AU.on && PH4._auBurst(opts.sound || 'hit', heroKey(S));
     if (PH4._auVoice && S.t - (e.vT || -9) > .6) { e.vT = S.t; PH4._auVoice(foeVoice(S, e), e.hp <= 0 ? 'painHeavy' : (dmg >= 150 ? 'painHeavy' : 'pain'), .8); }
     if (e.boss) maybeBossPhase(S, e);
-    if (e.hp <= 0) killEnemy(S, e);
+    if (e.hp <= 0) { if (opts.killLaunch || opts.launch) { try { launchEnemy(S, e, opts.killLaunch || opts.launch); } catch (er) { } } killEnemy(S, e); }
     else if (opts.launch && !(e.downT > 0)) launchEnemy(S, e, opts.launch);
     else if (opts.knockdown && !(e.downT > 0)) knockdownEnemy(S, e);
     return dmg;
@@ -1019,7 +1019,7 @@ bool _bvhIntersectFirstHit(
   const LPHYS = { g: 24 };
   /* إطلاق الخصم في الهواء: اتجاه بعيدًا عن البطل + سرعة رأسية، ثم هبوط وانزلاق ثم نهوض */
   function launchEnemy(S, e, power) {
-    if (!e || e.boss || e.hp <= 0 || e.launch) return;
+    if (!e || e.boss || e.launch) return;
     const H = S.hero; let dx = e.pos.x - H.pos.x, dz = e.pos.z - H.pos.z; const L = Math.hypot(dx, dz) || 1;
     dx /= L; dz /= L;
     const pw = clamp(power || 1, .5, 2.2);
@@ -1136,16 +1136,16 @@ bool _bvhIntersectFirstHit(
 
   const FIST_SKIP = { superman: 1, hulk: 1 };   /* هالك: ضربة واحدة ثقيلة بذراعين من فوق بدل سلسلة ٤ لكمات بتندفعه لجوه الهوا */
   const FIST_SEQ = [
-    { act: 'fjab', nm: '👊 لكمة الاندفاع الخاطفة', base: 80, reach: 2.1, hitAt: .16, cd: .38, dur: .34, knock: 1.6 },
-    { act: 'fcross', nm: '👊 كروس الخطوة الأمامية', base: 100, reach: 2.4, hitAt: .24, cd: .5, dur: .46, knock: 2.4 },
-    { act: 'fheavy', nm: '👊 اللكمة الثقيلة والدفع', base: 150, reach: 2.5, hitAt: .42, cd: .85, dur: .7, knock: 3.8 },
+    { act: 'fjab', nm: '👊 لكمة الاندفاع الخاطفة', base: 80, reach: 2.1, hitAt: .16, cd: .38, dur: .34, knock: .5 },
+    { act: 'fcross', nm: '👊 كروس الخطوة الأمامية', base: 100, reach: 2.4, hitAt: .24, cd: .5, dur: .46, knock: .65 },
+    { act: 'fheavy', nm: '👊 اللكمة الثقيلة والدفع', base: 150, reach: 2.5, hitAt: .42, cd: .85, dur: .7, knock: .8 },
     { act: 'flong', nm: '👊 لكمة المدى القريب الطويلة', base: 110, reach: 2.8, hitAt: .26, cd: .55, dur: .5, knock: 2.6 }];
   /* تتابع الأبطال المقاتلين بالسيف (محمد الفاتح/صلاح الدين): حركات FBX حقيقية بإيقاع أبطأ وأثقل — لكمة يد، ضربة سريعة، ضربة قاضية ثقيلة، ثم ركلة */
   const CLIP_FIST_SEQ = [
-    { act: 'fjab', nm: '👊 لكمة اندفاع', base: 80, reach: 2.2, hitAt: .27, cd: .42, dur: .5, knock: 1.7, lunge: 4 },
-    { act: 'fcross', nm: '👊 كروس', base: 100, reach: 2.5, hitAt: .3, cd: .5, dur: .56, knock: 2.5, lunge: 5 },
-    { act: 'fheavy', nm: '👊 ضربة ثقيلة', base: 150, reach: 2.6, hitAt: .42, cd: .8, dur: .8, knock: 4, lunge: 7 },
-    { act: 'flong', nm: '👊 لكمة طويلة', base: 110, reach: 2.8, hitAt: .3, cd: .55, dur: .6, knock: 2.7, lunge: 5 }];
+    { act: 'fjab', nm: '👊 لكمة اندفاع', base: 80, reach: 2.2, hitAt: .27, cd: .42, dur: .5, knock: .5, lunge: 4 },
+    { act: 'fcross', nm: '👊 كروس', base: 100, reach: 2.5, hitAt: .3, cd: .5, dur: .56, knock: .65, lunge: 5 },
+    { act: 'fheavy', nm: '👊 ضربة ثقيلة', base: 150, reach: 2.6, hitAt: .42, cd: .8, dur: .8, knock: .8, lunge: 7 },
+    { act: 'flong', nm: '👊 لكمة طويلة', base: 110, reach: 2.8, hitAt: .3, cd: .55, dur: .6, knock: .75, lunge: 5 }];
   const SWORD_SEQ = {
     mehmed: [
       { act: 'fjab', nm: '👊 لكمة اليد', lunge: 4, base: 80, reach: 2.2, hitAt: .27, cd: .45, dur: .52, knock: 1.8, arc: 0 },
@@ -1174,8 +1174,8 @@ bool _bvhIntersectFirstHit(
   function heroStrike(S, kind) {
     if (S.state !== 'play' || S.res || S.paused || S.Q) return false; const H = S.hero; if (!H || H.hp <= 0) return false; const c = H.cfg;
     if (heroBusy(S) || S.t < (H.atkLockT || 0)) return false;        /* منع التكرار + فترة الانتظار */
-    /* هالك: مفيش ضرب في الهوا — لو مفيش هدف حواليه ما يبدأش الضربة أصلاً */
-    if (heroKey(S) === 'hulk' && kind === 'punch' && !nearestEnemy(S, BAL.strike.punch.reach + 1.1, false)) { H.airSwing = (H.airSwing || 0) + 1; return false; }
+    /* مفيش ضرب في الهوا: لو مفيش هدف في المدى ما يبدأش الضربة أصلاً (لكل الأبطال) */
+    if (!nearestEnemy(S, (BAL.strike[kind] || BAL.strike.punch).reach + 1.0, false)) { H.airSwing = (H.airSwing || 0) + 1; return false; }
     const def = BAL.strike[kind], cost = costOf(c, kind);
     if (H.en <= 0) { flashMsg(S, 'الطاقة خلصت — اهرب أو اشحن ⚡ أو ارفع صحتك ❤'); denyBtn(S, cost, kind); if (S.t - (S._autoQLast || -99) > 6) S._autoQ = S.t + .3; return false; }   /* أي طاقة متبقية تكفي للضرب */
     pickTarget(S, def.reach, true);                                  /* مساعدة التصويب فقط — الحركة تبدأ فورًا بوجود عدو أو بدونه */
@@ -1199,7 +1199,7 @@ bool _bvhIntersectFirstHit(
       if (H.en <= 0 || !consumeEnergy(S, Math.min(cost, H.en))) return;
       const heavy = !!(fv && fv.act === 'fheavy');
       const hs = heroKey(S) === 'hulk' && kind === 'punch';
-      damageEnemy(S, tg, calcDmg(tg, dd.base * (H.dmgK || 1), 'strike'), { knock: hs ? .35 : (fv ? fv.knock : 2.4), shake: hs ? .9 : (heavy ? .8 : .45), size: hs ? .85 : (heavy ? .9 : .62), hitstop: hs ? .12 : (heavy ? .10 : (kind === 'kick' ? .07 : .05)), launch: hs ? 0 : (heavy ? 1.05 : 0), knockdown: false, hitPart: hs ? 'chest' : (heavy ? 'chest' : 'head'), sound: kind === 'kick' ? 'kick' : 'punch', tier: 'strike' });
+      damageEnemy(S, tg, calcDmg(tg, dd.base * (H.dmgK || 1), 'strike'), { knock: hs ? .6 : (fv ? fv.knock : .7), shake: hs ? .9 : (heavy ? .8 : .45), size: hs ? .85 : (heavy ? .9 : .62), hitstop: hs ? .12 : (heavy ? .10 : (kind === 'kick' ? .07 : .05)), launch: hs ? 0 : (heavy ? 1.05 : 0), knockdown: false, killLaunch: hs ? 1.15 : (heavy ? 1.1 : 1.0), hitPart: hs ? 'chest' : (heavy ? 'chest' : 'head'), sound: kind === 'kick' ? 'kick' : 'punch', tier: 'strike' });
     });
     return true;
   }
