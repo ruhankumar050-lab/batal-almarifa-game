@@ -27,11 +27,11 @@
   };
   /* أسلوب مشي/جري خاص بكل بطل (لا يوجد جري واحد مشترك): stride طول الخطوة، lean ميل الجذع، arm/armL/armR تأرجح الذراعين، bob ارتجاج الجسم، elb ثني المرفق */
   const GAIT_STYLE = {
-    mehmed: { stride: .6, lean: .4, arm: .6, armR: .25, armL: .6, bob: .4, elb: .55, lat: .3 },   /* قائد مهيب منتصب القامة وخطوة طويلة متزنة، اليد الحاملة للسلاح شبه ثابتة */
+    mehmed: { stride: 1.35, lean: .5, arm: .95, armR: .55, armL: .95, bob: .9, elb: .8, lat: .34 },   /* قائد مهيب: خطوة طويلة حقيقية وتأرجح ذراعين واضح */
     salah:  { stride: 1.06, lean: .6, arm: .85, armR: .4, armL: .55, bob: .7, elb: .8 },     /* محارب بسيف ودرع: كتفان ثابتان */
     hulk:   { stride: .92, lean: .9, arm: 1.15, bob: 2.4, elb: .9 },                         /* خطى ثقيلة وارتجاج واضح */
     flash:  { stride: 1.18, lean: 1.7, arm: 1.5, bob: .8, elb: 1.15 },                       /* وضعية انطلاق منحنية */
-    spider: { stride: 1.05, lean: 1.25, arm: 1.1, bob: 1.35, elb: 1.0 },                     /* رشيق ومنخفض */
+    spider: { stride: 1.05, lean: 1.25, arm: 1.25, bob: 1.35, elb: 1.35, lat: .5 },                     /* رشيق ومنخفض */
     batman: { stride: 1.0, lean: .85, arm: .7, bob: .8, elb: .9 },
     thanos: { stride: .98, lean: .55, arm: .6, bob: 1.7, elb: .8 },
     venom:  { stride: 1.0, lean: 1.2, arm: 1.2, bob: 1.5, elb: 1.0 },
@@ -148,7 +148,7 @@
     const gs = (hero && hero.gs) || {}; const A = gait.A(sp, gs.stride);
     const air = p.air, fly = p.flyK, cl = p.climbK;
     /* الساقان: قدم مزروعة + IK */
-    const l1 = p.leg1 || ((hero && hero.h) || 1.8) * .25, l2 = p.leg2 || ((hero && hero.h) || 1.8) * .25, Lh = l1 + l2, S = Lh * A, duty = gait.duty(sp), h0 = Math.sqrt(Math.pow(.995 * Lh, 2) - S * S), lift = (0.05 + 0.11 * Math.min(1, sp)) * (Lh / .9);
+    const l1 = p.leg1 || ((hero && hero.h) || 1.8) * .25, l2 = p.leg2 || ((hero && hero.h) || 1.8) * .25, Lh = l1 + l2, S = Math.min(Lh * A, Lh * .96), duty = gait.duty(sp), h0 = Math.sqrt(Math.max(4e-4, Math.pow(.995 * Lh, 2) - S * S)), lift = (0.05 + 0.11 * Math.min(1, sp)) * (Lh / .9);
     const u0 = ph / (2 * PI), fL = gait.foot(u0, S, h0, lift, duty), fR = gait.foot(u0 + .5, S, h0, lift, duty);
     const kL = gait.ik(fL.z, fL.h, l1, l2), kR = gait.ik(fR.z, fR.h, l1, l2);
     let aL = kL.a, aR = kR.a, bL = kL.a - kL.c, bR = kR.a - kR.c;
@@ -191,6 +191,15 @@
       if (kind === 1) { D.uL.lerp(dirv(0.05, 0.12, 1), fly); D.fL.lerp(dirv(0.03, 0.1, 1), fly); D.uR.lerp(dirv(-0.05, 0.12, 1), fly); D.fR.lerp(dirv(-0.03, 0.1, 1), fly); }
       else if (kind === 2) { D.uL.lerp(dirv(0.22, -0.25, -0.9), fly); D.fL.lerp(dirv(0.2, -0.3, -1), fly); D.uR.lerp(dirv(-0.22, -0.25, -0.9), fly); D.fR.lerp(dirv(-0.2, -0.3, -1), fly); }
       else { D.uL.lerp(dirv(0.9, 0.2, 0.2), fly); D.fL.lerp(dirv(1, 0.3, 0.3), fly); D.uR.lerp(dirv(-0.9, 0.2, 0.2), fly); D.fR.lerp(dirv(-1, 0.3, 0.3), fly); }
+      /* الجوبلين: واقف على الشراع — ركبتان مثنيتان ويدان على المقود بدل وضعية الصليب */
+      if (hero && hero.key === 'goblin') {
+        const f2 = fly;
+        D.tL.lerp(dirv(0.14, -0.30, .58), f2); D.cL.lerp(dirv(0.10, -0.92, -.10), f2);
+        D.tR.lerp(dirv(-0.14, -0.30, .58), f2); D.cR.lerp(dirv(-0.10, -0.92, -.10), f2);
+        D.uL.lerp(dirv(0.20, -0.42, .80), f2); D.fL.lerp(dirv(0.12, -0.16, 1), f2);
+        D.uR.lerp(dirv(-0.20, -0.42, .80), f2); D.fR.lerp(dirv(-0.12, -0.16, 1), f2);
+        D.lean = lerp(D.lean, .12, f2);
+      }
       D.bob = lerp(D.bob, 0, fly);
     }
     /* تسلّق */
@@ -220,9 +229,15 @@
       D.lean += 0.3 * hit * (1 - back); D.twist += 0.4 * hit * (1 - back); { const f = hit * (1 - back); D.tL.lerp(sw(0.42), f); D.cL.lerp(sw(0.08), f); D.tR.lerp(sw(-0.3), f); D.cR.lerp(sw(-0.45), f); D.uL.lerp(dirv(0.3, -0.3, 0.45), 0.6 * wind); D.fL.lerp(dirv(0.15, 0.55, 0.6), 0.6 * wind); }
     } else if (a === 'kick') {
       const wind = sstep(t / .3), hit = sstep((t - .3) / .12), back = sstep((t - .55) / .45), k = hit * (1 - back);
+      const cham = wind * (1 - hit);            /* رفع الركبة قبل المدّ */
+      D.tR.lerp(dirv(0, -.02, .5), cham * .95); D.cR.lerp(dirv(0, -.9, -.3), cham * .95);
       D.tR.lerp(dirv(0, -.25, 1), k); D.cR.lerp(dirv(0, .2, 1), k);
-      D.uL.lerp(dirv(.5, .35, -.2), .5); D.fL.lerp(dirv(.4, .5, .1), .5); D.uR.lerp(dirv(-.55, .3, -.3), .6); D.fR.lerp(dirv(-.4, .3, .1), .6);
-      D.lean += .22 * k - .18 * wind * (1 - hit); D.twist += .28 * k;
+      const wide = !!(hero && hero.key === 'spider');   /* سبايدر: الذراعان مبسوطتان للجانبين أثناء الركلة */
+      D.uL.lerp(dirv(wide ? .95 : .5, wide ? .22 : .35, wide ? -.05 : -.2), wide ? .95 : .5);
+      D.fL.lerp(dirv(wide ? 1 : .4, wide ? .28 : .5, wide ? .05 : .1), wide ? .95 : .5);
+      D.uR.lerp(dirv(wide ? -.95 : -.55, wide ? .22 : .3, wide ? -.05 : -.3), wide ? .95 : .6);
+      D.fR.lerp(dirv(wide ? -1 : -.4, wide ? .28 : .3, wide ? .05 : .1), wide ? .95 : .6);
+      D.lean += .22 * k - .18 * wind * (1 - hit); D.twist += (wide ? .45 : .28) * k;
     } else if (a === 'hit') {
       const k = Math.sin(clamp(t, 0, 1) * PI); D.lean -= 0.2 * k; D.uL.lerp(dirv(0.18, -0.45, 0.35), k * 0.8); D.uR.lerp(dirv(-0.18, -0.45, 0.35), k * 0.8); D.fL.lerp(dirv(0.12, 0.55, 0.6), k * 0.8); D.fR.lerp(dirv(-0.12, 0.55, 0.6), k * 0.8); D.head = -0.2 * k;
     } else if (a === 'guard') {          /* وضعية قتال: قبضتان عند الذقن، قدم أمامية وقدم خلفية */
@@ -247,6 +262,21 @@
       D.uL.lerp(dirv(0.22, -0.55, 0.45), 0.9); D.fL.lerp(dirv(0.12, 0.8, 0.5), 0.9);
       D.tL.lerp(sw(0.3 + F.step * ext * .5), 1); D.cL.lerp(sw(0.1), 1); D.tR.lerp(sw(-0.25 - F.step * ext * .2), 1); D.cR.lerp(sw(-0.32), 1);
       D.lean += F.lean * ext - (a === 'fheavy' ? .3 : .1) * wind * (1 - hit); D.twist += F.tw * ext - F.tw * .45 * wind * (1 - hit);
+    } else if (a === 'hs_over' || a === 'hs_side' || a === 'hs_up') {
+      /* ===== ضربات مطرقة ثور: رفع ← ضربة ← استرجاع، بوزن كامل من الكتف والجذع ===== */
+      const P = {
+        hs_over: { hw: .46, hh: .12, bk: .72, w: [-.10, .95, -.30, -.05, .85, -.15], e: [-.05, -.55, .88, -.03, -.10, 1], lean: .55, tw: .55, lift: .10 },
+        hs_side: { hw: .42, hh: .11, bk: .70, w: [.55, .10, -.55, .35, .20, -.75], e: [-.95, .06, .35, -.75, .05, .55], lean: .35, tw: 1.0, lift: .04 },
+        hs_up:   { hw: .40, hh: .12, bk: .74, w: [-.15, -.80, -.35, -.10, -.55, -.45], e: [-.08, .62, .78, -.04, .55, .82], lean: .30, tw: .60, lift: .16 }
+      }[a];
+      const wind = sstep(t / P.hw), hit = sstep((t - P.hw) / P.hh), back = sstep((t - P.bk) / (1 - P.bk)), ext = hit * (1 - back), w = Math.max(wind * (1 - hit), ext);
+      const W = P.w, E = P.e;
+      D.uR.lerp(dirv(lerp(W[0], E[0], hit), lerp(W[1], E[1], hit), lerp(W[2], E[2], hit)), w);
+      D.fR.lerp(dirv(lerp(W[3], E[3], hit), lerp(W[4], E[4], hit), lerp(W[5], E[5], hit)), w);
+      D.uL.lerp(dirv(0.34, -0.45, 0.45), w * .7); D.fL.lerp(dirv(0.22, 0.2, 0.6), w * .7);   /* اليد الثانية تتوازن */
+      D.tL.lerp(sw(0.34 + P.lift * ext), 1); D.cL.lerp(sw(0.10), 1); D.tR.lerp(sw(-0.30 - P.lift * ext), 1); D.cR.lerp(sw(-0.38), 1);
+      D.lean += P.lean * ext - (a === 'hs_over' ? .35 : .18) * wind * (1 - hit);
+      D.twist += P.tw * ext - P.tw * .5 * wind * (1 - hit);
     } else if (a === 'surrender') {      /* رفع اليدين فوق الرأس */
       const k = sstep(t); D.uL.lerp(dirv(0.35, 0.85, 0.12), k); D.fL.lerp(dirv(0.15, 1, 0.1), k); D.uR.lerp(dirv(-0.35, 0.85, 0.12), k); D.fR.lerp(dirv(-0.15, 1, 0.1), k); D.lean -= 0.06 * k;
 } else if (a === 'raise') {      /* رفع السلاح ببطء ثم التصويب */
@@ -343,7 +373,7 @@
       } else if (!a && set && p.air < .3 && p.flyK < .3 && p.climbK < .3 && !p.cheer) {
         p._ca = null;
         if (set.strafe && Math.abs(p.strafe || 0) > .35 && sp > .12) { const sg2 = SEG[set.strafe[p.strafe > 0 ? 0 : 1]], c = clipGet(sg2[0]); if (c) { id = sg2[0]; loop = true; t = ((p.ph / (2 * PI)) % 1) * c.dur; wt = sstep((sp - .12) / .2); } }
-        else if (set.legsRun && sp > .08 && !p.cheer) {
+        else if (set.legsRun && sp > .08 && !p.cheer && !(hero && hero.key === 'mehmed')) {
           const wk = sp <= .5, c = clipGet(wk ? 'start_walking' : 'lt_sword_and_shield_run');
           if (c) { id = c.id; loop = true; legs = wk ? 1 : 2; t = wk ? 1.3 + ((p.ph / (2 * PI)) % 1) * 1.4 : (p.ph / (2 * PI)) * c.dur; wt = wk ? sstep((sp - .08) / .12) * (1 - sstep((sp - .38) / .14)) : sstep((sp - .38) / .14); }
         }

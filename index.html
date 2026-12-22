@@ -23848,11 +23848,11 @@ else window.addEventListener('load', () => setTimeout(R3D.init, 0));
   };
   /* أسلوب مشي/جري خاص بكل بطل (لا يوجد جري واحد مشترك): stride طول الخطوة، lean ميل الجذع، arm/armL/armR تأرجح الذراعين، bob ارتجاج الجسم، elb ثني المرفق */
   const GAIT_STYLE = {
-    mehmed: { stride: .6, lean: .4, arm: .6, armR: .25, armL: .6, bob: .4, elb: .55, lat: .3 },   /* قائد مهيب منتصب القامة وخطوة طويلة متزنة، اليد الحاملة للسلاح شبه ثابتة */
+    mehmed: { stride: 1.35, lean: .5, arm: .95, armR: .55, armL: .95, bob: .9, elb: .8, lat: .34 },   /* قائد مهيب: خطوة طويلة حقيقية وتأرجح ذراعين واضح */
     salah:  { stride: 1.06, lean: .6, arm: .85, armR: .4, armL: .55, bob: .7, elb: .8 },     /* محارب بسيف ودرع: كتفان ثابتان */
     hulk:   { stride: .92, lean: .9, arm: 1.15, bob: 2.4, elb: .9 },                         /* خطى ثقيلة وارتجاج واضح */
     flash:  { stride: 1.18, lean: 1.7, arm: 1.5, bob: .8, elb: 1.15 },                       /* وضعية انطلاق منحنية */
-    spider: { stride: 1.05, lean: 1.25, arm: 1.1, bob: 1.35, elb: 1.0 },                     /* رشيق ومنخفض */
+    spider: { stride: 1.05, lean: 1.25, arm: 1.25, bob: 1.35, elb: 1.35, lat: .5 },                     /* رشيق ومنخفض */
     batman: { stride: 1.0, lean: .85, arm: .7, bob: .8, elb: .9 },
     thanos: { stride: .98, lean: .55, arm: .6, bob: 1.7, elb: .8 },
     venom:  { stride: 1.0, lean: 1.2, arm: 1.2, bob: 1.5, elb: 1.0 },
@@ -23969,7 +23969,7 @@ else window.addEventListener('load', () => setTimeout(R3D.init, 0));
     const gs = (hero && hero.gs) || {}; const A = gait.A(sp, gs.stride);
     const air = p.air, fly = p.flyK, cl = p.climbK;
     /* الساقان: قدم مزروعة + IK */
-    const l1 = p.leg1 || ((hero && hero.h) || 1.8) * .25, l2 = p.leg2 || ((hero && hero.h) || 1.8) * .25, Lh = l1 + l2, S = Lh * A, duty = gait.duty(sp), h0 = Math.sqrt(Math.pow(.995 * Lh, 2) - S * S), lift = (0.05 + 0.11 * Math.min(1, sp)) * (Lh / .9);
+    const l1 = p.leg1 || ((hero && hero.h) || 1.8) * .25, l2 = p.leg2 || ((hero && hero.h) || 1.8) * .25, Lh = l1 + l2, S = Math.min(Lh * A, Lh * .96), duty = gait.duty(sp), h0 = Math.sqrt(Math.max(4e-4, Math.pow(.995 * Lh, 2) - S * S)), lift = (0.05 + 0.11 * Math.min(1, sp)) * (Lh / .9);
     const u0 = ph / (2 * PI), fL = gait.foot(u0, S, h0, lift, duty), fR = gait.foot(u0 + .5, S, h0, lift, duty);
     const kL = gait.ik(fL.z, fL.h, l1, l2), kR = gait.ik(fR.z, fR.h, l1, l2);
     let aL = kL.a, aR = kR.a, bL = kL.a - kL.c, bR = kR.a - kR.c;
@@ -24012,6 +24012,15 @@ else window.addEventListener('load', () => setTimeout(R3D.init, 0));
       if (kind === 1) { D.uL.lerp(dirv(0.05, 0.12, 1), fly); D.fL.lerp(dirv(0.03, 0.1, 1), fly); D.uR.lerp(dirv(-0.05, 0.12, 1), fly); D.fR.lerp(dirv(-0.03, 0.1, 1), fly); }
       else if (kind === 2) { D.uL.lerp(dirv(0.22, -0.25, -0.9), fly); D.fL.lerp(dirv(0.2, -0.3, -1), fly); D.uR.lerp(dirv(-0.22, -0.25, -0.9), fly); D.fR.lerp(dirv(-0.2, -0.3, -1), fly); }
       else { D.uL.lerp(dirv(0.9, 0.2, 0.2), fly); D.fL.lerp(dirv(1, 0.3, 0.3), fly); D.uR.lerp(dirv(-0.9, 0.2, 0.2), fly); D.fR.lerp(dirv(-1, 0.3, 0.3), fly); }
+      /* الجوبلين: واقف على الشراع — ركبتان مثنيتان ويدان على المقود بدل وضعية الصليب */
+      if (hero && hero.key === 'goblin') {
+        const f2 = fly;
+        D.tL.lerp(dirv(0.14, -0.30, .58), f2); D.cL.lerp(dirv(0.10, -0.92, -.10), f2);
+        D.tR.lerp(dirv(-0.14, -0.30, .58), f2); D.cR.lerp(dirv(-0.10, -0.92, -.10), f2);
+        D.uL.lerp(dirv(0.20, -0.42, .80), f2); D.fL.lerp(dirv(0.12, -0.16, 1), f2);
+        D.uR.lerp(dirv(-0.20, -0.42, .80), f2); D.fR.lerp(dirv(-0.12, -0.16, 1), f2);
+        D.lean = lerp(D.lean, .12, f2);
+      }
       D.bob = lerp(D.bob, 0, fly);
     }
     /* تسلّق */
@@ -24041,9 +24050,15 @@ else window.addEventListener('load', () => setTimeout(R3D.init, 0));
       D.lean += 0.3 * hit * (1 - back); D.twist += 0.4 * hit * (1 - back); { const f = hit * (1 - back); D.tL.lerp(sw(0.42), f); D.cL.lerp(sw(0.08), f); D.tR.lerp(sw(-0.3), f); D.cR.lerp(sw(-0.45), f); D.uL.lerp(dirv(0.3, -0.3, 0.45), 0.6 * wind); D.fL.lerp(dirv(0.15, 0.55, 0.6), 0.6 * wind); }
     } else if (a === 'kick') {
       const wind = sstep(t / .3), hit = sstep((t - .3) / .12), back = sstep((t - .55) / .45), k = hit * (1 - back);
+      const cham = wind * (1 - hit);            /* رفع الركبة قبل المدّ */
+      D.tR.lerp(dirv(0, -.02, .5), cham * .95); D.cR.lerp(dirv(0, -.9, -.3), cham * .95);
       D.tR.lerp(dirv(0, -.25, 1), k); D.cR.lerp(dirv(0, .2, 1), k);
-      D.uL.lerp(dirv(.5, .35, -.2), .5); D.fL.lerp(dirv(.4, .5, .1), .5); D.uR.lerp(dirv(-.55, .3, -.3), .6); D.fR.lerp(dirv(-.4, .3, .1), .6);
-      D.lean += .22 * k - .18 * wind * (1 - hit); D.twist += .28 * k;
+      const wide = !!(hero && hero.key === 'spider');   /* سبايدر: الذراعان مبسوطتان للجانبين أثناء الركلة */
+      D.uL.lerp(dirv(wide ? .95 : .5, wide ? .22 : .35, wide ? -.05 : -.2), wide ? .95 : .5);
+      D.fL.lerp(dirv(wide ? 1 : .4, wide ? .28 : .5, wide ? .05 : .1), wide ? .95 : .5);
+      D.uR.lerp(dirv(wide ? -.95 : -.55, wide ? .22 : .3, wide ? -.05 : -.3), wide ? .95 : .6);
+      D.fR.lerp(dirv(wide ? -1 : -.4, wide ? .28 : .3, wide ? .05 : .1), wide ? .95 : .6);
+      D.lean += .22 * k - .18 * wind * (1 - hit); D.twist += (wide ? .45 : .28) * k;
     } else if (a === 'hit') {
       const k = Math.sin(clamp(t, 0, 1) * PI); D.lean -= 0.2 * k; D.uL.lerp(dirv(0.18, -0.45, 0.35), k * 0.8); D.uR.lerp(dirv(-0.18, -0.45, 0.35), k * 0.8); D.fL.lerp(dirv(0.12, 0.55, 0.6), k * 0.8); D.fR.lerp(dirv(-0.12, 0.55, 0.6), k * 0.8); D.head = -0.2 * k;
     } else if (a === 'guard') {          /* وضعية قتال: قبضتان عند الذقن، قدم أمامية وقدم خلفية */
@@ -24068,6 +24083,21 @@ else window.addEventListener('load', () => setTimeout(R3D.init, 0));
       D.uL.lerp(dirv(0.22, -0.55, 0.45), 0.9); D.fL.lerp(dirv(0.12, 0.8, 0.5), 0.9);
       D.tL.lerp(sw(0.3 + F.step * ext * .5), 1); D.cL.lerp(sw(0.1), 1); D.tR.lerp(sw(-0.25 - F.step * ext * .2), 1); D.cR.lerp(sw(-0.32), 1);
       D.lean += F.lean * ext - (a === 'fheavy' ? .3 : .1) * wind * (1 - hit); D.twist += F.tw * ext - F.tw * .45 * wind * (1 - hit);
+    } else if (a === 'hs_over' || a === 'hs_side' || a === 'hs_up') {
+      /* ===== ضربات مطرقة ثور: رفع ← ضربة ← استرجاع، بوزن كامل من الكتف والجذع ===== */
+      const P = {
+        hs_over: { hw: .46, hh: .12, bk: .72, w: [-.10, .95, -.30, -.05, .85, -.15], e: [-.05, -.55, .88, -.03, -.10, 1], lean: .55, tw: .55, lift: .10 },
+        hs_side: { hw: .42, hh: .11, bk: .70, w: [.55, .10, -.55, .35, .20, -.75], e: [-.95, .06, .35, -.75, .05, .55], lean: .35, tw: 1.0, lift: .04 },
+        hs_up:   { hw: .40, hh: .12, bk: .74, w: [-.15, -.80, -.35, -.10, -.55, -.45], e: [-.08, .62, .78, -.04, .55, .82], lean: .30, tw: .60, lift: .16 }
+      }[a];
+      const wind = sstep(t / P.hw), hit = sstep((t - P.hw) / P.hh), back = sstep((t - P.bk) / (1 - P.bk)), ext = hit * (1 - back), w = Math.max(wind * (1 - hit), ext);
+      const W = P.w, E = P.e;
+      D.uR.lerp(dirv(lerp(W[0], E[0], hit), lerp(W[1], E[1], hit), lerp(W[2], E[2], hit)), w);
+      D.fR.lerp(dirv(lerp(W[3], E[3], hit), lerp(W[4], E[4], hit), lerp(W[5], E[5], hit)), w);
+      D.uL.lerp(dirv(0.34, -0.45, 0.45), w * .7); D.fL.lerp(dirv(0.22, 0.2, 0.6), w * .7);   /* اليد الثانية تتوازن */
+      D.tL.lerp(sw(0.34 + P.lift * ext), 1); D.cL.lerp(sw(0.10), 1); D.tR.lerp(sw(-0.30 - P.lift * ext), 1); D.cR.lerp(sw(-0.38), 1);
+      D.lean += P.lean * ext - (a === 'hs_over' ? .35 : .18) * wind * (1 - hit);
+      D.twist += P.tw * ext - P.tw * .5 * wind * (1 - hit);
     } else if (a === 'surrender') {      /* رفع اليدين فوق الرأس */
       const k = sstep(t); D.uL.lerp(dirv(0.35, 0.85, 0.12), k); D.fL.lerp(dirv(0.15, 1, 0.1), k); D.uR.lerp(dirv(-0.35, 0.85, 0.12), k); D.fR.lerp(dirv(-0.15, 1, 0.1), k); D.lean -= 0.06 * k;
 } else if (a === 'raise') {      /* رفع السلاح ببطء ثم التصويب */
@@ -24164,7 +24194,7 @@ else window.addEventListener('load', () => setTimeout(R3D.init, 0));
       } else if (!a && set && p.air < .3 && p.flyK < .3 && p.climbK < .3 && !p.cheer) {
         p._ca = null;
         if (set.strafe && Math.abs(p.strafe || 0) > .35 && sp > .12) { const sg2 = SEG[set.strafe[p.strafe > 0 ? 0 : 1]], c = clipGet(sg2[0]); if (c) { id = sg2[0]; loop = true; t = ((p.ph / (2 * PI)) % 1) * c.dur; wt = sstep((sp - .12) / .2); } }
-        else if (set.legsRun && sp > .08 && !p.cheer) {
+        else if (set.legsRun && sp > .08 && !p.cheer && !(hero && hero.key === 'mehmed')) {
           const wk = sp <= .5, c = clipGet(wk ? 'start_walking' : 'lt_sword_and_shield_run');
           if (c) { id = c.id; loop = true; legs = wk ? 1 : 2; t = wk ? 1.3 + ((p.ph / (2 * PI)) % 1) * 1.4 : (p.ph / (2 * PI)) * c.dur; wt = wk ? sstep((sp - .08) / .12) * (1 - sstep((sp - .38) / .14)) : sstep((sp - .38) / .14); }
         }
@@ -25833,7 +25863,13 @@ bool _bvhIntersectFirstHit(
       { act: 'fjab', nm: '⚔ طعنة سريعة', lunge: 5, base: 80, reach: 2.4, hitAt: .24, cd: .4, dur: .5, knock: 1.8, arc: 1 },
       { act: 'fcross', nm: '⚔ ضربة مائلة', lunge: 5, base: 105, reach: 2.7, hitAt: .33, cd: .55, dur: .62, knock: 2.6, arc: 1 },
       { act: 'fheavy', nm: '⚔ ضربة الدرع والسيف', lunge: 7, base: 150, reach: 2.8, hitAt: .46, cd: .85, dur: .85, knock: 3.8, arc: 2 },
-      { act: 'flong', nm: '🦶 ركلة', lunge: 4, base: 110, reach: 2.5, hitAt: .4, cd: .7, dur: .76, knock: 3, arc: 0 }] };
+      { act: 'flong', nm: '🦶 ركلة', lunge: 4, base: 110, reach: 2.5, hitAt: .4, cd: .7, dur: .76, knock: 3, arc: 0 }],
+    /* ثور: المطرقة هي السلاح الأساسي — نفس أرقام اللكمات الحالية بلا أي تغيير في التوازن، والحركة فقط تصير ضربة مطرقة */
+    thor: [
+      { act: 'hs_over', nm: '🔨 ضربة المطرقة العلوية', base: 80, reach: 2.1, hitAt: .16, cd: .38, dur: .42, knock: 1.6 },
+      { act: 'hs_side', nm: '🔨 ضربة جانبية بالمطرقة', base: 100, reach: 2.4, hitAt: .24, cd: .5, dur: .5, knock: 2.4 },
+      { act: 'hs_up', nm: '🔨 رفعة المطرقة', base: 150, reach: 2.5, hitAt: .42, cd: .85, dur: .74, knock: 3.8 },
+      { act: 'hs_over', nm: '🔨 ضربة مطرقة ثقيلة', base: 110, reach: 2.8, hitAt: .26, cd: .55, dur: .56, knock: 2.6 }] };
   /* قوس أثر السيف (إضافي، لا يغيّر الضرر): يظهر لحظة الضرب باتجاه حسب نوع الضربة */
   const _arcGeo = new T.TorusGeometry(1, .03, 6, 28, 2.2);
   function swordArc(S, kind, col) {
@@ -25982,11 +26018,11 @@ bool _bvhIntersectFirstHit(
     const big = isUlt ? 1.5 : 1;
     switch (kind) {
       case 'web':   /* شبكة من اليد + لصقة على الصدر */
-        strand(S, () => handW(S, 'R'), tgt, '#f4f8ff', .55, .032); strand(S, () => handW(S, 'L'), tgt, '#dfe9ff', .48, .02);
+        strand(S, () => handW(S, 'R'), tgt, '#f4f8ff', .55, .032, { sag: 1 }); strand(S, () => handW(S, 'L'), tgt, '#dfe9ff', .48, .02, { sag: 1 });
         webSplat(S, t0, '#f2f7ff'); spawnFx(S, 'flash', tgt(), .26, '#ffffff', .8); sfx(S, 'whoosh'); break;
       case 'dome':  /* قبة شبكات: خيوط إلى كل الأعداء القريبين */
         { let n = 0; for (const e of aliveEnemies(S)) { if (n >= 4) break; const d = Math.hypot(e.pos.x - H.pos.x, e.pos.z - H.pos.z); if (d > 7) continue; n++;
-            strand(S, () => handW(S, n % 2 ? 'R' : 'L'), () => new V3(e.pos.x, e.pos.y + (e.cfgH || 1.8) * .55, e.pos.z), '#f4f8ff', .6, .028); webSplat(S, e, '#eef6ff'); } }
+            strand(S, () => handW(S, n % 2 ? 'R' : 'L'), () => new V3(e.pos.x, e.pos.y + (e.cfgH || 1.8) * .55, e.pos.z), '#f4f8ff', .6, .028, { sag: 1 }); webSplat(S, e, '#eef6ff'); } }
         slamRing(S, H.pos.x, S.ground, H.pos.z, '#dfe9ff', 6.5, .5); sfx(S, 'whoosh'); break;
       case 'eyes':  /* رؤية حرارية من العينين */
         for (const sg of [-1, 1]) { spawnFx(S, 'flash', eyeW(S, sg), .16, '#ff6a55', .2); strand(S, () => eyeW(S, sg), tgt, '#ff3b30', .5, .055); }
@@ -26527,8 +26563,29 @@ function dmgTo(S, e, raw, tier, o) {
 
 /* ------ خيط (شبكة/خطاف): أسطوانة رفيعة تُحدَّث كل إطار بين نقطتين ------ */
 function strand(S, aFn, bFn, color, life, r, opts) {
-  opts = opts || {}; const m = new T.Mesh(_cylGeo, mat(color, false, opts.op == null ? .95 : opts.op)); m.renderOrder = 5;
-  const o = { m, t: 0, life, kind: 'strand', update(dt) { const a = aFn(), b = bFn(); const L = a.distanceTo(b); if (L < .01) { m.visible = false; return; } m.visible = true; m.position.copy(a).lerp(b, .5); m.scale.set(r || .025, L, r || .025); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), b.clone().sub(a).normalize()); if (opts.sag) { /* التواء بسيط */ } } };
+  opts = opts || {};
+  /* خيط مرن من ٣ وصلات: يتدلّى قليلاً ويترقّق نحو الطرف (شبكة/حبل) بدل أسطوانة واحدة مستقيمة */
+  const segs = opts.sag ? 3 : 1;
+  const grp = new T.Group(); const parts = [];
+  const mtl = mat(color, false, opts.op == null ? .95 : opts.op);
+  for (let i = 0; i < segs; i++) { const m = new T.Mesh(_cylGeo, mtl); m.renderOrder = 5; grp.add(m); parts.push(m); }
+  const P0 = new V3(), P1 = new V3(), P2 = new V3(), tmp = new V3(), dir = new V3();
+  const o = { m: grp, t: 0, life, kind: 'strand', update(dt) {
+    const a = aFn(), b = bFn(); const L = a.distanceTo(b); if (L < .01) { grp.visible = false; return; } grp.visible = true;
+    if (segs === 1) { const m = parts[0]; m.position.copy(a).lerp(b, .5); m.scale.set(r || .025, L, r || .025); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), b.clone().sub(a).normalize()); return; }
+    const sag = (opts.sag === true ? .10 : opts.sag) * L;
+    P0.copy(a); P2.copy(b); P1.copy(a).lerp(b, .5).setY(a.y * .5 + b.y * .5 - sag);
+    let px = P0.x, py = P0.y, pz = P0.z;
+    for (let i = 0; i < segs; i++) {
+      const u = (i + 1) / segs, iu = 1 - u;
+      tmp.set(iu * iu * P0.x + 2 * iu * u * P1.x + u * u * P2.x, iu * iu * P0.y + 2 * iu * u * P1.y + u * u * P2.y, iu * iu * P0.z + 2 * iu * u * P1.z + u * u * P2.z);
+      dir.set(tmp.x - px, tmp.y - py, tmp.z - pz); const dl = dir.length() || 1;
+      const m = parts[i]; m.position.set((px + tmp.x) / 2, (py + tmp.y) / 2, (pz + tmp.z) / 2);
+      const rr = (r || .025) * (1 - .62 * (i / segs));
+      m.scale.set(rr, dl, rr); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), dir.multiplyScalar(1 / dl));
+      px = tmp.x; py = tmp.y; pz = tmp.z;
+    }
+  } };
   return addObj(S, o);
 }
 /* ------ برق متعرّج بين نقطتين (يتغير شكله كل 0.05ث) ------ */
@@ -26538,11 +26595,31 @@ function bolt(S, a, b, color, life, r, segs) {
   return addObj(S, o);
 }
 /* ------ موجة صدمة أرضية + غبار + شقوق ------ */
+/* ------ أرض مشقّقة: ديكال واحد مرسوم على القماش يتلاشى (بدل قضبان سوداء ملقاة) ------ */
+function crackDecal(S, pos, R, n) {
+  try {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d');
+    x.clearRect(0, 0, 256, 256); x.translate(128, 128);
+    const arms = Math.max(5, n || 8);
+    for (let i = 0; i < arms; i++) {
+      let a = i / arms * PI * 2 + rnd(-.18, .18), r = 12 + rnd(0, 10), px = Math.cos(a) * r, py = Math.sin(a) * r;
+      x.beginPath(); x.moveTo(px, py);
+      for (let s = 0; s < 5; s++) { a += rnd(-.32, .32); r += 22 + rnd(0, 16); x.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      x.lineWidth = 3.2 + rnd(0, 1.6); x.strokeStyle = 'rgba(32,22,14,.95)'; x.stroke();
+      x.lineWidth = 1.2; x.strokeStyle = 'rgba(96,78,58,.8)'; x.stroke();
+    }
+    for (let i = 0; i < 3; i++) { x.beginPath(); x.arc(0, 0, 14 + i * 15, 0, PI * 2); x.lineWidth = 2; x.strokeStyle = 'rgba(40,28,18,.55)'; x.stroke(); }
+    const tex = new T.CanvasTexture(cv); if (T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace;
+    const m = new T.Mesh(new T.PlaneGeometry(R * 2.1, R * 2.1), new T.MeshBasicMaterial({ map: tex, transparent: true, opacity: .95, depthWrite: false, fog: false }));
+    m.rotation.x = -PI / 2; m.position.set(pos.x, S.ground + .035, pos.z); m.renderOrder = 2;
+    addObj(S, { m, t: 0, life: 2.6, kind: 'crack', update(dt) { m.material.opacity = .95 * clamp(1 - this.t / this.life, 0, 1); }, onEnd() { try { tex.dispose(); m.material.dispose(); m.geometry.dispose(); } catch (e) { } } });
+  } catch (e) { }
+}
 function shockwave(S, pos, R, color, life, o2) {
   o2 = o2 || {}; const m = new T.Mesh(_ringGeo, mat(color, true, .9)); m.rotation.x = -Math.PI / 2; m.position.set(pos.x, S.ground + .08, pos.z); m.scale.setScalar(.3); m.renderOrder = 4;
   const ob = { m, t: 0, life, kind: 'shock', R, update(dt) { const k = clamp(ob.t / life, 0, 1); const r = lerp(.3, R, 1 - Math.pow(1 - k, 2)); m.scale.setScalar(r); m.material.opacity = (1 - k) * .9; ob.r = r; } }; addObj(S, ob);
   for (let i = 0; i < (o2.dust == null ? 14 : o2.dust); i++) { const a = Math.random() * PI * 2, sp = rnd(2.5, 6) * (R / 5); const d = new T.Mesh(_sphGeo, mat(o2.dustCol || '#b9a98a', false, .75)); d.scale.setScalar(rnd(.14, .34)); d.position.set(pos.x, S.ground + .2, pos.z); addObj(S, { m: d, t: 0, life: rnd(.5, .95), kind: 'dust', vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, vy: rnd(1.5, 4.2), update(dt) { d.position.x += this.vx * dt; d.position.z += this.vz * dt; this.vy -= 9 * dt; d.position.y = Math.max(S.ground + .1, d.position.y + this.vy * dt); d.material.opacity = clamp(.75 * (1 - this.t / this.life), 0, 1); } }); }
-  if (o2.cracks) for (let i = 0; i < o2.cracks; i++) { const a = i / o2.cracks * PI * 2 + rnd(-.2, .2); const L = R * rnd(.6, 1); const c = new T.Mesh(_cylGeo, mat('#2a1f14', false, .85)); c.rotation.set(PI / 2, 0, 0); const g = new T.Group(); c.position.set(0, 0, L / 2); c.scale.set(.07, L, .07); g.add(c); g.rotation.y = a; g.position.set(pos.x, S.ground + .06, pos.z); addObj(S, { m: g, t: 0, life: 2.2, kind: 'crack', update(dt) { c.material.opacity = clamp(.85 * (1 - this.t / this.life), 0, .85); } }); }
+  if (o2.cracks) crackDecal(S, pos, R, o2.cracks);
   return ob;
 }
 /* ------ مقذوف حقيقي في العالم ------ */
@@ -26690,13 +26767,15 @@ SKL.hulk = {
     key: 'hk_rock', n: 'رمي الصخرة', ico: '🪨', cost: 30, cd: 6, pose: 'smash', hit: .62, dur: 1.1, need: 'none',
     run(S) {
       const H = S.hero; const tgt = skTarget(S, 26); if (tgt) faceTo(S, tgt.pos); const f = fwdOf(S);
-      const rock = new T.Mesh(_rockGeo, new T.MeshStandardMaterial({ color: '#7d746a', roughness: 1, flatShading: true })); rock.scale.set(1.9, 1.5, 1.7); rock.__shared = false;
+      const rock = new T.Mesh(_rockGeo, new T.MeshStandardMaterial({ color: '#7d746a', roughness: 1, flatShading: true })); rock.scale.setScalar(.18); rock.__shared = false;
       const startAt = H.pos.clone().addScaledVector(f, 1.6); startAt.y = S.ground + .3; rock.position.copy(startAt); S.scene.add(rock);
       shockwave(S, startAt, 2, '#8b7f6a', .35, { dust: 8, cracks: 5 }); sfx(S, 'boom');
+      /* هالك ينحني ويضرب الأرض قبل أن تقلع الصخرة (٠.٥٥ ث) */
+      H.A.p.crouch = .65; H.A.p.act = 'smash'; H.A.p.actT = .3;
       const hand = () => headW(S).addScaledVector(fwdOf(S), .5).add(new V3(0, 1.05, 0));   /* الصخرة فوق رأس هالك ليراها اللاعب */
-      const grab = { m: rock, t: 0, life: .3, kind: 'rock-grab', update(dt) { const k = clamp(grab.t / .3, 0, 1); rock.position.lerpVectors(startAt, hand(), k); rock.rotation.y += dt * 2; } }; SK(S).obj.push(grab); /* الصخرة ترتفع من الأرض إلى يد هالك */
-      later(S, .3, () => { const hold = { m: rock, t: 0, life: .32, kind: 'rock-hold', update(dt) { rock.position.copy(hand()); } }; SK(S).obj.push(hold); });
-      later(S, .6, () => {
+      const grab = { m: rock, t: 0, life: .55, kind: 'rock-grab', update(dt) { const k = clamp(grab.t / .55, 0, 1); rock.position.lerpVectors(startAt, hand(), k); rock.scale.set(.18 + 1.72 * k, .18 + 1.32 * k, .18 + 1.52 * k); rock.rotation.y += dt * 2; } }; SK(S).obj.push(grab); /* الصخرة ترتفع من الأرض إلى يد هالك */
+      later(S, .55, () => { H.A.p.crouch = 0; H.A.p.act = 'raise'; H.A.p.aimHand = 'both'; const hold = { m: rock, t: 0, life: .3, kind: 'rock-hold', update(dt) { rock.position.copy(hand()); } }; SK(S).obj.push(hold); });
+      later(S, .85, () => { H.A.p.act = 'smash'; H.A.p.aimHand = null;
         S.scene.remove(rock); const from = hand(); const t2 = skTarget(S, 26); const aim = t2 ? eCenter(t2) : H.pos.clone().addScaledVector(f, 16).setY(S.ground + .5); if (t2) faceTo(S, t2.pos);
         const dist = Math.hypot(aim.x - from.x, aim.z - from.z); const T0 = clamp(dist / 20, .45, 1.1); const vx = (aim.x - from.x) / T0, vz = (aim.z - from.z) / T0, G = 22; const vy = (aim.y - from.y + .5 * G * T0 * T0) / T0;
         const thrown = new T.Mesh(_rockGeo, rock.material); thrown.scale.copy(rock.scale);
@@ -26789,9 +26868,9 @@ SKL.venom = {
 /* =========================== الشرير الأخضر =========================== */
 SKL.goblin = {
   mid: { key: 'gb_glide', n: 'شفرة الشراع', ico: '🎃', cost: 30, cd: 6, pose: 'slash', hit: .2, dur: .7, reach: 7, run(S) { const t = skTarget(S, 9); if (t) faceTo(S, t.pos); sfx(S, 'whoosh'); const H = S.hero; dashHero(S, t ? clamp(Math.hypot(t.pos.x - H.pos.x, t.pos.z - H.pos.z) - .8, 2, 7) : 5, .32, { act: 'slash', actT: .5, lift: .8, rad: 1.7, tick: () => spawnFx(S, 'flash', H.pos.clone().add(new V3(0, 1, 0)), .2, '#ff9f3c', .5), onHit: e => { dmgTo(S, e, 140, 'mid', { knock: 2.4, col: '#ff9f3c', size: .8 }); sfx(S, 'hit'); } }); } },
-  s2: { key: 'gb_bomb', n: 'قنبلة القرع', ico: '🎃', cost: 30, cd: 6, pose: 'shoot', hit: .3, dur: .6, run(S) { const t = skTarget(S, 18); if (t) faceTo(S, t.pos); sfx(S, 'whoosh'); const from = boneW(S, 'R', 'hand'); const pk = new T.Mesh(_sphGeo, new T.MeshStandardMaterial({ color: '#ff7a1a', emissive: '#aa3300', emissiveIntensity: .6 })); pk.scale.set(.28, .24, .28); const aim = t ? eCenter(t) : from.clone().addScaledVector(fwdOf(S), 10).setY(S.ground); const T0 = clamp(Math.hypot(aim.x - from.x, aim.z - from.z) / 16, .4, 1); const G = 20; const boom = p => blast(S, p.pos.clone(), 3.3, '#ff7a1a', 150, 'mid', { knock: 3, shake: .5 }); proj(S, { pos: from, vel: new V3((aim.x - from.x) / T0, (aim.y - from.y + .5 * G * T0 * T0) / T0, (aim.z - from.z) / T0), grav: G, r: .8, life: 3, mesh: pk, spin: 8, trailCol: '#ff9f3c', trailSize: .2, onHit: (e, p) => boom(p), onGround: p => boom(p) }); } },
+  s2: { key: 'gb_bomb', n: 'قنبلة القرع', ico: '🎃', cost: 30, cd: 6, pose: 'shoot', hit: .3, dur: .6, run(S) { const t = skTarget(S, 18); if (t) faceTo(S, t.pos); sfx(S, 'whoosh'); const from = boneW(S, 'R', 'hand'); const pk = pumpkinMesh(); pk.scale.setScalar(1.05); const aim = t ? eCenter(t) : from.clone().addScaledVector(fwdOf(S), 10).setY(S.ground); const T0 = clamp(Math.hypot(aim.x - from.x, aim.z - from.z) / 16, .4, 1); const G = 20; const boom = p => blast(S, p.pos.clone(), 3.3, '#ff7a1a', 150, 'mid', { knock: 3, shake: .5 }); proj(S, { pos: from, vel: new V3((aim.x - from.x) / T0, (aim.y - from.y + .5 * G * T0 * T0) / T0, (aim.z - from.z) / T0), grav: G, r: .8, life: 3, mesh: pk, spin: 8, trailCol: '#ff9f3c', trailSize: .2, onHit: (e, p) => boom(p), onGround: p => boom(p) }); } },
   s3: { key: 'gb_trail', n: 'قنابل متتابعة', ico: '💣', cost: 30, cd: 8, pose: 'shoot', hit: .25, dur: 1.0, run(S) { const H = S.hero; const f = fwdOf(S); for (let i = 0; i < 3; i++) later(S, i * .22, () => { if (S.state !== 'play') return; sfx(S, 'whoosh'); const from = boneW(S, 'R', 'hand'); const at = H.pos.clone().addScaledVector(f, 3 + i * 2.6); const pk = new T.Mesh(_sphGeo, new T.MeshStandardMaterial({ color: '#ff7a1a', emissive: '#aa3300', emissiveIntensity: .6 })); pk.scale.set(.24, .2, .24); const T0 = .5, G = 20; proj(S, { pos: from, vel: new V3((at.x - from.x) / T0, (S.ground - from.y + .5 * G * T0 * T0) / T0, (at.z - from.z) / T0), grav: G, r: .6, life: 1.4, mesh: pk, spin: 9, trailCol: '#ff9f3c', trailSize: .15, onHit: (e, p) => blast(S, p.pos.clone(), 2.6, '#ff7a1a', 70, 'mid', { knock: 2, shake: .35, dust: 4 }), onGround: p => blast(S, p.pos.clone(), 2.6, '#ff7a1a', 70, 'mid', { knock: 2, shake: .35, dust: 4 }) }); }); } },
-  ult: { key: 'gb_storm', n: 'عاصفة القرع', ico: '🎃', cost: 70, cd: 13, pose: 'smash', hit: .4, dur: 1.8, run(S) { const H = S.hero; const c = H.pos.clone().addScaledVector(fwdOf(S), 5); sfx(S, 'boom'); for (let i = 0; i < 8; i++) later(S, i * .16, () => { const en = aliveEnemies(S); const p = (i % 2 && en.length) ? en[i % en.length].pos.clone().add(new V3(rnd(-1.5, 1.5), 0, rnd(-1.5, 1.5))) : c.clone().add(new V3(rnd(-4, 4), 0, rnd(-4, 4))); const pk = new T.Mesh(_sphGeo, new T.MeshStandardMaterial({ color: '#ff7a1a', emissive: '#aa3300', emissiveIntensity: .6 })); pk.scale.set(.3, .26, .3); pk.position.set(p.x, S.ground + 12, p.z); S.scene.add(pk); const mk = new T.Mesh(_ringGeo, mat('#ff7a1a', true, .5)); mk.rotation.x = -PI / 2; mk.position.set(p.x, S.ground + .06, p.z); mk.scale.setScalar(1.6); addObj(S, { m: mk, t: 0, life: .7, update() { } }); proj(S, { pos: new V3(p.x, S.ground + 12, p.z), vel: new V3(0, -26, 0), r: .6, life: 1.2, mesh: pk, spin: 6, trailCol: '#ff9f3c', trailSize: .25, groundY: .15, onHit: (e, q) => blast(S, q.pos.clone(), 3.0, '#ff7a1a', 270 / 8 * 1.4, 'ult', { knock: 2.2, shake: .4, dust: 4 }), onGround: q => blast(S, q.pos.clone(), 3.0, '#ff7a1a', 270 / 8 * 1.4, 'ult', { knock: 2.2, shake: .4, dust: 4 }) }); }); } }
+  ult: { key: 'gb_storm', n: 'عاصفة القرع', ico: '🎃', cost: 70, cd: 13, pose: 'smash', hit: .4, dur: 1.8, run(S) { const H = S.hero; const c = H.pos.clone().addScaledVector(fwdOf(S), 5); sfx(S, 'boom'); for (let i = 0; i < 8; i++) later(S, i * .16, () => { const en = aliveEnemies(S); const p = (i % 2 && en.length) ? en[i % en.length].pos.clone().add(new V3(rnd(-1.5, 1.5), 0, rnd(-1.5, 1.5))) : c.clone().add(new V3(rnd(-4, 4), 0, rnd(-4, 4))); const pk = pumpkinMesh(); pk.scale.setScalar(1.15); pk.position.set(p.x, S.ground + 12, p.z); S.scene.add(pk); const mk = new T.Mesh(_ringGeo, mat('#ff7a1a', true, .5)); mk.rotation.x = -PI / 2; mk.position.set(p.x, S.ground + .06, p.z); mk.scale.setScalar(1.6); addObj(S, { m: mk, t: 0, life: .7, update() { } }); proj(S, { pos: new V3(p.x, S.ground + 12, p.z), vel: new V3(0, -26, 0), r: .6, life: 1.2, mesh: pk, spin: 6, trailCol: '#ff9f3c', trailSize: .25, groundY: .15, onHit: (e, q) => blast(S, q.pos.clone(), 3.0, '#ff7a1a', 270 / 8 * 1.4, 'ult', { knock: 2.2, shake: .4, dust: 4 }), onGround: q => blast(S, q.pos.clone(), 3.0, '#ff7a1a', 270 / 8 * 1.4, 'ult', { knock: 2.2, shake: .4, dust: 4 }) }); }); } }
 };
 /* =========================== ثانوس =========================== */
 SKL.thanos = {
@@ -26895,6 +26974,7 @@ PH4.cycleMid = () => { const S = PH4.session(); S && cycleMid(S); };
 /*THOR*/
 /* ===== مطرقة ثور (mjolnir GLB حقيقي): في اليد اليمنى، تُرمى وتعود عند مهارة «رمية المطرقة»، وصواعق «عاصفة الرعد» ===== */
 const HAM_S = .055, HAM_PIV = new V3(0, -5.0, 0);
+let HAM_K = 0;   /* معامل تحجيم المطرقة المحسوب من حجم المجسّم نفسه (٠.٥٢ م) — يُستخدم للمحمولة والمُرمية معًا */
 let _hamP = null;
 function hammerLoad() {
   if (_hamP) return _hamP;
@@ -26912,20 +26992,25 @@ async function attachHammer(A) {
   const ldW = hp.clone().sub(fp).normalize(), ld = ldW.clone().applyQuaternion(hq.clone().invert());
   const dY = new V3(0, -.88, .48).normalize().applyQuaternion(hq2), fw = new V3(0, 0, 1).applyQuaternion(hq2); fw.addScaledVector(dY, -fw.dot(dY)).normalize();
   const dZ = new V3().crossVectors(fw, dY).normalize(), M = new T.Matrix4().makeBasis(fw, dY, dZ), qw = new T.Quaternion().setFromRotationMatrix(M);
-  const wrap = mkHammer(src); wrap.quaternion.copy(hq.clone().invert().multiply(qw)); wrap.scale.setScalar(HAM_S / (hs.x || 1)); wrap.position.copy(ld).multiplyScalar(.055 / (hs.x || 1));
+  const wrap = mkHammer(src); wrap.quaternion.copy(hq.clone().invert().multiply(qw));
+  if (!HAM_K) { try { const bb = new T.Box3().setFromObject(src), sz = new V3(); bb.getSize(sz); const mx = Math.max(sz.x, sz.y, sz.z) || 1; HAM_K = .52 / mx; } catch (e) { HAM_K = HAM_S; } }   /* طول المطرقة الحقيقي ٥٢ سم */
+  const kk = HAM_K / (hs.x || 1);
+  wrap.scale.setScalar(kk); wrap.position.copy(ld).multiplyScalar(.055 / (hs.x || 1));
   hand.add(wrap); A.__ham = { wrap, src, hand };
 }
 PH4.attachHammer = attachHammer;
 if (PH4.loadHero && !PH4.__hamHook) { PH4.__hamHook = 1; const _lh2 = PH4.loadHero; PH4.loadHero = async function () { const A = await _lh2.apply(this, arguments); try { await attachHammer(A); } catch (e) { console.warn('hammer', e); } return A; }; }
 PH4._hamThrow = function (S, a, b) {
-  const A = S.hero && S.hero.A, w = A && A.__ham; if (!w || S.__hamT) return;
-  const m = mkHammer(w.src); m.scale.setScalar(HAM_S * 1.15); m.rotation.order = 'YXZ'; S.scene.add(m); w.wrap.visible = false;
-  S.__hamT = { t: 0, dur: .74, a: a.clone(), b: b.clone(), m, yaw: Math.atan2(b.x - a.x, b.z - a.z), hit: 0 };
+  const A = S.hero && S.hero.A, w = A && A.__ham; if (!w || S.__hamT || !w.hand) return;
+  /* نفس المطرقة التي في يده تنطلق للهدف ثم ترجع إلى نفس اليد (لا نسخة أخرى ولا مقياس مختلف) */
+  try { w.saved = { p: w.wrap.position.clone(), q: w.wrap.quaternion.clone(), s: w.wrap.scale.clone(), parent: w.hand }; S.scene.attach(w.wrap); } catch (e) { return; }
+  S.__hamT = { t: 0, dur: .74, a: a.clone(), b: b.clone(), m: w.wrap, yaw: Math.atan2(b.x - a.x, b.z - a.z), hit: 0 };
 };
 PH4._hamTick = function (S, dt) {
-  try { const A0 = S.hero && S.hero.A, w0 = A0 && A0.__ham; if (w0 && !S.__hamT) w0.wrap.visible = !(A0.p && /^f(jab|cross|heavy|long)$/.test(A0.p.act || '')); } catch (e) { }
+  try { PH4._gobTick && PH4._gobTick(S, dt); } catch (e) { }
+  try { const A0 = S.hero && S.hero.A, w0 = A0 && A0.__ham; if (w0 && !S.__hamT) w0.wrap.visible = true; } catch (e) { }   /* المطرقة تبقى في اليد دائمًا؛ لا تُخفى إلا أثناء الطيران */
   const st = S.__hamT; if (!st) return; const A = S.hero && S.hero.A, w = A && A.__ham;
-  const fin = () => { try { S.scene.remove(st.m); } catch (e) { } if (w) w.wrap.visible = true; S.__hamT = null; };
+  const fin = () => { if (w && w.saved) { try { w.saved.parent.attach(st.m); st.m.position.copy(w.saved.p); st.m.quaternion.copy(w.saved.q); st.m.scale.copy(w.saved.s); } catch (e) { } w.saved = null; } S.__hamT = null; };
   if (!w || S.state !== 'play') { fin(); return; }
   st.t += dt; const u = st.t / st.dur; if (u >= 1) { fin(); return; }
   const hp = new V3(); w.hand.updateWorldMatrix(true, false); hp.setFromMatrixPosition(w.hand.matrixWorld);
@@ -26934,12 +27019,61 @@ PH4._hamTick = function (S, dt) {
   if (u >= .46 && !st.hit) { st.hit = 1; try { spawnFx(S, 'flash', st.b.clone(), .35, '#bfe3ff', 1.9); spawnBeam(S, st.b.clone().add(new V3(0, 9, 0)), st.b.clone(), '#dff1ff', .3, .12); } catch (e) { } }
 };
 PH4._thorStorm = function (S, targets) {
-  (targets || []).slice(0, 8).forEach((e, i) => later(S, i * .09, () => { if (S.state !== 'play') return; const p = e.pos, top = new V3(p.x + (Math.random() - .5) * 1.4, p.y + 15, p.z + (Math.random() - .5) * 1.4), mid = new V3(p.x + (Math.random() - .5) * 1.2, p.y + 7, p.z + (Math.random() - .5) * 1.2), bot = new V3(p.x, p.y + .2, p.z);
-    try { spawnBeam(S, top, mid, '#ffe95a', .34, .2); spawnBeam(S, mid, bot, '#fff6b0', .34, .26); spawnFx(S, 'flash', bot.clone().setY(bot.y + 1), .42, '#ffe95a', 2.4); sfx(S, 'whoosh'); } catch (er) { } }));
+  const th = () => { try { if (window.Sfx && Sfx.play) Sfx.play('thorThunder', .9); else AU.on && PH4._auBurst('boom'); } catch (e) { } };
+  (targets || []).slice(0, 8).forEach((e, i) => later(S, i * .09, () => { if (S.state !== 'play') return; const p = e.pos, top = new V3(p.x + (Math.random() - .5) * 1.4, p.y + 15, p.z + (Math.random() - .5) * 1.4), mid = new V3(p.x + (Math.random() - .5) * 1.2, p.y + 7, p.z + (Math.random() - .5) * 1.2), bot = new V3(p.x, S.ground + .2, p.z);
+    try {
+      bolt(S, top, mid, '#fff3b0', .34, .13, 9);      /* برق متعرّج حقيقي بدل عمود مستقيم */
+      bolt(S, mid, bot, '#ffe95a', .34, .16, 11);
+      spawnFx(S, 'flash', top.clone(), .16, '#dff1ff', 1.7);   /* وميض في السماء */
+      spawnFx(S, 'flash', bot.clone().setY(bot.y + .9), .34, '#ffe95a', 1.3);
+      slamRing(S, bot.x, S.ground, bot.z, '#ffe95a', 3.0, .45);  /* الضربة على الأرض لا في الهواء */
+      th(); S.cam.shake = Math.max(S.cam.shake, .45);   /* وميض الشاشة يُحذف: كان يتراكم مع كل صاعقة فيبيّض الإطار */
+    } catch (er) { } }));
 };
 PH4.kit = function (which) { const S = PH4.session(); return S ? heroAbilityKit(S, which) : false; };
 PH4.strike = function (kind) { const S = PH4.session(); return S ? heroStrike(S, kind || 'punch') : false; };
 /*ENDTHOR*/
+/*GOBLIN*/
+/* ===== الجوبلين: شراع حقيقي تحت قدميه + قنابل قرع مجسّمة بدل الفلاش ===== */
+function pumpkinMesh() {
+  const g = new T.Group();
+  const orange = new T.MeshStandardMaterial({ color: '#ff7a1a', emissive: '#7a2400', emissiveIntensity: .85, roughness: .55 });
+  const body = new T.Mesh(new T.SphereGeometry(.24, 14, 10), orange); body.scale.set(1, .86, 1); g.add(body);
+  const ribM = new T.MeshStandardMaterial({ color: '#c4520a', roughness: .7 });
+  for (let i = 0; i < 6; i++) { const rib = new T.Mesh(new T.TorusGeometry(.235, .017, 5, 16), ribM); rib.rotation.y = i / 6 * PI; rib.scale.set(1, .87, 1); g.add(rib); }
+  const stem = new T.Mesh(new T.CylinderGeometry(.028, .042, .12, 6), new T.MeshStandardMaterial({ color: '#3d2a12' })); stem.position.y = .22; g.add(stem);
+  const glow = new T.Mesh(new T.SphereGeometry(.30, 10, 8), new T.MeshBasicMaterial({ color: '#ffb04a', transparent: true, opacity: .3, blending: T.AdditiveBlending, depthWrite: false })); g.add(glow);
+  for (const sx of [-1, 1]) { const eye = new T.Mesh(new T.SphereGeometry(.042, 6, 5), new T.MeshBasicMaterial({ color: '#ffe066' })); eye.position.set(sx * .09, .03, .21); g.add(eye); }
+  g.userData.glow = glow; return g;
+}
+PH4.pumpkinMesh = pumpkinMesh;
+function gliderMesh() {
+  const g = new T.Group();
+  const dark = new T.MeshStandardMaterial({ color: '#20242b', metalness: .5, roughness: .5 });
+  const green = new T.MeshStandardMaterial({ color: '#1f7a3a', metalness: .3, roughness: .55, emissive: '#0d2a16', emissiveIntensity: .5 });
+  const board = new T.Mesh(new T.BoxGeometry(1.55, .09, .46), dark); g.add(board);
+  for (const sx of [-1, 1]) {
+    const w = new T.Mesh(new T.BoxGeometry(.95, .06, .40), green); w.position.set(sx * 1.12, .02, -.05); w.rotation.z = sx * .20; w.rotation.y = sx * -.14; g.add(w);
+    const tip = new T.Mesh(new T.ConeGeometry(.09, .46, 4), dark); tip.position.set(sx * 1.62, .03, -.10); tip.rotation.z = sx * -1.57; g.add(tip);
+    const fin = new T.Mesh(new T.BoxGeometry(.5, .30, .03), green); fin.position.set(sx * 1.15, .16, -.26); fin.rotation.z = sx * .20; g.add(fin);
+  }
+  const bar = new T.Mesh(new T.CylinderGeometry(.032, .032, .58, 8), dark); bar.rotation.z = PI / 2; bar.position.set(0, .40, .16); g.add(bar);
+  for (const sx of [-1, 1]) { const p = new T.Mesh(new T.CylinderGeometry(.026, .026, .40, 6), dark); p.position.set(sx * .26, .21, .16); g.add(p); }
+  const jet = new T.Mesh(new T.SphereGeometry(.12, 8, 6), new T.MeshBasicMaterial({ color: '#ff7a1a', transparent: true, opacity: .8, blending: T.AdditiveBlending, depthWrite: false })); jet.position.set(0, -.05, -.40); g.add(jet);
+  g.userData.jet = jet; return g;
+}
+PH4.gliderMesh = gliderMesh;
+PH4._gobTick = function (S, dt) {
+  const A = S.hero && S.hero.A; if (!A || A.key !== 'goblin') return;
+  if (!A.__glider) { try { A.__glider = gliderMesh(); S.scene.add(A.__glider); } catch (e) { return; } }
+  const g = A.__glider, H = S.hero, fly = A.p.flyK || 0;
+  g.visible = fly > .35; if (!g.visible) return;
+  const low = .34 + (1 - fly) * .1;
+  g.position.set(H.pos.x, H.pos.y + low, H.pos.z);
+  g.rotation.set(-clamp((H.vel.y || 0) * .03, -.22, .22), H.yaw, Math.sin(S.t * 2.2) * .05 * fly);
+  if (g.userData.jet) g.userData.jet.material.opacity = .55 + Math.sin(S.t * 17) * .25;
+};
+/*ENDGOBLIN*/
 /*ANIME*/
 /* ===== قسم الأنمي: غوكو وفيجيتا (دراغون بول) — كاميهاميها / نقل لحظي / سوبر سايان / قنبلة الروح — غاليك غن / وابل كي / بيغ بانغ / فاينال فلاش ===== */
 function kiBeam(S, o) {
@@ -27013,8 +27147,8 @@ SKL.vegeta = {
 /*ENDANIME*/
 
 
-/*SWORD*/
-/* ===== سيف الأبطال التاريخيين (مجسم ثلاثي الأبعاد: نصل مقوّس + مقبض + حرس) + غمد على الوسط ===== */
+/*SWORD*//* ===== سيف الأبطال التاريخيين (مجسم ثلاثي الأبعاد: نصل مقوّس + مقبض + حرس) + غمد على الوسط ===== */
+const SW_HOLD_Q = new T.Quaternion().setFromAxisAngle(new V3(1, 0, 0), 2.0);   /* ميل النصل للأسفل والخلف أثناء الحمل */
 const HIST_KEYS = { salah: 1, qutuz: 1, baybars: 1, mehmed: 1, osman: 1, alparslan: 1, tariq: 1, tashfin: 1 };
 function mkScimitar() {
   const g = new T.Group(); const L = .86, N = 14, pts = [], back = [];
@@ -27080,7 +27214,10 @@ PH4._swordTick = function (S) { try { if (!window.__NOOPT || true) swordTrail(S)
     else { w.shing = 0; w.sword.position.copy(w.grip); w.sword.scale.setScalar(1); }
     if (p && p.act === 'sheath') { const k = Math.min(1, Math.max(0, ((p.actT == null ? 0 : p.actT) - .4) / .3)); vis = k < 1; if (vis) { try { const hp = new V3(); w.hand.updateWorldMatrix(true, false); A.B.pelvis.getWorldPosition(hp); hp.y -= .1; const hl = w.hand.worldToLocal(hp), e = k * k * (3 - 2 * k); w.sword.position.copy(w.grip).lerp(hl, e); w.sword.scale.setScalar(1 - .3 * e); } catch (e) { } } }
     if (p && /^f(jab|cross|heavy|long)$/.test(p.act || '')) { const CI = PH4.clipInfo, st = CI && CI.SETS[CI.HEROSET[A.key]]; if (!(st && st[p.act])) vis = false; }   /* السيف يختفي فقط مع اللكمات الإجرائية؛ حركات محمد/صلاح الحقيقية يبقى معها */
-    w.sword.visible = vis; } };
+    w.sword.visible = vis;
+    /* في الجري والوقوف: النصل للأسفل والخلف بزاوية ~٤٥° بدل أن يكون أفقيًا كذيل */
+    if (vis && w.sword && w.sword.userData && w.sword.userData.base && !p.act) { w.sword.quaternion.copy(w.sword.userData.base).multiply(SW_HOLD_Q); }
+  } };
 /*ENDSWORD*/
 /*SWSYS*/
 /* ======================================================================
