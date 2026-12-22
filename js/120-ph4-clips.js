@@ -297,11 +297,11 @@
   const KUNG = { hurr: ['hurr'], chapa: ['chapa'], fkick: ['fkick'], knee: ['knee'] };
   const PUNCH = ['punchA', 'punchC', 'punchB', 'punchD'];
   const SETS = {
-    martial: { smash: ['punchD', 'punchC'], slash: ['punchB'], claw: ['punchA'], fjab: ['punchA'], fcross: ['punchC'], fheavy: ['punchD'], flong: ['punchB'], legsRun: 1, punch: PUNCH, strike: PUNCH, jab: PUNCH, kick: ['kick'], jumpkick: ['fkick'] },
-    flash: { smash: ['punchC', 'knee'], slash: ['punchB'], claw: ['punchA'], fjab: ['punchA'], fcross: ['knee'], fheavy: ['punchC'], flong: ['punchB'], punch: ['punchA', 'knee', 'punchC'], strike: ['punchA', 'knee'], jab: PUNCH, kick: ['kick'], jumpkick: ['fkick'] },
-    salah: { smash: ['sA3', 'sA2'], claw: ['sA4'], fjab: ['sA4'], fcross: ['sA2'], fheavy: ['sA3'], flong: ['gkick'], draw: ['draw'], shoot: ['arrow'], punch: ['sA4', 'sA2', 'sA3'], strike: ['sA4', 'sA2'], slash: ['sA4', 'sA2', 'sA3'], kick: ['gkick'], raise: ['shBlkI'], block: ['shBlk', 'shBlk2'], sheath: ['sheath'], strafe: ['strL', 'strR'] },
-    brute: { smash: ['punchC', 'punchD'], slash: ['punchB'], claw: ['punchA'], fjab: ['punchB'], fcross: ['punchD'], fheavy: ['punchC'], flong: ['punchA'], punch: PUNCH, strike: PUNCH, jab: PUNCH, kick: ['kick'], jumpkick: ['fkick'] },
-    mehmed: { smash: ['gslash'], claw: ['sA4'], fjab: ['punchA', 'punchC'], fcross: ['sA4', 'sA2'], fheavy: ['gslash'], flong: ['gkick', 'kick'], draw: ['draw'], punch: ['gslash'], strike: ['gslash'], slash: ['gslash'], kick: ['gkick'], raise: ['blk'], sheath: ['sheath'] }
+    martial: { smash: ['punchD', 'punchC'], slash: ['punchB'], claw: ['punchA'], fjab: ['punchA'], fcross: ['punchC'], fheavy: ['punchD'], flong: ['punchB'], legsRun: 1, punch: PUNCH, strike: PUNCH, jab: PUNCH, kick: ['kick'], jumpkick: ['fkick'], guard: ['blk'], guardHold: ['blk'] },
+    flash: { smash: ['punchC', 'knee'], slash: ['punchB'], claw: ['punchA'], fjab: ['punchA'], fcross: ['knee'], fheavy: ['punchC'], flong: ['punchB'], punch: ['punchA', 'knee', 'punchC'], strike: ['punchA', 'knee'], jab: PUNCH, kick: ['kick'], jumpkick: ['fkick'], guard: ['blk'], guardHold: ['blk'] },
+    salah: { smash: ['sA3', 'sA2'], claw: ['sA4'], fjab: ['sA4'], fcross: ['sA2'], fheavy: ['sA3'], flong: ['gkick'], draw: ['draw'], shoot: ['arrow'], punch: ['sA4', 'sA2', 'sA3'], strike: ['sA4', 'sA2'], slash: ['sA4', 'sA2', 'sA3'], kick: ['gkick'], raise: ['shBlkI'], block: ['shBlk', 'shBlk2'], sheath: ['sheath'], strafe: ['strL', 'strR'], guard: ['shBlk', 'shBlk2'], guardHold: ['shBlkI'] },
+    brute: { smash: ['punchC', 'punchD'], slash: ['punchB'], claw: ['punchA'], fjab: ['punchB'], fcross: ['punchD'], fheavy: ['punchC'], flong: ['punchA'], punch: PUNCH, strike: PUNCH, jab: PUNCH, kick: ['kick'], jumpkick: ['fkick'], guard: ['blk'], guardHold: ['blk'] },
+    mehmed: { smash: ['gslash'], claw: ['sA4'], fjab: ['punchA', 'punchC'], fcross: ['sA4', 'sA2'], fheavy: ['gslash'], flong: ['gkick', 'kick'], draw: ['draw'], punch: ['gslash'], strike: ['gslash'], slash: ['gslash'], kick: ['gkick'], raise: ['blk'], sheath: ['sheath'], guard: ['blk'], guardHold: ['blk'] }
   };
   const HEROSET = { flash: 'flash', batman: 'martial', spider: 'martial', joker: 'martial', venom: 'martial', goblin: 'martial', superman: 'martial', ironman: 'martial', salah: 'salah', mehmed: 'mehmed', hulk: 'brute', thanos: 'brute' };
   const DEATH_FRONT = ['lt_sword_and_shield_death', 'death_from_the_front', 'sword_and_shield_death', 'dying'], DEATH_BACK = ['standing_death_forward_01', 'sword_and_shield_death', 'dying'];
@@ -317,11 +317,13 @@
     const a = p.act; const nw0 = _now(), dtw0 = clamp(nw0 - (p._cwT || nw0), 0, .1);
     if (p.ko) {
       const k = p.ko; k.t += dtw0; const tt = k.t, cf = clipGet(k.id || 'lt_sword_and_shield_death'), cu = clipGet('standing_up');
-      if (cf && cu && tt < 4.7) {
+      /* مدد قابلة للضبط: سقوط (fall) ثم ثبات على الأرض (hold) ثم نهوض (up). القيم الافتراضية هي السلوك القديم. */
+      const F = k.fall || 1.6, Hd = (k.hold == null ? .5 : k.hold), U = k.up || 2.6, TOT = F + Hd + U;
+      if (cf && cu && tt < TOT) {
         wt = 1;
-        if (tt < 1.6) { id = cf.id; t = tt / 1.6 * cf.dur * .8; dead = true; }
-        else if (tt < 2.1) { id = cf.id; t = cf.dur * .8; dead = true; }
-        else { id = 'standing_up'; const u = (tt - 2.1) / 2.6; t = .3 + u * 3.5; dead = u < .8; }
+        if (tt < F) { id = cf.id; t = tt / F * cf.dur * .8; dead = true; }
+        else if (tt < F + Hd) { id = cf.id; t = cf.dur * .8; dead = true; }
+        else { id = 'standing_up'; const u = (tt - F - Hd) / U; t = .3 + u * 3.5; dead = u < .8; }
       } else p.ko = null;
     }
     if (!id && p.dge > 0 && p.air < .3 && p.flyK < .3) {

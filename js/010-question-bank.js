@@ -447,6 +447,9 @@ const Fx = (function () {
     p.rot = (o && o.rot) || 0; p.vr = (o && o.vr) || 0;
     p.text = (o && o.text) || ''; p.grow = (o && o.grow) || 0; p.fade = (o && o.fade === undefined) ? 1 : o.fade;
     p.z = (o && o.z) || 0; p.wob = (o && o.wob) || 0; p.seed = Math.random() * 100;
+    /* ربط المؤثر بجسم المقاتل: يبقى على العظم (صدر/رأس/يد) ويتحرك مع الحركة بدل أن يبقى ملصقًا في نقطة ثابتة */
+    p.att = (o && o.att) || null; p.attPart = (o && o.part) || 'chest'; p.aox = 0; p.aoy = 0;
+    if (p.att) { const q = attPoint(p.att, p.attPart); if (q) { p.aox = x - q.x; p.aoy = y - q.y; } else p.att = null; }
     return p;
   }
   function update(dt) {
@@ -456,6 +459,7 @@ const Fx = (function () {
       p.t += dt;
       if (p.t >= p.life) { p.alive = false; continue; }
       count++;
+      if (p.att) { const q = attPoint(p.att, p.attPart); if (q) { p.x = q.x + p.aox; p.y = q.y + p.aoy; continue; } p.att = null; }
       p.vy += p.grav * dt;
       p.vx -= p.vx * p.drag * dt; p.vy -= p.vy * p.drag * dt;
       p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
@@ -4575,6 +4579,8 @@ function worldPoint(a,v){const p=a.pose,J=joints(a.spec,p);let x=v.x,y=v.y-J.H;c
 function handWorld(a,which='F'){const J=joints(a.spec,a.pose);const h=which==='B'?J.armB:J.armF;return worldPoint(a,{x:h.ex,y:h.ey});}
 function sourceWorld(a,source){const J=joints(a.spec,a.pose);if(source==='hammer'){const ang=a.pose.aF1+a.pose.aF2-PI*.35;return worldPoint(a,{x:J.armF.ex-Math.cos(ang)*10,y:J.armF.ey-Math.sin(ang)*10});}if(source==='eyes')return worldPoint(a,{x:J.head.x+9,y:J.head.y-2});if(source==='mouth')return worldPoint(a,{x:J.head.x+13,y:J.head.y+8});if(source==='chest')return worldPoint(a,J.chest);return handWorld(a);}
 function bodyPoint(a){return worldPoint(a,joints(a.spec,a.pose).chest);}
+/* نقطة عظم/مفصل في العالم لربط المؤثرات بالجسم (صدر/رأس/يد) */
+function attPoint(a,part){try{const J=joints(a.spec,a.pose);let v=J.chest;if(part==='head')v=J.head;else if(part==='hip')v=J.hip;else if(part==='hand'){const h=a.facing>0?J.armF:J.armB;v={x:h.ex,y:h.ey};}return worldPoint(a,v);}catch(e){return null;}}
 function artPath(ctx,d,fill,stroke='#0b111d',width=1.3){let p=ArtCache.get(d);if(!p){p=new Path2D(d);if(ArtCache.size>=512)ArtCache.delete(ArtCache.keys().next().value);ArtCache.set(d,p);}ctx.fillStyle=fill;ctx.fill(p);if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke(p);}}
 function metalGradient(ctx,x,y,w,h,c){if(Quality.low)return c[1];const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,c[0]);g.addColorStop(.28,c[1]);g.addColorStop(.44,c[2]);g.addColorStop(.55,c[1]);g.addColorStop(1,c[3]);return g;}
 function drawCineFace(ctx,a,J,bob){
@@ -6113,11 +6119,13 @@ const Proj = {
 };
 
 /* ------------------ تأثيرات الضرب ------------------ */
-function impactFx(x, y, power, col) {
+function impactFx(x, y, power, col, att) {
+  /* العلامات (حلقة/نجمة/موجة) تُربط بعظم الجسم فتتحرك معه؛ الشظايا تبقى متطايرة كحطام */
+  const AT = att ? { att: att.a, part: att.part || 'chest' } : null;
   Fx.burst(x, y, 10 + power * 6, { type: 'spark', col: col || '#fff', spd0: 80, spd1: 300 + power * 90, life: .45, size: 3, layer: 1 });
-  Fx.spawn('ring', x, y, { life: .34, size: 8 + power * 6, col: col || '#fff', layer: 1 });
-  Fx.spawn('star', x, y, { life: .4, size: 16 + power * 8, col: '#fff8d0', layer: 1, rot: rnd(0, 3), vr: 6 });
-  if (power > .5) Fx.spawn('shock', x, y, { life: .5, size: 20, col: 'rgba(255,255,255,.6)', layer: 0 });
+  Fx.spawn('ring', x, y, Object.assign({ life: .34, size: 8 + power * 6, col: col || '#fff', layer: 1 }, AT || {}));
+  Fx.spawn('star', x, y, Object.assign({ life: .4, size: 16 + power * 8, col: '#fff8d0', layer: 1, rot: rnd(0, 3), vr: 6 }, AT || {}));
+  if (power > .5) Fx.spawn('shock', x, y, Object.assign({ life: .5, size: 20, col: 'rgba(255,255,255,.6)', layer: 0 }, AT || {}));
   for (let i = 0; i < 4 + power * 4; i++) Fx.spawn('shard', x, y, { vx: rnd(-180, 180), vy: rnd(-260, -40), life: .8, size: rnd(2, 5), col: col || '#fff', grav: 800, rot: rnd(0, 3), vr: rnd(-8, 8), layer: 1 });
   Cam.shakeBy(6 + power * 12);
   Cam.flashBy(.10 + power * .12, col || '#ffffff');
@@ -6232,7 +6240,7 @@ const Combat={
     damage=clamp(Math.round(t.rawSpent)-t.spent,0,Math.min(Math.max(0,Math.floor(hpBefore)),budgetLeft));
   }
   const hitY=b.y-b.spec.prop.hip*b.scale*.65;
-  if(!damage){if(e.visual)impactFx(b.x,hitY,.1,'#bbd5e9');return this.noteAudit(t,e,0,'zero-or-visual');}
+  if(!damage){if(e.visual)impactFx(b.x,hitY,.1,'#bbd5e9',{a:b,part:'chest'});return this.noteAudit(t,e,0,'zero-or-visual');}
   if (!instantCampaignGrunt) t.spent+=damage;
   t.landed=(t.landed||0)+1;
   const hpAfter=Math.round(Math.max(0,Math.min(hpBefore,hpBefore-Math.round(damage))));
@@ -6240,7 +6248,7 @@ const Combat={
   if(t.kind==='enemy'){Game.heroHp=hpAfter;b.hp=Game.heroHp;Save.data.heroHp=Game.heroHp;}
   else {b.hp=hpAfter;if(Game.mode==='sp'&&Game.phase==='boss'){Save.data.bossHp=b.hp;Save.data.bossLevel=Game.level;}}
   /* مؤثر الاصطدام في اللحظة نفسها، مرة واحدة لكل اصطدام حقيقي */
-  impactFx(b.x,hitY,Math.min(p,1.4),e.color||'#e7f2ff');
+  impactFx(b.x,hitY,Math.min(p,1.4),e.color||'#e7f2ff',{a:b,part:'chest'});
   /* لمسة قتال فني: خطوط سرعة/شرر/موجة تماس عند اللكمات والركلات والسيوف والقفز، من دون احتساب ضرر إضافي. */
   const attackName=String((t.atk&&t.atk.key)||'')+' '+String((t.atk&&t.atk.name)||'')+' '+String(e.type||'');
   const isMeleeFX=/(punch|kick|combo|aerial|jump|swing|slash|blade|sword|spear|lance|martial|uppercut|spin|strike|melee|impact|ground)/i.test(attackName)&&!/(laser|beam|arrow|projectile|bullet|fireball|rock|bomb|cannon|webshot)/i.test(attackName);
@@ -11016,7 +11024,7 @@ const Cinematic={active:null,
    at(1,()=>{fx('tendril',{life:2.6});b.held=true;setPose(b,'held');});
    at(1.5,()=>{c.consume=true;setPose(a,'grabReach');Sfx.play('venomGrowl');});
   }
-  at(spec.impact,()=>{if(c.hit)return;c.hit=true;c.slow=.32;const pt=bodyPoint(b);impactFx(pt.x,pt.y,key==='venomLoss'?.6:1.5,key==='thanos'?'#c385ff':'#edfaff');Sfx.play(key==='funny'?'boing':'finisher');Cam.hitStop=.06;Cam.flashBy(.28,'#ffffff');Cam.shakeBy(17);b.flash=.7;b.state='down';b.poseT=P('down');b.rate=15;b.held=false;
+  at(spec.impact,()=>{if(c.hit)return;c.hit=true;c.slow=.32;const pt=bodyPoint(b);impactFx(pt.x,pt.y,key==='venomLoss'?.6:1.5,key==='thanos'?'#c385ff':'#edfaff',{a:b,part:'chest'});Sfx.play(key==='funny'?'boing':'finisher');Cam.hitStop=.06;Cam.flashBy(.28,'#ffffff');Cam.shakeBy(17);b.flash=.7;b.state='down';b.poseT=P('down');b.rate=15;b.held=false;
    if(key!=='venomLoss'){moveTo(b,(b.x-b.homeX)+a.facing*35,0,.4,'out');dustRing(b.x,b.ground,105,22);}else {b.alpha=.1;fx('smoke',{a:b,b:null,life:1.1});}
   });
   at(spec.impact+.65,()=>{a.poseT=P(key==='venomLoss'?'roar':'victory');a.state='victory';moveTo(a,0,0,.6,'inOut');b.charge=0;b.stone=null;Cam.tz=Layout.camZoomBase();Cam.tletter=0;});

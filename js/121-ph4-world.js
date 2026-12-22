@@ -152,12 +152,44 @@ body:has(#ph4q[style*="block"]) #ph4mini{display:none}
 .ph4-bpx .cdov,.ph4-bkx .cdov,.ph4-bdg .cdov{position:absolute;bottom:2px;font-size:10px;color:#ffd166;font-weight:900}
 .ph4-bpx.cd,.ph4-bkx.cd,.ph4-bdg.cd,.ph4-ab.cd{opacity:.55}
 .ph4-bult.ready{box-shadow:0 0 0 3px rgba(255,209,102,.8),0 0 22px rgba(255,170,60,.8)}
+/* ===== combat-feel: زر الصدّ + طاقة مصغّرة أثناء اللعب + رقم صحة العدو الكبير ===== */
+#ph4guard{position:absolute;pointer-events:auto;width:60px;height:60px;border-radius:50%;border:2px solid rgba(120,220,255,.75);background:radial-gradient(circle at 40% 35%,rgba(20,70,110,.92),rgba(10,18,34,.9));color:#fff;font:inherit;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.2;bottom:176px;inset-inline-start:168px}
+#ph4guard.on{border-color:#7fe3ff;box-shadow:0 0 0 3px rgba(127,227,255,.35),0 0 18px rgba(80,190,255,.6)}
+#ph4guard.locked{opacity:.38;filter:grayscale(.9)}
+#ph4guard .cdov{position:absolute;bottom:2px;font-size:10px;color:#ffd166;font-weight:900}
+@media (max-width:380px){#ph4guard{width:52px;height:52px;bottom:164px;inset-inline-start:150px}}
+#ph4energy.compact{width:min(300px,42vw);bottom:24px;opacity:.92}
+#ph4energy.compact .en-card{padding:3px 8px;border-radius:12px}
+#ph4energy.compact .en-track{height:12px;border-width:1px}
+#ph4energy.compact .en-lab{font-size:11px}
+#ph4energy.compact .en-pct{font-size:10.5px}
+#ph4energy.compact .en-marks,#ph4energy.compact .en-charge{display:none}
+#ph4energy.compact.low{width:min(340px,58vw)}
+#ph4energy.compact.low .en-charge{display:block;min-height:30px;font-size:12px}
+#ph4foehp{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:none;pointer-events:none;text-align:center;text-shadow:0 2px 8px #000,0 0 14px #000;z-index:5}
+#ph4foehp b{display:block;font-size:clamp(30px,5.2vw,52px);font-weight:900;line-height:1;color:#fff;letter-spacing:-1px}
+#ph4foehp b.hurt{color:#ff6b6b}
+#ph4foehp small{display:block;font-size:11px;font-weight:800;color:#ffd166;margin-top:2px}
+#ph4foehp .bar{width:104px;height:5px;margin:5px auto 0;border-radius:5px;background:rgba(0,0,0,.55);overflow:hidden;border:1px solid rgba(255,255,255,.35)}
+#ph4foehp .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff5d6c,#ffb454);transition:width .18s}
+#ph4foehp .down{font-size:12px;font-weight:900;color:#7fe3ff}
 body.ph4-on{overflow:hidden}
 `;
   function injectCSS() { if (document.getElementById('ph4-css')) return; const s = document.createElement('style'); s.id = 'ph4-css'; s.textContent = CSS; document.head.appendChild(s); }
 
   /* ---------------- بناء المشهد ---------------- */
-  function skyTexture(cols) { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, cols[0]); g.addColorStop(.55, cols[1]); g.addColorStop(1, cols[2]); x.fillStyle = g; x.fillRect(0, 0, 4, 256); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }
+  function skyTexture(cols) {
+    /* سماء متدرّجة حقيقية: قمة داكنة ← منتصف ← شريط أفق دافئ ← ما تحت الأفق، مع توهّج شمس قرب الأفق */
+    const c = document.createElement('canvas'); c.width = 256; c.height = 512; const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, cols[0]); g.addColorStop(.26, cols[0]); g.addColorStop(.42, cols[1]);
+    g.addColorStop(.5, cols[2]); g.addColorStop(.56, cols[2]); g.addColorStop(.72, cols[1]); g.addColorStop(1, cols[0]);
+    x.fillStyle = g; x.fillRect(0, 0, 256, 512);
+    const sg = x.createRadialGradient(150, 232, 4, 150, 232, 130);
+    sg.addColorStop(0, 'rgba(255,246,224,.95)'); sg.addColorStop(.35, 'rgba(255,214,150,.42)'); sg.addColorStop(1, 'rgba(255,190,120,0)');
+    x.fillStyle = sg; x.fillRect(0, 0, 256, 512);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
+  }
   async function loadMapGLB(id) {
     const f = PH4.files['map_' + id]; let buf = f || null;
     if (!buf) { const e = document.getElementById('batal-map-' + id); if (e) buf = Uint8Array.from(atob(e.textContent), c => c.charCodeAt(0)).buffer; }
@@ -165,9 +197,13 @@ body.ph4-on{overflow:hidden}
     return PH4.parseGLB(buf);
   }
   function setupLights(sc, mood) {
-    sc.add(new T.HemisphereLight(mood === 'day' ? '#dfeaff' : '#ffd9b0', '#3a3f55', mood === 'day' ? 1.5 : 1.25));
+    sc.add(new T.HemisphereLight(mood === 'day' ? '#dfeaff' : '#ffd9b0', mood === 'day' ? '#6b7183' : '#5c5f70', mood === 'day' ? 1.7 : 1.45));
     const d = new T.DirectionalLight(mood === 'day' ? '#ffffff' : '#ffc890', mood === 'day' ? 2.1 : 1.8); d.position.set(-50, 70, 30); sc.add(d);
-    const f = new T.DirectionalLight('#7aa0ff', .55); f.position.set(40, 30, -40); sc.add(f);
+    const f = new T.DirectionalLight('#7aa0ff', .7); f.position.set(40, 30, -40); sc.add(f);
+    /* إضاءة تعبئة تتبع الكاميرا: الشخصية لا تظهر سوداء مهما كان اتجاه الشمس */
+    const fill = new T.DirectionalLight('#eaf2ff', 1.5); fill.position.set(0, 6, 0);
+    const tgt = new T.Object3D(); sc.add(tgt); fill.target = tgt; sc.add(fill);
+    sc.userData.fill = fill; sc.userData.fillTarget = tgt;
   }
 
   /* الجماهير: مجسّمات صغيرة موزّعة على المقاعد الحقيقية للاستاد */

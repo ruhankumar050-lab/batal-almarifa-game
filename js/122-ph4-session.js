@@ -42,10 +42,11 @@
  <div id="ph4energy"><div class="en-card"><div class="en-row"><span class="en-lab">⚡ الطاقة</span><div class="en-track"><i id="ph4en"></i><span class="en-tick" style="inset-inline-start:10%"></span><span class="en-tick" style="inset-inline-start:30%"></span><span class="en-tick" style="inset-inline-start:70%"></span><span class="en-pct" id="ph4enT">0%</span></div></div><div class="en-marks"><span style="inset-inline-start:10%">👊10</span><span style="inset-inline-start:30%">⭐30</span><span style="inset-inline-start:70%">💥70</span></div><button class="en-charge" id="ph4charge" type="button">⚡ اشحن طاقة (سؤال +33%)</button><button class="en-charge" id="ph4heal" type="button" style="margin-inline-start:6px;background:linear-gradient(#ff6b81,#c0392b)">❤ ارفع صحتك (سؤال +30%)</button></div></div>
  <div id="ph4boss"><b id="ph4bn">الزعيم</b><div class="ph4-bar enemy"><i id="ph4bb"></i></div></div>
  <canvas id="ph4mini" width="240" height="168"></canvas>
- <div id="ph4keys">WASD حركة · J ضربة · K ركلة · L مراوغة · Space قفز · F حركة · E قدرة · R قاضية · 1–4 إجابة</div>
+ <div id="ph4keys">WASD حركة · J ضربة · K ركلة · V صدّ · L مراوغة · Space قفز · F حركة · E قدرة · R قاضية · 1–4 إجابة</div>
  <div id="ph4floats"></div>
+ <div id="ph4foehp"><b>100</b><small>الهدف</small><div class="bar"><i></i></div></div>
  <button class="ph4-b" id="ph4skip">تخطي المشهد ⏭</button>
- <div class="ph4-tc" id="ph4tc"><div class="ph4-js" id="ph4js"><i></i></div><button class="ph4-ab" id="ph4tj" style="bottom:160px;inset-inline-start:14px">⬆<span>قفز</span></button><button class="ph4-ab" id="ph4ta" style="bottom:90px;inset-inline-start:14px"></button><button class="ph4-ab" id="ph4td" style="bottom:20px;inset-inline-start:14px;display:none">⬇<span>هبوط</span></button><button class="ph4-bpx" id="ph4punch">👊<span>ضربة</span></button><button class="ph4-bkx" id="ph4kick">🦵<span>ركلة</span></button><button class="ph4-bdg" id="ph4dodge">💨<span>مراوغة</span></button><button class="ph4-bpx ph4-bmd" id="ph4mid">⭐<span>قدرة 30%</span></button><button class="ph4-bpx ph4-bs2" id="ph4s2" style="display:none"></button><button class="ph4-bpx ph4-bs3" id="ph4s3" style="display:none"></button><button class="ph4-bpx ph4-bult ult" id="ph4ult">💥<span>قاضية 70%</span></button></div>
+ <div class="ph4-tc" id="ph4tc"><div class="ph4-js" id="ph4js"><i></i></div><button class="ph4-ab" id="ph4tj" style="bottom:160px;inset-inline-start:14px">⬆<span>قفز</span></button><button class="ph4-ab" id="ph4ta" style="bottom:90px;inset-inline-start:14px"></button><button class="ph4-ab" id="ph4td" style="bottom:20px;inset-inline-start:14px;display:none">⬇<span>هبوط</span></button><button class="ph4-bpx" id="ph4punch">👊<span>ضربة</span></button><button class="ph4-bkx" id="ph4kick">🦵<span>ركلة</span></button><button class="ph4-bdg" id="ph4dodge">💨<span>مراوغة</span></button><button class="ph4-bpx ph4-bmd" id="ph4mid">⭐<span>قدرة 30%</span></button><button class="ph4-bpx ph4-bs2" id="ph4s2" style="display:none"></button><button class="ph4-bpx ph4-bs3" id="ph4s3" style="display:none"></button><button class="ph4-bpx ph4-bult ult" id="ph4ult">💥<span>قاضية 70%</span></button><button id="ph4guard" style="display:none">🛡<span>صدّ</span></button></div>
 </div>
 <div id="ph4end"><div class="ph4-card" id="ph4endc"></div></div>`;
 
@@ -129,7 +130,7 @@
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c)) ev.preventDefault();
       if (!KEYS[c]) { KEYS[c] = 1; keyPress(S, c); }
     });
-    on(window, 'keyup', ev => { KEYS[ev.code] = 0; });
+    on(window, 'keyup', ev => { KEYS[ev.code] = 0; if (ev.code === 'KeyV') endGuard(S); });
     on(window, 'blur', () => { for (const k in KEYS) KEYS[k] = 0; });
     on(window, 'resize', () => resize(S)); on(window, 'orientationchange', () => setTimeout(() => resize(S), 200));
     /* الماوس/اللمس لتدوير الكاميرا */
@@ -146,6 +147,7 @@
     /* لمس */
     const tc = $('#ph4tc', root); tc.style.display = 'block'; S.touch = TOUCH();
     { const chb = $('#ph4charge', root); if (chb) { chb.addEventListener('pointerdown', ev => { ev.stopPropagation(); }); chb.addEventListener('click', ev => { ev.stopPropagation(); PH4.charge(); }); } const hb = $('#ph4heal', root); if (hb) { hb.addEventListener('pointerdown', ev => { ev.stopPropagation(); }); hb.addEventListener('click', ev => { ev.stopPropagation(); PH4.charge('hp'); }); } }
+    { const gb = $('#ph4guard', root); if (gb) { const down = ev => { ev.preventDefault(); ev.stopPropagation(); startGuard(S); }; const up = ev => { if (ev) { ev.stopPropagation(); } endGuard(S); }; gb.addEventListener('pointerdown', down); gb.addEventListener('pointerup', up); gb.addEventListener('pointercancel', up); gb.addEventListener('pointerleave', up); } }
     if (!TOUCH()) { const js0 = $('#ph4js', root); if (js0) js0.style.display = 'none'; }
     { const __b = (id, fn) => { const el = $(id, root); if (el) el.addEventListener('pointerdown', ev => { fn(); ev.stopPropagation(); ev.preventDefault(); }); };
       if (!TOUCH()) { __b('#ph4tj', () => { S.keys.jump = 1; setTimeout(() => { S.keys.jump = 0; }, 140); }); __b('#ph4ta', () => heroAbility(S)); __b('#ph4punch', () => heroStrike(S, 'punch')); __b('#ph4kick', () => heroStrike(S, 'kick')); __b('#ph4dodge', () => heroDodge(S)); __b('#ph4mid', () => heroAbilityKit(S, 'mid')); __b('#ph4ult', () => heroAbilityKit(S, 'ult')); __b('#ph4s2', () => useSkill(S, 's2')); __b('#ph4s3', () => useSkill(S, 's3')); } }
@@ -166,10 +168,11 @@
   function resize(S) { const w = S.root.clientWidth || innerWidth, h = S.root.clientHeight || innerHeight; S.renderer.setSize(w, h, false); S.camera.aspect = w / h; S.camera.fov = w / h < 1 ? 74 : 62; S.camera.updateProjectionMatrix(); }
   function keyPress(S, c) {
     if (c === 'KeyB') { PH4.debug = !PH4.debug; flashMsg(S, PH4.debug ? 'Debug: مناطق الإصابة ظاهرة' : 'Debug: مخفي'); } else if (c === 'KeyC') cycleCam(S); else if (c === 'KeyT') toggleLock(S); else if (c === 'KeyM') toggleSound(S); else if (c === 'KeyF') heroAbility(S); else if (c === 'Escape') confirmExit(S);
-    else if (c === 'KeyJ') heroStrike(S, 'punch'); else if (c === 'KeyK') heroStrike(S, 'kick'); else if (c === 'KeyL') heroDodge(S); else if (c === 'KeyQ') useSkill(S, 's2'); else if (c === 'KeyG') useSkill(S, 's3'); else if (c === 'KeyE') heroAbilityKit(S, 'mid'); else if (c === 'KeyR') heroAbilityKit(S, 'ult');
+    else if (c === 'KeyJ') heroStrike(S, 'punch'); else if (c === 'KeyK') heroStrike(S, 'kick'); else if (c === 'KeyL') heroDodge(S); else if (c === 'KeyV') startGuard(S); else if (c === 'KeyQ') useSkill(S, 's2'); else if (c === 'KeyG') useSkill(S, 's3'); else if (c === 'KeyE') heroAbilityKit(S, 'mid'); else if (c === 'KeyR') heroAbilityKit(S, 'ult');
     else if (/^Digit[1-4]$/.test(c)) PH4.answer(+c.slice(5) - 1); else if (c === 'Enter' && (S.state === 'intro' || S.state === 'entr')) skipIntro(S);
   }
   function toggleLock(S) { if (S.cam.lock) { S.cam.lock = null; flashMsg(S, 'تحرير الهدف'); return; } const H = S.hero; let best = null, bd = 1e9; for (const e of S.enemies) { if (!e.active || e.hp <= 0 || !e.A.holder.visible || e.dead > .3 || (e.boss && !S.bossOn)) continue; const d = Math.hypot(e.pos.x - H.pos.x, e.pos.z - H.pos.z); if (d < bd && d < 40) { bd = d; best = e; } } if (best) { S.cam.lock = best; flashMsg(S, '🎯 تثبيت الهدف'); } else flashMsg(S, 'لا هدف قريب'); }
+  const _camB = new T.Vector3();   /* اتجاه خلف البطل (منظور الكتف) */
   const _camRay = new T.Raycaster();
   function camClear(S, from, to) { /* أقرب عائق بين الرأس والكاميرا (كل 90 مللي ثانية) */ const now = S.t; if (S._camRayT != null && now - S._camRayT < .22 && S._camRayK === S._camRayKey) return S._camRayD; S._camRayT = now; const d = to.clone().sub(from); const L = d.length(); if (L < .01) return 1; d.normalize(); _camRay.set(from, d); _camRay.far = L; let k = 1; try { const hits = _camRay.intersectObject(S.mapObj, true); for (const h of hits) { if (h.object.visible === false || (h.object.material && h.object.material.transparent && h.object.material.opacity < .5)) continue; if (h.distance > .15) { k = clamp((h.distance - .35) / L, .12, 1); break; } } } catch (e) { } S._camRayD = k; S._camRayK = S._camRayKey; return k; }
   function cycleCam(S) { const order = ['shoulder', 'first', 'third']; S.cam.mode = order[(order.indexOf(S.cam.mode) + 1) % 3]; flashMsg(S, { shoulder: 'منظور الكتف', first: 'منظور الشخص الأول', third: 'منظور الشخص الثالث' }[S.cam.mode]); }
@@ -687,8 +690,27 @@ bool _bvhIntersectFirstHit(
   /* ---------------- مؤثرات ---------------- */
   const _flashGeo = new T.SphereGeometry(1, 10, 8), _beamGeo = new T.CylinderGeometry(1, 1, 1, 6, 1, true);
   function spawnFx(S, kind, pos, life, color, size) { const m = new T.Mesh(_flashGeo, new T.MeshBasicMaterial({ color, transparent: true, opacity: .95, depthWrite: false, fog: false, blending: T.AdditiveBlending })); m.position.copy(pos); m.scale.setScalar(size || .5); S.scene.add(m); S.fx.push({ m, t: 0, life, size: size || .5, kind }); }
+  /* أثر الاصطدام على العظم نفسه: يُربط بالعظم فيتحرك مع الطرف بدل أن يبقى ملصقًا في نقطة ثابتة */
+  function spawnFxBone(S, kind, bone, life, color, size, off) {
+    if (!bone) return null;
+    const m = new T.Mesh(_flashGeo, new T.MeshBasicMaterial({ color, transparent: true, opacity: .95, depthWrite: false, fog: false, blending: T.AdditiveBlending }));
+    m.scale.setScalar(size || .5); if (off) m.position.copy(off);
+    bone.add(m); S.fx.push({ m, t: 0, life, size: size || .5, kind, bone });
+    return m;
+  }
+  /* عظم الصدر/الرأس/اليد للعدو أو البطل — لتثبيت المؤثرات على الجسم */
+  function bodyBone(A, which) {
+    const B = A && A.B; if (!B) return null;
+    if (which === 'head') return B.head || null;
+    if (which === 'chest') return (B.spine && B.spine[B.spine.length - 1]) || B.neck && B.neck[0] || B.head || null;
+    if (which === 'hand') return (B.R && B.R.hand) || (B.L && B.L.hand) || null;
+    return (B.spine && B.spine[B.spine.length - 1]) || B.head || null;
+  }
+  function boneWorld(bone, out) { if (!bone) return null; bone.updateWorldMatrix(true, false); return (out || new V3()).setFromMatrixPosition(bone.matrixWorld); }
   function spawnBeam(S, a, b, color, life, r) { const m = new T.Mesh(_beamGeo, new T.MeshBasicMaterial({ color, transparent: true, opacity: .9, depthWrite: false, fog: false, blending: T.AdditiveBlending })); const L = a.distanceTo(b); m.position.copy(a).lerp(b, .5); m.scale.set(r || .08, L, r || .08); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), b.clone().sub(a).normalize()); S.scene.add(m); S.fx.push({ m, t: 0, life, kind: 'beam', size: r || .08 }); }
-  function updateFx(S, dt) { for (let i = S.fx.length - 1; i >= 0; i--) { const f = S.fx[i]; f.t += dt; const k = f.t / f.life; if (k >= 1) { S.scene.remove(f.m); f.m.material.dispose(); S.fx.splice(i, 1); continue; } f.m.material.opacity = (1 - k) * .9; if (f.kind === 'flash') f.m.scale.setScalar(f.size * (1 + k * 1.6)); else if (f.kind === 'arc') { f.m.scale.setScalar(f.size * (1 + k * .35)); f.m.rotation.z -= .35; } else f.m.scale.x = f.m.scale.z = f.size * (1 - k * .6); } }
+  function updateFx(S, dt) { for (let i = S.fx.length - 1; i >= 0; i--) { const f = S.fx[i]; f.t += dt; const k = f.t / f.life; if (k >= 1) { if (f.bone) { try { f.bone.remove(f.m); } catch (e) { } } else S.scene.remove(f.m); f.m.material.dispose(); S.fx.splice(i, 1); continue; } f.m.material.opacity = (1 - k) * .9; if (f.kind === 'flash') f.m.scale.setScalar(f.size * (1 + k * 1.6)); else if (f.kind === 'arc') { f.m.scale.setScalar(f.size * (1 + k * .35)); f.m.rotation.z -= .35; }
+      else if (f.kind === 'slam') { const g = f.size + (f.grow - f.size) * k; f.m.scale.set(g, g, 1); }
+      else f.m.scale.x = f.m.scale.z = f.size * (1 - k * .6); } }
 
   /* =====================================================================
      تحديث العالم كل إطار
@@ -709,6 +731,7 @@ bool _bvhIntersectFirstHit(
     if (S.state === 'play' && S.hero) { const H0 = S.hero, p0 = H0.A.p, hk0 = heroKey(S); if (S._drew == null) S._drew = S.t; const dd = S.t - S._drew; if ((HIST_KEYS[hk0]) && dd < 1.5 && !heroBusy(S) && p0.spd < .1 && !S.Q) { p0.act = 'draw'; p0.actT = dd / 1.5; } else if (p0.act === 'draw') p0.act = null; try { PH4._swordTick && PH4._swordTick(S); } catch (e) { } }
     if (S.flashT > 0) { S.flashT -= dt * 2.2; $('#ph4fl', S.root).style.opacity = clamp(S.flashT, 0, 1); }
     if (S.cam.shake > 0) S.cam.shake = Math.max(0, S.cam.shake - dt * 2.2);
+    if (S.cam.dmgT > 0) S.cam.dmgT = Math.max(0, S.cam.dmgT - dt);   /* تقريب الكاميرا لحظة الإصابة */
     S.sky.position.copy(S.camera.position);
   }
   function renderFrame(S, dt, intro) {
@@ -760,14 +783,16 @@ bool _bvhIntersectFirstHit(
   }
   function playFrame(S, dt) {
     if (S._hs > 0) { S._hs -= dt; dt *= .1; }
-    const H = S.hero; if (S.Q) { updateEncounter(S, dt); updateHudLive(S); return; }   /* اللعبة تقف تمامًا أثناء السؤال */
+    const H = S.hero;
+    /* السؤال لا يجمّد اللعبة: الزمن يتباطأ (نفس أسلوب البطء الموجود) لكن مؤقّت السؤال يبقى بالزمن الحقيقي */
+    const wdt = S.Q ? dt * .32 : dt;
     if (S._autoQ && S.t >= S._autoQ && !S.res && S.hero.en < 10) { S._autoQ = 0; S._autoQLast = S.t; startQuestion(S, null, true); updateHudLive(S); return; }
-    updateHero(S, dt); updateEnemies(S, dt); updateBolts(S, dt); if (!window.__NOOPT) enemyLOD(S); updateEncounter(S, dt); updateHudLive(S);
-    updatePending(S, dt); try { PH4._skDrive(S, dt); PH4._skUpdate(S, dt); } catch (e) { console.warn('skills', e); } try { updateDebug(S); } catch (e) { }
-    if (H.strikeT != null && H.strikeT >= 0) { H.strikeT += dt; const p = H.A.p, dur = H.strikeDur || .4; p.actT = clamp(H.strikeT / dur, 0, 1); if (H.strikeT > dur + .04) { H.strikeT = -1; p.act = null; p.hand = null; } }
-    if (H.dodgeT > 0) H.dodgeT -= dt;
+    updateHero(S, wdt); updateEnemies(S, wdt); updateBolts(S, wdt); if (!window.__NOOPT) enemyLOD(S); updateEncounter(S, dt); updateHudLive(S);
+    updatePending(S, wdt); try { PH4._skDrive(S, wdt); PH4._skUpdate(S, wdt); } catch (e) { console.warn('skills', e); } try { updateDebug(S); } catch (e) { }
+    if (H.strikeT != null && H.strikeT >= 0) { H.strikeT += wdt; const p = H.A.p, dur = H.strikeDur || .4; p.actT = clamp(H.strikeT / dur, 0, 1); if (H.strikeT > dur + .04) { H.strikeT = -1; p.act = null; p.hand = null; } }
+    if (H.dodgeT > 0) H.dodgeT -= wdt;
     if (H.stepT == null) H.stepT = 0;
-    if (H.onGround && H.mode === 'ground') { const spd2 = Math.hypot(H.vel.x, H.vel.z); if (spd2 > 1.6) { H.stepT -= dt * (0.8 + spd2 / 6); if (H.stepT <= 0) { H.stepT = .36; AU.on && PH4._auBurst('step', H.A.key); } } }
+    if (H.onGround && H.mode === 'ground') { const spd2 = Math.hypot(H.vel.x, H.vel.z); if (spd2 > 1.6) { H.stepT -= wdt * (0.8 + spd2 / 6); if (H.stepT <= 0) { H.stepT = .36; AU.on && PH4._auBurst('step', H.A.key); } } }
   }
   function __v6_old_playFrame(S, dt) {
     const H = S.hero; updateHero(S, dt); updateEnemies(S, dt); updateEncounter(S, dt); updateHudLive(S);
@@ -796,11 +821,18 @@ bool _bvhIntersectFirstHit(
   }
   function updateHero(S, dt) {
     const H = S.hero, c = H.cfg, A = H.A, p = A.p, B = S.B, g = S.ground; if (H.hp <= 0) return;
+    if (H.downT > 0) {   /* ساقط على الأرض: لا إدخال ولا حركة، ومحمي حتى يقف */
+      H.downT -= dt; H.invT = Math.max(0, H.invT - dt); H.vel.set(0, 0, 0); p.spd = 0;
+      A.holder.position.copy(H.pos); A.holder.rotation.y = H.yaw;
+      if (A.shadow) { A.shadow.position.y = (g - H.pos.y) + .03; A.shadow.visible = true; }
+      PH4.applyPose(A); return;
+    }
     const locked = !!(S.res && S.res.lock);
     let [ix, iz] = locked ? [0, 0] : inputVec(S); const camYaw = S.cam.yaw;
     _F.set(-Math.sin(camYaw), 0, -Math.cos(camYaw)); _R.set(Math.cos(camYaw), 0, -Math.sin(camYaw));
     const slow = S.Q && !S.Q.done ? .55 : 1;
     let sp = c.sp * slow * (KEYS.ShiftLeft || KEYS.ShiftRight || Math.hypot(ix, iz) > .92 ? 1.3 : 1);   /* دفع العصا لأقصاها = جري تلقائي */
+    if (H.guard) sp *= GUARD.moveK;   /* الصدّ يبطئ الحركة */
     if (H.burst > 0) { H.burst -= dt; sp *= c.speedK || 2.4; }
     if (c.n === 'فلاش') sp *= 1 + (H.en / H.enMax) * .8;
     if (H.dashT > 0) { H.dashT -= dt; sp = 20; if (H.dashDir) { ix = 0; iz = 0; } }
@@ -851,7 +883,13 @@ bool _bvhIntersectFirstHit(
     A.holder.position.copy(H.pos); A.holder.rotation.y = H.yaw; A.holder.visible = !(first && S.state === 'play' && !(S.res && S.res.kind === 'heroAtk'));
     /* ظل أرضي */
     A.shadow.position.y = (g - H.pos.y) + .03; A.shadow.scale.setScalar(clamp(1 - (H.pos.y - g) * .04, .4, 1)); A.shadow.visible = H.mode !== 'climb';
-    if ((S.res && S.res.kind === 'heroAtk') || (H.strikeT != null && H.strikeT >= 0)) { /* الضربة/القدرة تدير الوضعية */ } else { p.act = null; }
+    if (H.guard) {
+      H.guardT += dt; H.parryT = Math.max(0, H.parryT - dt);
+      H.en = Math.max(0, H.en - GUARD.drain * dt);
+      p.act = H.guardT < .16 ? 'guard' : 'guardHold';
+      p.actT = H.guardT < .16 ? clamp(H.guardT / .16, 0, 1) : clamp((H.guardT - .16) / .3, 0, 1);
+      if (H.en <= 0) { endGuard(S); flashMsg(S, 'نفدت الطاقة — انتهى الصدّ'); }
+    } else if ((S.res && S.res.kind === 'heroAtk') || (H.strikeT != null && H.strikeT >= 0)) { /* الضربة/القدرة تدير الوضعية */ } else { p.act = null; }
     PH4.applyPose(A);
   }
 
@@ -879,18 +917,46 @@ bool _bvhIntersectFirstHit(
   }
   function damageEnemy(S, e, dmg, opts) {
     if (!e || e.hp <= 0) return 0; opts = opts || {};
+    if (e.invT > 0) { floatText(S, 'منيع أثناء النهوض', 'miss'); return 0; }   /* مناعة العدو أثناء السقوط والنهوض */
     if (e.boss) dmg = Math.min(dmg, Math.round((e.hpMax || 900) * BAL.bossCapPct));   /* الحد الأقصى 30% من طاقة الزعيم لكل ضربة قاضية وما دون */
-    e.hp = Math.max(0, e.hp - dmg); e.flash = .3; if (opts.hitstop) S._hs = Math.max(S._hs || 0, opts.hitstop);   /* توقف لحظي عند الاصطدام يعطي ثقل الضربة */
+    const lethal = e.hp - dmg <= 0;
+    /* توقّف لحظي عند كل اصطدام: لكمة .05 · ركلة .07 · ضربة ثقيلة .10 · أطول عند الضربة القاتلة */
+    let hs = opts.hitstop != null ? opts.hitstop : (opts.tier === 'ult' ? .10 : opts.tier === 'strike' ? .05 : .06);
+    if (lethal) hs = Math.max(hs, .16);
+    S._hs = Math.max(S._hs || 0, hs);
+    e.hp = Math.max(0, e.hp - dmg); e.flash = .3;
     if (!opts.noGore) { goreOnEnemyHit(S, e, dmg, opts); goreMaybeThrow(S, e, opts); }
     const dx = e.pos.x - S.hero.pos.x, dz = e.pos.z - S.hero.pos.z, L = Math.hypot(dx, dz) || 1; const kb = opts.knock != null ? opts.knock : (e.boss ? .5 : 2.2);
     e.pos.x += dx / L * kb; e.pos.z += dz / L * kb;
     const B = S.B; e.pos.x = clamp(e.pos.x, B.x0, B.x1); e.pos.z = clamp(e.pos.z, B.z0, B.z1); pushCover(S, e.pos, .5, true, e);
-    const ec = new V3(e.pos.x, e.pos.y + 1.25, e.pos.z); spawnFx(S, 'flash', ec, .25, opts.col || '#ffe9a8', opts.size || .6);
+    /* المؤثر يُثبَّت على عظم الجسم (صدر/رأس) فيتحرك معه، لا ملصقًا في الهواء */
+    const hitBone = bodyBone(e.A, opts.hitPart || 'chest');
+    if (!spawnFxBone(S, 'flash', hitBone, .22, opts.col || '#ffe9a8', opts.size || .6)) spawnFx(S, 'flash', new V3(e.pos.x, e.pos.y + 1.25, e.pos.z), .25, opts.col || '#ffe9a8', opts.size || .6);
     floatText(S, '-' + Math.round(dmg), 'dmg'); S.cam.shake = Math.max(S.cam.shake, opts.shake || .4); AU.on && PH4._auBurst(opts.sound || 'hit', heroKey(S));
     if (PH4._auVoice && S.t - (e.vT || -9) > .6) { e.vT = S.t; PH4._auVoice(foeVoice(S, e), e.hp <= 0 ? 'painHeavy' : (dmg >= 150 ? 'painHeavy' : 'pain'), .8); }
     if (e.boss) maybeBossPhase(S, e);
     if (e.hp <= 0) killEnemy(S, e);
+    else if (opts.knockdown && !(e.downT > 0)) knockdownEnemy(S, e);
     return dmg;
+  }
+  /* ===== السقوط والنهوض ===== */
+  const KNOCK = { fall: .45, hold: 1.2, up: .95 };
+  function knockdownEnemy(S, e) {
+    if (!e || e.boss || e.hp <= 0) return;
+    const p = e.A.p; e.downT = KNOCK.fall + KNOCK.hold + KNOCK.up; e.invT = e.downT;
+    e.windup = null; e.mv = null; e.stunT = 0; e.mood = null; e.atkCd = Math.max(e.atkCd || 0, 1.4);
+    p.ko = { t: 0, id: 'death_from_the_front', fall: KNOCK.fall, hold: KNOCK.hold, up: KNOCK.up };
+    p.act = null; p.spd = 0;
+    floatText(S, 'سقوط!', 'info');
+    S.cam.shake = Math.max(S.cam.shake, .5);
+    AU.on && PH4._auBurst('boom');
+  }
+  function knockdownHero(S) {
+    const H = S.hero; if (!H || H.hp <= 0) return;
+    H.downT = KNOCK.fall + KNOCK.hold + KNOCK.up; H.invT = H.downT;
+    H.strikeT = -1; H.pend = null; H.guard = false; H.guardT = 0; H.parryT = 0; H.vel.set(0, 0, 0);
+    H.A.p.ko = { t: 0, id: 'death_from_the_front', fall: KNOCK.fall, hold: KNOCK.hold, up: KNOCK.up };
+    H.A.p.act = null; floatText(S, 'سقطت!', 'info'); S.cam.shake = Math.max(S.cam.shake, .8);
   }
   function killEnemy(S, e) {
     S.score.def++; const c = e.cluster; if (c && c.enemies.every(x => x.hp <= 0)) { c.done = true; flashMsg(S, '✔ تم تأمين: ' + c.name); }
@@ -899,10 +965,31 @@ bool _bvhIntersectFirstHit(
   }
   function damagePlayer(S, e) {
     const H = S.hero; if (H.hp <= 0) return;
+    if (H.downT > 0 || H.invT > 0) return;                              /* ساقط أو في مناعة النهوض */
     if (H.dodgeT > 0) { floatText(S, 'مراوغة!', 'miss'); return; }
-    const dmg = Math.round((e.D.dmg || 10) * (BAL.enemyDmgK || 1)); H.hp = Math.max(0, H.hp - dmg * (H.webShieldT > S.t ? .35 : 1)); H.A.p.act = 'hit'; H.A.p.actT = 0; H.pend = null; H.strikeT = -1; S.flashT = 1; S.cam.shake = .8; AU.on && PH4._auBurst('hit'); PH4._auVoice && S.t - (H.pvT || -9) > .7 && (H.pvT = S.t, PH4._auVoice(heroKey(S), dmg >= 18 ? 'painHeavy' : 'pain', .9)); updateHudLive(S);
+    let dmg = Math.round((e.D.dmg || 10) * (BAL.enemyDmgK || 1));
+    if (H.guard) {
+      if (H.parryT > 0) {                                               /* صدّ مثالي: المهاجم يترنّح */
+        H.parryT = 0; H.guardFlash = .3; S._hs = Math.max(S._hs || 0, .09);
+        floatText(S, 'صدّ مثالي!', 'miss'); AU.on && PH4._auBurst('metal', heroKey(S));
+        S.cam.shake = Math.max(S.cam.shake, .3);
+        const bp = new V3(H.pos.x + Math.sin(H.yaw) * .85, H.pos.y + H.cfg.h * .62, H.pos.z + Math.cos(H.yaw) * .85);
+        spawnFx(S, 'flash', bp, .26, '#cfefff', 1.0);
+        if (e && e.D && !e.boss) { e.stunT = Math.max(e.stunT || 0, 1.5); e.windup = null; e.mv = null; e.atkCd = Math.max(e.atkCd || 0, 1.3); e.mood = null; if (e.A && e.A.p) { e.A.p.act = 'hit'; e.A.p.actT = .5; } }
+        else if (e && e.D) { e.windup = null; e.atkCd = Math.max(e.atkCd || 0, 1); }
+        return;
+      }
+      dmg = Math.max(1, Math.round(dmg * GUARD.reduce));                /* الدرع يمتص ~70% */
+      H.en = Math.max(0, H.en - 5);
+      floatText(S, 'صدّ -' + Math.round((1 - GUARD.reduce) * 100) + '%', 'info');
+      S.cam.shake = Math.max(S.cam.shake, .28);
+    }
+    H.hp = Math.max(0, H.hp - dmg * (H.webShieldT > S.t ? .35 : 1)); H.A.p.act = 'hit'; H.A.p.actT = 0; H.pend = null; H.strikeT = -1; H.guard = false; H.guardT = 0; S.flashT = 1; S.cam.shake = .8; S.cam.dmgT = .22; AU.on && PH4._auBurst('hit'); PH4._auVoice && S.t - (H.pvT || -9) > .7 && (H.pvT = S.t, PH4._auVoice(heroKey(S), dmg >= 18 ? 'painHeavy' : 'pain', .9)); updateHudLive(S);
+    /* أثر الإصابة على جسم البطل (على العظم، لا ملصقًا في الشاشة) */
+    if (!spawnFxBone(S, 'flash', bodyBone(H.A, 'chest'), .2, '#ffb3b3', .5)) spawnFx(S, 'flash', new V3(H.pos.x, H.pos.y + H.cfg.h * .6, H.pos.z), .2, '#ffb3b3', .5);
     goreOnHeroHit(S, e);
     if (H.hp <= 0) { S.hero.A.p.dead = 0; S.dying = 0; }
+    else if (dmg >= 17 && !H.downT) knockdownHero(S);                   /* ضربة ثقيلة تُسقط البطل */
   }
   /* =====================================================================
      v8: نظام القتال المركزي — كل أرقام التوازن هنا فقط (PH4.BALANCE)
@@ -994,7 +1081,8 @@ bool _bvhIntersectFirstHit(
       const tg = nearestEnemy(S, dd.reach + BAL.hitTolerance, true);
       if (!tg) { H.airSwing = (H.airSwing || 0) + 1; return; }         /* ضربة في الهواء: لا ضرر ولا خصم طاقة */
       if (H.en <= 0 || !consumeEnergy(S, Math.min(cost, H.en))) return;
-      damageEnemy(S, tg, calcDmg(tg, dd.base * (H.dmgK || 1), 'strike'), { knock: fv ? fv.knock : 2.4, shake: fv && fv.act === 'fheavy' ? .8 : .45, size: fv && fv.act === 'fheavy' ? .9 : .62, hitstop: fv ? (fv.act === 'fheavy' ? .11 : .06) : .04, sound: kind === 'kick' ? 'kick' : 'punch', tier: 'strike' });
+      const heavy = !!(fv && fv.act === 'fheavy');
+      damageEnemy(S, tg, calcDmg(tg, dd.base * (H.dmgK || 1), 'strike'), { knock: fv ? fv.knock : 2.4, shake: heavy ? .8 : .45, size: heavy ? .9 : .62, hitstop: heavy ? .10 : (kind === 'kick' ? .07 : .05), knockdown: heavy, hitPart: heavy ? 'chest' : 'head', sound: kind === 'kick' ? 'kick' : 'punch', tier: 'strike' });
     });
     return true;
   }
@@ -1012,6 +1100,24 @@ bool _bvhIntersectFirstHit(
     const d = new V3().addScaledVector(_F, iz || (S.joy ? -S.joy.y : 0)).addScaledVector(_R, ix || (S.joy ? S.joy.x : 0));
     if (d.lengthSq() < .04) d.set(Math.sin(H.yaw), 0, Math.cos(H.yaw)); d.normalize();
     H.vel.x = d.x * 15; H.vel.z = d.z * 15; S.cam.shake = Math.max(S.cam.shake, .18); AU.on && PH4._auBurst('whoosh');
+    return true;
+  }
+  /* ===== الصدّ (guard) والصدّ المثالي (parry) ===== */
+  const GUARD = { reduce: .3, parry: .12, drain: 7, moveK: .42 };
+  function startGuard(S) {
+    const H = S.hero;
+    if (!H || S.state !== 'play' || S.res || S.paused || S.Q || H.hp <= 0 || H.downT > 0) return false;
+    if (H.guard) return true;
+    if (H.en <= 0) { flashMsg(S, 'لا طاقة للصدّ — اشحن ⚡'); denyBtn(S, 1, 'punch'); return false; }
+    H.guard = true; H.guardT = 0; H.parryT = GUARD.parry;
+    H.A.p.act = 'guard'; H.A.p.actT = 0; H.strikeT = -1; H.pend = null;
+    AU.on && PH4._auBurst('whoosh');
+    return true;
+  }
+  function endGuard(S) {
+    const H = S.hero; if (!H || !H.guard) return false;
+    H.guard = false; H.guardT = 0; H.parryT = 0;
+    if (H.A.p.act === 'guard' || H.A.p.act === 'guardHold') H.A.p.act = null;
     return true;
   }
   function kitTargets(S, k) {
@@ -1041,6 +1147,66 @@ bool _bvhIntersectFirstHit(
     startPending(S, which === 'ult' ? BAL.ultHitAt : BAL.midHitAt, () => applyKit(S, k, which, cost));
     return true;
   }
+  /* =====================================================================
+     مؤثرات هجوم مبنية بالكود (لا حركات جاهزة): خيط شبكة من اليد، رؤية حرارية من العينين، موجة صدمة أرضية
+     ===================================================================== */
+  const CHARFX = { webshot: 1, webdome: 1, heat: 1, slam: 1, leap: 1 };
+  function handW(S, side) {
+    try { return boneW(S, side || 'R', 'hand'); } catch (e) { const H = S.hero; return new V3(H.pos.x, H.pos.y + H.cfg.h * .6, H.pos.z); }
+  }
+  function eyeW(S, sgn) {   /* موضع العين في العالم من عظم الرأس (يتبع دوران الرأس) */
+    const H = S.hero, A = H.A, hb = bodyBone(A, 'head'), v = new V3();
+    if (!hb) { v.set(H.pos.x, H.pos.y + H.cfg.h * .9, H.pos.z); return v; }
+    hb.updateWorldMatrix(true, false); v.setFromMatrixPosition(hb.matrixWorld);
+    const q = new T.Quaternion(); hb.getWorldQuaternion(q);
+    return v.add(new V3(sgn * .075, .06, .14).applyQuaternion(q));
+  }
+  function webSplat(S, e, col) {   /* شبكة ملتصقة على صدر الهدف: خيوط متقاطعة على العظم نفسه */
+    const bone = bodyBone(e.A, 'chest'); if (!bone) return;
+    const grp = new T.Group();
+    const mat2 = new T.MeshBasicMaterial({ color: col || '#f2f7ff', transparent: true, opacity: .92, depthWrite: false, fog: false, side: T.DoubleSide });
+    for (let i = 0; i < 7; i++) {
+      const a = i / 7 * PI * 2 + .25;
+      const g = new T.CylinderGeometry(.007, .007, .62, 4, 1, true);
+      const m = new T.Mesh(g, mat2); m.position.set(Math.cos(a) * .26, Math.sin(a) * .26, 0); m.rotation.z = a + PI / 2; grp.add(m);
+    }
+    for (const rr of [.12, .22, .31]) { const r = new T.Mesh(new T.RingGeometry(rr - .012, rr, 16), mat2); grp.add(r); }
+    const dot = new T.Mesh(new T.SphereGeometry(.05, 6, 5), mat2); grp.add(dot);
+    grp.position.set(0, .05, .2); grp.scale.setScalar(.9);
+    bone.add(grp);
+    const o = { m: grp, t: 0, life: .85, update(dt) { const k = clamp(this.t / this.life, 0, 1); mat2.opacity = .92 * (1 - k * k); grp.scale.setScalar(.9 + k * .25); }, onEnd() { try { bone.remove(grp); } catch (e2) { } } };
+    SK(S).obj.push(o);
+  }
+  function slamRing(S, x, y, z, col, maxR, life) {
+    const m = new T.Mesh(new T.RingGeometry(.66, 1, 56), new T.MeshBasicMaterial({ color: col || '#ffd9a0', transparent: true, opacity: .9, depthWrite: false, fog: false, side: T.DoubleSide, blending: T.AdditiveBlending }));
+    m.rotation.x = -PI / 2; m.position.set(x, y + .07, z); m.scale.set(.6, .6, 1);
+    S.scene.add(m); S.fx.push({ m, t: 0, life: life || .55, size: .6, grow: maxR || 5.5, kind: 'slam' });
+  }
+  function charHitFx(S, k, targets, isUlt) {
+    const t0 = targets && targets[0]; if (!t0) return;
+    const tgt = () => new V3(t0.pos.x, t0.pos.y + (t0.cfgH || 1.8) * .58, t0.pos.z);
+    const key = k.key;
+    if (key === 'webshot' || key === 'webdome') {
+      /* سبايدر مان: خيط شبكة حقيقي يخرج من اليد ويلتصق بالهدف (يتبع اليد كل إطار) */
+      strand(S, () => handW(S, 'R'), tgt, '#f4f8ff', .55, .032);
+      strand(S, () => handW(S, 'L'), tgt, '#dfe9ff', .48, .02);
+      webSplat(S, t0, '#f2f7ff');
+      spawnFx(S, 'flash', tgt(), .26, '#ffffff', .8);
+      sfx(S, 'whoosh');
+    } else if (key === 'heat') {
+      /* سوبرمان: شعاعا الرؤية الحرارية من العينين */
+      for (const sg of [-1, 1]) { spawnFx(S, 'flash', eyeW(S, sg), .16, '#ff6a55', .2); strand(S, () => eyeW(S, sg), tgt, '#ff3b30', .5, .055); }
+      spawnFx(S, 'flash', tgt(), .32, '#ff6b4a', 1.6);
+      S.cam.shake = Math.max(S.cam.shake, .35); sfx(S, 'beam');
+    } else if (key === 'slam' || key === 'leap') {
+      /* هالك: موجة صدمة أرضية دائرية من القدمين */
+      const H = S.hero;
+      slamRing(S, H.pos.x, S.ground, H.pos.z, '#ffd9a0', isUlt ? 7.5 : 5.5, isUlt ? .7 : .55);
+      slamRing(S, H.pos.x, S.ground, H.pos.z, '#fff2d0', isUlt ? 5.0 : 3.6, .4);
+      for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; spawnFx(S, 'flash', new V3(H.pos.x + Math.cos(a) * 1.25, S.ground + .28, H.pos.z + Math.sin(a) * 1.25), .3, '#e8d3ae', .5); }
+      S.cam.shake = Math.max(S.cam.shake, isUlt ? .9 : .6); sfx(S, 'boom');
+    }
+  }
   function applyKit(S, k, which, cost) {
     const H = S.hero; if (!H || H.hp <= 0) return;
     const fwd = { x: Math.sin(H.yaw), z: Math.cos(H.yaw) }; const isUlt = which === 'ult', tier = which;
@@ -1048,31 +1214,32 @@ bool _bvhIntersectFirstHit(
     if (!targets.length) { flashMsg(S, 'فاتت القدرة — لم تُخصم الطاقة'); return; }
     if (!consumeEnergy(S, cost)) return;
     S.cdt[k.key] = S.t + k.cd;
+    try { charHitFx(S, k, targets, isUlt); } catch (e) { console.warn('charFx', e); }
     const dm = e => calcDmg(e, k.dmg, tier);
     if (k.aoe || k.cone) {
       spawnFx(S, 'flash', new V3(H.pos.x, H.pos.y + 1.0, H.pos.z), .38, k.col || '#ffffff', isUlt ? 2.4 : 1.6);
       if (isUlt) S.cam.shake = Math.max(S.cam.shake, .9);
       AU.on && PH4._auBurst(isUlt ? 'boom' : 'hit', heroKey(S));
-      for (const e of targets) { if (k.stun) e.stunT = Math.max(e.stunT || 0, k.stun); damageEnemy(S, e, dm(e), { knock: 3, size: .85, col: k.col, shake: isUlt ? .7 : .4, sound: isUlt ? 'boom' : 'hit', tier }); }
+      for (const e of targets) { if (k.stun) e.stunT = Math.max(e.stunT || 0, k.stun); damageEnemy(S, e, dm(e), { knock: 3, size: .85, col: k.col, shake: isUlt ? .7 : .4, sound: isUlt ? 'boom' : 'hit', tier, hitstop: isUlt ? .10 : .06, knockdown: isUlt }); }
     } else if (k.line) {
       const a = new V3(H.pos.x, H.pos.y + H.cfg.h * .78, H.pos.z), b = new V3(H.pos.x + fwd.x * k.line, a.y, H.pos.z + fwd.z * k.line);
-      spawnBeam(S, a, b, k.col || '#ff4040', .34, .14); AU.on && PH4._auBurst('beam'); spawnFx(S, 'flash', a, .16, k.col || '#ff4040', 1.1);
+      if (!CHARFX[k.key]) spawnBeam(S, a, b, k.col || '#ff4040', .34, .14); AU.on && PH4._auBurst('beam'); spawnFx(S, 'flash', a, .16, k.col || '#ff4040', 1.1);
       try { if (k.key === 'hammer') PH4._hamThrow(S, a, b); else if (k.key === 'storm') PH4._thorStorm(S, targets); } catch (e) { }
-      for (const e of targets) damageEnemy(S, e, dm(e), { knock: 1.3, col: k.col, shake: .5, sound: 'hit', tier });
+      for (const e of targets) damageEnemy(S, e, dm(e), { knock: 1.3, col: k.col, shake: .5, sound: 'hit', tier, hitstop: isUlt ? .10 : .06, knockdown: isUlt });
     } else if (k.dash) {
       H.dashT = .3; H.dashDir = { x: fwd.x, z: fwd.z }; AU.on && PH4._auBurst('whoosh');
-      for (const e of targets) { if (k.stun) e.stunT = Math.max(e.stunT || 0, k.stun); if (k.slow) e.slowT = Math.max(e.slowT || 0, k.slow); damageEnemy(S, e, dm(e), { knock: 2.2, col: k.col, shake: .45, sound: 'hit', tier }); }
+      for (const e of targets) { if (k.stun) e.stunT = Math.max(e.stunT || 0, k.stun); if (k.slow) e.slowT = Math.max(e.slowT || 0, k.slow); damageEnemy(S, e, dm(e), { knock: 2.2, col: k.col, shake: .45, sound: 'hit', tier, hitstop: isUlt ? .10 : .06, knockdown: isUlt }); }
     } else if (k.beam) {
       const t = targets[0], a = new V3(H.pos.x, H.pos.y + H.cfg.h * .78, H.pos.z), b = new V3(t.pos.x, t.pos.y + 1.2, t.pos.z);
-      spawnBeam(S, a, b, k.col || '#ffffff', .26, k.thin ? .05 : .1); AU.on && PH4._auBurst('beam'); spawnFx(S, 'flash', a, .13, k.col || '#ffffff', .8);
+      if (!CHARFX[k.key]) spawnBeam(S, a, b, k.col || '#ffffff', .26, k.thin ? .05 : .1); AU.on && PH4._auBurst('beam'); spawnFx(S, 'flash', a, .13, k.col || '#ffffff', .8);
       if (k.stun) t.stunT = Math.max(t.stunT || 0, k.stun); if (k.slow) t.slowT = Math.max(t.slowT || 0, k.slow);
       if (k.teleport) { const d = new V3(t.pos.x - H.pos.x, 0, t.pos.z - H.pos.z); const L = d.length() || 1; H.pos.x = t.pos.x + d.x / L * 1.9; H.pos.z = t.pos.z + d.z / L * 1.9; flashMsg(S, 'ضربة من الظلام!'); }
-      damageEnemy(S, t, dm(t), { knock: 1.6, col: k.col, shake: .45, sound: 'hit', tier });
+      damageEnemy(S, t, dm(t), { knock: 1.6, col: k.col, shake: .45, sound: 'hit', tier, hitstop: isUlt ? .10 : .06, knockdown: isUlt });
     } else {
       const t = targets[0];
       if (k.slow) t.slowT = Math.max(t.slowT || 0, k.slow); if (k.stun) t.stunT = Math.max(t.stunT || 0, k.stun);
       spawnFx(S, 'flash', new V3(t.pos.x, t.pos.y + 1.3, t.pos.z), .3, k.col || '#ffffff', 1.1);
-      damageEnemy(S, t, dm(t), { knock: 2.6, col: k.col, size: .8, shake: .5, sound: isUlt ? 'boom' : 'hit', tier });
+      damageEnemy(S, t, dm(t), { knock: 2.6, col: k.col, size: .8, shake: .5, sound: isUlt ? 'boom' : 'hit', tier, hitstop: isUlt ? .10 : .06, knockdown: isUlt });
     }
   }
   /* شحن الطاقة بسؤال: زر «اشحن رصيدك» */
@@ -1089,6 +1256,11 @@ bool _bvhIntersectFirstHit(
       if (!e.active || !e.A.holder.visible) continue; const A = e.A, p = A.p;
       if (e.thr && e.hp > 0 && goreThrowUpdate(S, e, dt)) { PH4.applyPose(A); continue; }
       if (e.hp <= 0) { const CK = PH4.clipsOn && window.__PH4_CLIPS; if (CK && !(e.dead > 0)) { const bx = Math.sin(e.yaw), bz = Math.cos(e.yaw); p.deathBack = ((H.pos.x - e.pos.x) * bx + (H.pos.z - e.pos.z) * bz) < 0; } e.dead = Math.min(1, e.dead + dt * (CK ? .48 : 1.6)); p.dead = CK ? e.dead : sstep(e.dead); p.spd = 0; p.act = null; A.holder.rotation.y = e.yaw; PH4.applyPose(A); continue; }
+      if (e.downT > 0) {   /* ساقط ← ثبات ← نهوض: لا هجوم ولا حركة، ومناعة أثناء النهوض */
+        e.downT -= dt; e.invT = Math.max(0, e.invT - dt); p.spd = 0; p.act = null;
+        A.holder.rotation.y = e.yaw; if (A.shadow) A.shadow.position.y = .03;
+        PH4.applyPose(A); continue;
+      }
       e.t += dt; const dx = H.pos.x - e.pos.x, dz = H.pos.z - e.pos.z, dist = Math.hypot(dx, dz);
       /* v6-3d: حالات العدو — خامل ← تنبيه ← قتال */
       const frozen = !!(S.Q || S.res);   /* تجميد الهجمات أثناء سؤال — لا إصابة وأنت تجيب */
@@ -1323,9 +1495,24 @@ ${weak.length ? '<p>دروس تحتاج مراجعة: ' + weak.map(([k, v]) => e
     let want = new V3(), look = new V3(); const zk = C.zoomK || 1;
     if (C.mode === 'first') { want.copy(head).addScaledVector(F, .25); look.copy(want).addScaledVector(F, 10); }
     else if (C.mode === 'third') { const d = 6.2 * sc * C.dist * zk; want.copy(head).addScaledVector(F, -d); want.y += 1.2 * sc; look.copy(head).addScaledVector(F, 4); }
-    else { const d = 3.5 * sc * C.dist * zk; want.copy(head).addScaledVector(F, -d).addScaledVector(R, .75 * sc); want.y += .35 * sc; look.copy(head).addScaledVector(F, 8).addScaledVector(R, .5); }
+    else {
+      /* منظور الكتف: 4.2–5 م خلف البطل وارتفاع فوق رأسه، والمحور بميل ١٢° لأسفل فيقع البطل في الثلث السفلي.
+         تقريب خفيف عند تلقي الضرر، ونقطة النظر تقع بين البطل والعدو المثبّت. */
+      const dmgZoom = 1 - .09 * clamp((S.cam.dmgT || 0) / .22, 0, 1);
+      const d = clamp(4.6 * sc, 4.2, 5.0) * C.dist * zk * dmgZoom;
+      _camB.set(Math.sin(yaw), 0, Math.cos(yaw));
+      want.copy(head).addScaledVector(_camB, d).addScaledVector(R, .55 * sc);
+      want.y = head.y + 1.3 * sc;
+      look.copy(want).addScaledVector(F, 9);
+      const L = C.lock;
+      if (L && L.hp > 0 && L.active && L.A && L.A.holder.visible) {
+        const ec = new V3(L.pos.x, L.pos.y + (L.cfgH || 1.8) * .6, L.pos.z);
+        const fwx = -Math.sin(yaw), fwz = -Math.cos(yaw), dx2 = ec.x - head.x, dz2 = ec.z - head.z, dl = Math.hypot(dx2, dz2) || 1;
+        if ((fwx * dx2 + fwz * dz2) / dl > .15) look.lerp(ec, .42);   /* الهدف بين البطل والعدو */
+      }
+    }
     /* إبقاء البطل والعدو معًا في الإطار (بدون تثبيت): ميل خفيف نحو أقرب عدو */
-    if (C.mode !== 'first' && !C.lock) { let bn = null, bd = 14; for (const e of S.enemies) { if (!e.active || e.hp <= 0 || !e.A.holder.visible || e.dead > .3 || (e.boss && !S.bossOn)) continue; const d = Math.hypot(e.pos.x - H.pos.x, e.pos.z - H.pos.z); if (d < bd) { bd = d; bn = e; } } if (bn) { const tp = new V3(bn.pos.x, bn.pos.y + 1.2, bn.pos.z); look.lerp(tp, .28); } }
+    if (C.mode !== 'first' && !C.lock) { let bn = null, bd = 14; for (const e of S.enemies) { if (!e.active || e.hp <= 0 || !e.A.holder.visible || e.dead > .3 || (e.boss && !S.bossOn)) continue; const d = Math.hypot(e.pos.x - H.pos.x, e.pos.z - H.pos.z); if (d < bd) { bd = d; bn = e; } } if (bn) { const tp = new V3(bn.pos.x, bn.pos.y + 1.2, bn.pos.z); look.lerp(tp, .2); } }
     const B = S.B; want.x = clamp(want.x, B.x0 - 8, B.x1 + 8); want.z = clamp(want.z, B.z0 - 6, B.z1 + 6); want.y = clamp(want.y, S.ground + .35, S.map.ceil + 12);
     /* منع دخول الكاميرا في الجدران والأجسام، ومنع اختباء البطل خلف عائق */
     if (C.mode !== 'first') { const kk = camClear(S, head, want); if (kk < 1) want.copy(head).lerp(want, kk); }
@@ -1353,7 +1540,31 @@ ${weak.length ? '<p>دروس تحتاج مراجعة: ' + weak.map(([k, v]) => e
     const sub = cdLeft > 0 ? Math.ceil(cdLeft) + 'ث' : (k.cost + '%');
     btn.innerHTML = (k.ico || (which === 'ult' ? '💥' : '⭐')) + '<span>' + esc(k.n) + '</span><span class="cdov">' + sub + '</span>';
   }
+  /* رقم صحة العدو كبيرًا فوق رأسه (بدل قراءة صغيرة في الزاوية) */
+  function updateFoeHp(S) {
+    const el = $('#ph4foehp', S.root); if (!el) return; const H = S.hero; if (!H) { el.style.display = 'none'; return; }
+    let t = S.cam.lock;
+    if (!t || t.hp <= 0 || !t.active || !t.A || !t.A.holder.visible) {
+      t = null; let bd = 9.5;
+      for (const e of S.enemies) { if (!e.active || e.hp <= 0 || !e.A.holder.visible || e.dead > .3 || (e.boss && !S.bossOn)) continue; const d = Math.hypot(e.pos.x - H.pos.x, e.pos.z - H.pos.z); if (d < bd) { bd = d; t = e; } }
+    }
+    if (!t || S.state !== 'play') { el.style.display = 'none'; return; }
+    const p = new V3(t.pos.x, t.pos.y + (t.cfgH || 1.8) + .5, t.pos.z).project(S.camera);
+    const w = S.root.clientWidth || innerWidth, h = S.root.clientHeight || innerHeight;
+    if (p.z > 1 || p.z < -1 || p.x < -1.3 || p.x > 1.3) { el.style.display = 'none'; return; }
+    el.style.display = 'block';
+    el.style.left = ((p.x * .5 + .5) * w).toFixed(0) + 'px';
+    el.style.top = ((-p.y * .5 + .5) * h).toFixed(0) + 'px';
+    const b = el.querySelector('b'), sm = el.querySelector('small'), bar = el.querySelector('.bar i');
+    const hp = Math.max(0, Math.round(t.hp)), mx = t.hpMax || 100;
+    b.textContent = hp; b.classList.toggle('hurt', hp < mx * .35);
+    sm.textContent = t.downT > 0 ? 'ساقط' : ((t.D && t.D.name) || 'الهدف');
+    bar.style.width = clamp(hp / mx * 100, 0, 100) + '%';
+  }
   function updateHudLive(S) { const H = S.hero; if (!H) return;
+    updateFoeHp(S);
+    { const enp = $('#ph4energy', S.root); if (enp) { enp.classList.toggle('compact', S.state === 'play' && !S.Q); enp.classList.toggle('low', H.en < 30); }
+      const gb = $('#ph4guard', S.root); if (gb) { gb.style.display = S.state === 'play' ? 'flex' : 'none'; gb.classList.toggle('on', !!H.guard); gb.classList.toggle('locked', H.en <= 0); } }
     const b = $('#ph4hb', S.root); b.style.width = clamp(H.hp / H.hpMax * 100, 0, 100) + '%';
     $('#ph4st', S.root).textContent = 'صح ' + S.score.c + ' · خطأ ' + S.score.w;
     const enb = $('#ph4en', S.root); if (enb) {
@@ -1414,7 +1625,7 @@ function dmgTo(S, e, raw, tier, o) {
   if (e.boss && tier === 'ult') {      /* سقف تراكمي: مجموع ضرر القاضية الواحدة ≤ 30% من صحة الزعيم مهما تعددت الضربات */
     const A = e.__ultAcc && S.t - e.__ultAcc.t < 3 ? e.__ultAcc : (e.__ultAcc = { t: S.t, sum: 0 }); const room = Math.max(0, .3 * (e.hpMax || 100) - A.sum); dm = Math.max(room > 0 ? 1 : 0, Math.min(dm, Math.floor(room))); A.sum += dm; A.t = S.t; if (dm <= 0) return;
   }
-  return damageEnemy(S, e, dm, Object.assign({ knock: 1.8, shake: .35, size: .7, sound: 'hit', tier: tier || 'mid' }, o || {})); }
+  return damageEnemy(S, e, dm, Object.assign({ knock: 1.8, shake: .35, size: .7, sound: 'hit', hitstop: (tier === 'ult') ? .10 : .06, tier: tier || 'mid' }, o || {})); }
 
 /* ------ خيط (شبكة/خطاف): أسطوانة رفيعة تُحدَّث كل إطار بين نقطتين ------ */
 function strand(S, aFn, bFn, color, life, r, opts) {
