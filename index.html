@@ -2920,7 +2920,8 @@ body.core-duel-active #ultbtn{display:none!important}
   var splash=document.getElementById('boot-splash'), fill=document.getElementById('boot-fill'), pct=document.getElementById('boot-pct');
   var all=[].slice.call(document.querySelectorAll('script[data-defer]'));
   var resolveReady; window.__deferredReady=new Promise(function(r){resolveReady=r;});
-  var PRE=[['assets/maps/stadium.glb',745164],['assets/models/spider.glb',1024072],['assets/models/superman.glb',837292]];
+  var PRE=[['assets/maps/stadium.glb',745164],['assets/models/spider_lo.glb',334640],['assets/models/superman_lo.glb',327088]];
+  var SILENT=['assets/models/spider.glb','assets/models/superman.glb','assets/models/goblin.glb','assets/models/hulk_lo.glb','assets/models/venom_lo.glb','assets/models/flash_lo.glb','assets/models/batman_lo.glb','assets/models/thanos_lo.glb'];
   function tierOf(src){
     if(/data\/q\/p4\.js$|010-question-bank|030-phase3|040-phase3/.test(src)) return 1;
     if(/(09[0-8]-voice|130-net|140-upgrades|150-online)\.js$/.test(src)) return 3;
@@ -2964,6 +2965,7 @@ body.core-duel-active #ultbtn{display:none!important}
     if(fill)fill.style.width='100%'; if(pct)pct.textContent='100%';
     if(splash){setTimeout(function(){splash.classList.add('hide');setTimeout(function(){splash.style.display='none';},420);},140);}
     window.dispatchEvent(new Event('menu-ready'));
+    setTimeout(function(){ SILENT.forEach(function(u){ try{ fetch(u,{cache:'force-cache'}).catch(function(){}); }catch(e){} }); }, 1500);
   }
   function markReady(){ if(ready) return; ready=true; resolveReady(true); window.__deferredReadyDone=true; window.dispatchEvent(new Event('deferred-ready')); }
   // the 3D stack is downloaded during the splash but only executed when a fight is asked for
