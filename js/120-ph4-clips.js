@@ -103,7 +103,7 @@
     const b64 = G && (lo ? G[key + '_lo'] : G[key]); if (!b64) return null;
     return Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer;
   }
-  const LOADER = () => new (window.__HulkLib && window.__HulkLib.GLTFLoader)();
+  const LOADER = () => (window.__gltfLoader ? window.__gltfLoader() : new (window.__HulkLib && window.__HulkLib.GLTFLoader)());
   const parseGLB = buf => new Promise((res, rej) => { try { LOADER().parse(buf, '', g => res(g), rej); } catch (e) { rej(e); } });
   PH4.parseGLB = parseGLB;
 

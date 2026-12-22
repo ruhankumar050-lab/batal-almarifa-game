@@ -2292,7 +2292,7 @@ function returnFromCore(){const kg=window.KnowledgeGame;try{if(kg?.Arena?.active
 function runCoreDuel(attackerIndex,targetIndex,onDone){const m=app.multi,kg=window.KnowledgeGame;if(!m||!kg||!app.profileKey||!Array.isArray(m.questionPool)||!m.questionPool.length){onDone(0);return;}const scope=m.scope||app.scopeConfig||makeScope('multi',app.multiLessons);if(!installCoreScope(m.questionPool,scope)||!activateCoreSave(scope)){restoreCoreBank();onDone(0);return;}const attacker=m.players[attackerIndex],target=m.players[targetIndex];if(!attacker||!target||attacker.hp<=0||target.hp<=0){restoreCoreBank();onDone(0);return;}let oldMp;try{oldMp=JSON.parse(JSON.stringify(kg.Save.data.mp));}catch(e){oldMp=null;}const color=(c,fallback)=>/^#[0-9a-f]{6}$/i.test(String(c||''))?c:fallback;kg.Save.data.mp={size:1,rounds:4,difficulty:2,teams:[{name:attacker.name,color:color(attacker.color,'#4ea8ff'),members:[{name:attacker.name,hero:attacker.hero,color:'default',hp:attacker.hp,active:true,defeated:false}]},{name:target.name,color:color(target.color,'#ff8a5b'),members:[{name:target.name,hero:target.hero,color:'default',hp:target.hp,active:true,defeated:false}]}]};app.coreDuel={active:true};app.gameInCore=true;document.getElementById('v3-app').classList.add('v3-hidden');document.body.classList.add('v3-core-active','core-duel-active');const wrap=document.getElementById('wrap');if(wrap)wrap.style.display='';let done=false,safety=null,initialHp=0,actorA=null,actorB=null;const finish=()=>{if(done)return;done=true;if(safety)clearTimeout(safety);let dealt=0;try{if(actorB)dealt=Math.max(0,Math.round(initialHp-actorB.hp));if(dealt>0&&kg.Match?.active){const result=kg.Match.applyDamageAt(1,0,dealt,0);dealt=result?.damage||0;kg.Roster?.syncFromMatch?.();}}catch(e){dealt=0;}try{if(oldMp)kg.Save.data.mp=oldMp;kg.Game.toMenu();}catch(e){}restoreCoreBank();document.body.classList.remove('v3-core-active','core-duel-active');document.getElementById('v3-app').classList.remove('v3-hidden');if(wrap)wrap.style.display='none';app.gameInCore=false;app.coreDuel=null;app.screen='multi';onDone(dealt);};try{kg.Game.startPVP();kg.Match.gate=false;kg.Game.pvp.over=false;kg.Game.pvp.turn=1;kg.Game.mode='pvp';kg.Game.state='play';kg.Game.answerLock=true;kg.Game.timerOn=false;kg.Game.userPause=false;kg.Game.q=null;kg.UI.hideQuestion?.();kg.UI.hideOverlay?.();kg.UI.showHud?.(true);actorA=kg.Roster.actorOf(0,0);actorB=kg.Roster.actorOf(1,0);if(!actorA||!actorB)throw Error('roster');initialHp=actorB.hp;const attack=kg.Attacks.choose(actorA,actorB);if(!attack)throw Error('attack');kg.Combat.start(actorA,actorB,attack,10,'pvp',finish);if(!kg.Combat.active){finish();return;}safety=setTimeout(()=>{try{kg.Combat.cancel();}catch(e){}finish();},12000);}catch(e){if(oldMp)kg.Save.data.mp=oldMp;try{kg.Game.toMenu();}catch(_){}restoreCoreBank();document.body.classList.remove('v3-core-active','core-duel-active');document.getElementById('v3-app').classList.remove('v3-hidden');if(wrap)wrap.style.display='none';app.gameInCore=false;app.coreDuel=null;onDone(0);}}
 function render(){if(app.screen==='flow-grade')return renderFlowGrade();if(app.screen==='flow-type')return renderFlowType();if(app.screen==='svc-exams')return renderSvcExams();if(app.screen==='svc-errors')return renderSvcErrors();if(app.screen==='my-errors')return renderMyErrors();
 if(window.PH3UI&&PH3UI.render&&PH3UI.render(app.screen))return;document.title='بطل المعرفة 4.0 — حلبة المواجهات المطورة';if(app.screen==='home')return renderHome();if(app.screen==='subjects')return renderSubjects();if(app.screen==='stages')return renderStages();if(app.screen==='grades')return renderGrades();if(app.screen==='profiles'||app.screen==='profile'){app.screen='dashboard';return renderDashboard();}if(app.screen==='dashboard'){app.flowKey=app.gradeKey||app.flowKey;return renderFlowType();}if(app.screen==='practice')return renderPractice();if(app.screen==='solo-setup')return renderSoloSetup();if(app.screen==='solo-summary')return renderSoloSummary();if(app.screen==='solo-mode')return renderSoloMode();if(app.screen==='multi-scope')return renderMultiLessonSelect();if(app.screen==='multi-modes')return renderMultiModes();if(app.screen==='arena-style')return renderArenaStyle();if(app.screen==='exam-setup')return renderExamSetup();if(app.screen==='exam-summary')return renderSummary();if(app.screen==='exam-review')return renderExamReview();if(app.screen==='result')return renderResult();if(app.screen==='progress')return renderProgress();if(app.screen==='settings')return renderSettings();if(app.screen==='multi-setup')return renderMultiSetup();if(app.screen==='multi')return renderMultiHome(app.multi?.mode==='free'?`<div class="panel">${btn('بدء المواجهة داخل الحلبة','free-start','btn btn-gold btn-large')}</div>`:`${btn('دوران الزجاجة','bottle-spin','btn btn-gold btn-large')}`);if(app.screen==='multi-result')return renderMultiResult();}
-function handleAction(a,target){if(window.__ensureFight&&/^(solo-launch|duel-start|team-start|adv-go|mode-|hub-duel|hub-boss|hub-train|solo$|team$)/.test(a)&&!window.__fightBooting){window.__fightBooting=1;try{target&&target.setAttribute&&target.setAttribute('data-busy','1');}catch(e){}window.__ensureFight().then(function(){setTimeout(function(){window.__fightBooting=0;handleAction(a,target);},30);});return;}if(a==='begin'&&window.__ONLY_GRADE&&classMap[window.__ONLY_GRADE]){app.flowType=null;selectGrade(window.__ONLY_GRADE);return;}if(window.PH3UI&&PH3UI.action&&PH3UI.action(a,target))return;
+function handleAction(a,target){if(window.__ensureFight&&!window.__fightReady&&/^(solo-launch|duel-start|team-start|adv-go|mode-|hub-duel|hub-boss|hub-train|solo$|team$)/.test(a)&&!window.__fightBooting&&!window.__fightReady){window.__fightBooting=1;try{target&&target.setAttribute&&target.setAttribute('data-busy','1');}catch(e){}var __go=function(){setTimeout(function(){window.__fightBooting=0;window.__fightReady=1;handleAction(a,target);},30);};try{window.__ensureFight().then(__go,function(e){console.warn('fight boot',e);__go();});}catch(e){console.warn('fight boot',e);__go();}setTimeout(function(){ if(window.__fightBooting){ window.__fightBooting=0; } },9000);return;}if(a==='begin'&&window.__ONLY_GRADE&&classMap[window.__ONLY_GRADE]){app.flowType=null;selectGrade(window.__ONLY_GRADE);return;}if(window.PH3UI&&PH3UI.action&&PH3UI.action(a,target))return;
 if(a==='profiles'||a==='new-profile'||a==='select-profile'||a==='edit-profile'||a==='save-profile'||a==='delete-profile'||a==='export-profile'||a==='import-profile'||a==='backup'||a==='restore-backup'){app.notice='تمت إزالة نظام ملفات الطلاب — تقدمك محفوظ تلقائيًا على هذا الجهاز.';go('dashboard');return;}
 if(a==='svc-exams'){app.screen='svc-exams';render();return;}
 if(a==='svc-errors'){app.screen='svc-errors';render();return;}
@@ -2863,7 +2863,7 @@ body.core-duel-active #ultbtn{display:none!important}
 <script type="text/plain" id="batal-map-stadium" data-src="assets/maps/stadium.glb"></script>
 <script type="text/plain" id="batal-map-geonosis" data-src="assets/maps/geonosis.glb"></script>
 <script type="text/plain" id="batal-map-arena" data-src="assets/maps/arena.glb"></script>
-<script data-defer="js/120-ph4-clips.js" data-defer-size="242218"></script>
+<script data-defer="js/120-ph4-clips.js" data-defer-size="242266"></script>
 <script data-defer="js/121-ph4-world.js" data-defer-size="40385"></script>
 <script data-defer="js/122-ph4-session.js" data-defer-size="729609"></script>
 <script data-defer="js/123-ph4-menu-bridge.js" data-defer-size="25572"></script>
@@ -2920,7 +2920,7 @@ body.core-duel-active #ultbtn{display:none!important}
   var splash=document.getElementById('boot-splash'), fill=document.getElementById('boot-fill'), pct=document.getElementById('boot-pct');
   var all=[].slice.call(document.querySelectorAll('script[data-defer]'));
   var resolveReady; window.__deferredReady=new Promise(function(r){resolveReady=r;});
-  var PRE=[['assets/maps/stadium.glb',745164],['assets/models/spider_lo.glb',334640],['assets/models/superman_lo.glb',327088]];
+  var PRE=[['assets/maps/stadium.glb',745164],['assets/maps/arena.glb',602368],['assets/models/spider_lo.glb',334640],['assets/models/superman_lo.glb',327088]];
   var SILENT=['assets/models/spider.glb','assets/models/superman.glb','assets/models/goblin.glb','assets/models/hulk_lo.glb','assets/models/venom_lo.glb','assets/models/flash_lo.glb','assets/models/batman_lo.glb','assets/models/thanos_lo.glb'];
   function tierOf(src){
     if(/data\/q\/p4\.js$|010-question-bank|030-phase3|040-phase3/.test(src)) return 1;
@@ -2956,7 +2956,8 @@ body.core-duel-active #ultbtn{display:none!important}
   function execAll(texts){
     return texts.reduce(function(p,txt){ return p.then(function(){
       if(!txt) return;
-      var s=document.createElement('script'); s.textContent=txt; document.body.appendChild(s);
+      try{ var s=document.createElement('script'); s.textContent=txt; document.body.appendChild(s); }
+      catch(err){ console.warn('fight script failed', err); }
       return new Promise(function(r){setTimeout(r,16);});
     }); }, Promise.resolve());
   }
@@ -2971,11 +2972,12 @@ body.core-duel-active #ultbtn{display:none!important}
   // the 3D stack is downloaded during the splash but only executed when a fight is asked for
   window.__ensureFight=function(){
     if(fightReady) return Promise.resolve(true);
-    fightReady=true;
+    fightReady=true; window.__fs='begin';
+    setTimeout(function(){ if(window.__fs!=='done') console.warn('fight stage stuck at', window.__fs); }, 4000);
     return (t2texts?Promise.resolve(t2texts):window.__deferredReady.then(function(){return t2texts||[];}))
-      .then(function(texts){ return execAll(texts); })
-      .then(function(){ return execAll(t3.map(function(el){return null;})); })
-      .then(function(){ markReady(); return true; });
+      .then(function(texts){ window.__fs='have-texts:'+(texts?texts.length:'null'); return execAll(texts); })
+      .then(function(){ window.__fs='done'; markReady(); return true; })
+      .catch(function(e){ window.__fs='error:'+(e&&e.message||e); console.warn('fight tier', e); markReady(); return true; });
   };
   function start(){
     if(started) return; started=true;
