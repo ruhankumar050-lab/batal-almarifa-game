@@ -170,13 +170,7 @@
   var splash=document.getElementById('boot-splash'), fill=document.getElementById('boot-fill'), pct=document.getElementById('boot-pct');
   var all=[].slice.call(document.querySelectorAll('script[data-defer]'));
   var resolveReady; window.__deferredReady=new Promise(function(r){resolveReady=r;});
-  // assets a complete first fight needs (arena + default hero + default foe)
   var PRE=[['assets/maps/stadium.glb',745164],['assets/models/spider.glb',1024072],['assets/models/superman.glb',837292]];
-  // everything else a player can reach from the setup screen: fetched silently, no UI
-  var BG=['assets/models/goblin.glb','assets/models/hulk.glb','assets/models/venom.glb','assets/models/flash.glb',
-          'assets/models/batman.glb','assets/models/thanos.glb','assets/models/ironman.glb','assets/models/salah.glb',
-          'assets/models/mehmed.glb','assets/models/arab1.glb','assets/models/arab2.glb','assets/models/barb.glb',
-          'assets/models/joker.glb','assets/models/horse.glb','assets/maps/arena.glb','assets/maps/geonosis.glb'];
   function tierOf(src){
     if(/(data\/q\/p4|010-question-bank|030-phase3|040-phase3)\.js$/.test(src)) return 1;
     if(/(09[0-8]-voice|130-net|140-upgrades|150-online)\.js$/.test(src)) return 3;
@@ -184,56 +178,70 @@
   }
   var t1=[],t2=[],t3=[];
   all.forEach(function(el){ var k=tierOf(el.getAttribute('data-defer')); (k===1?t1:k===2?t2:t3).push(el); });
-  var jsBytes=t1.concat(t2).reduce(function(a,el){return a+(+(el.getAttribute('data-defer-size')||0));},0);
-  var aBytes=PRE.reduce(function(a,x){return a+x[1];},0);
-  var total=jsBytes+aBytes, got=0, lastPct=-1, lifted=false, ready=false, started=false;
-  function concat(chunks){var n=0,k;for(k=0;k<chunks.length;k++)n+=chunks[k].length;var out=new Uint8Array(n),o=0;for(k=0;k<chunks.length;k++){out.set(chunks[k],o);o+=chunks[k].length;}return out;}
-  function paint(){ var p=total?Math.min(99,Math.round(got/total*100)):99; if(p!==lastPct){lastPct=p; if(fill)fill.style.width=p+'%'; if(pct)pct.textContent=p+'%';} }
-  function add(n){ got+=n; paint(); }
+  var bytes=function(arr){return arr.reduce(function(a,el){return a+(+(el.getAttribute('data-defer-size')||0));},0);};
+  var total=bytes(t1)+bytes(t2)+PRE.reduce(function(a,x){return a+x[1];},0);
+  var got=0,lastPct=-1,lifted=false,ready=false,started=false,fightReady=false,t2texts=null;
+  function concat(cs){var n=0,k;for(k=0;k<cs.length;k++)n+=cs[k].length;var o=new Uint8Array(n),p=0;for(k=0;k<cs.length;k++){o.set(cs[k],p);p+=cs[k].length;}return o;}
+  function paint(){var p=total?Math.min(99,Math.round(got/total*100)):99;if(p!==lastPct){lastPct=p;if(fill)fill.style.width=p+'%';if(pct)pct.textContent=p+'%';}}
+  function add(n){got+=n;paint();}
   function fetchText(src,size){
     return fetch(src).then(function(r){
       if(!r.ok) throw new Error(r.status+' '+src);
-      if(!r.body||!r.body.getReader) return r.text().then(function(t){ add(size||t.length); return t; });
-      var reader=r.body.getReader(), chunks=[];
-      function pump(){ return reader.read().then(function(x){ if(x.done) return; chunks.push(x.value); add(x.value.length); return pump(); }); }
-      return pump().then(function(){ return new TextDecoder('utf-8').decode(concat(chunks)); });
-    }).catch(function(e){ console.warn('defer failed',src,e); return ''; });
+      if(!r.body||!r.body.getReader) return r.text().then(function(t){add(size||t.length);return t;});
+      var rd=r.body.getReader(),cs=[];
+      function pump(){return rd.read().then(function(x){if(x.done)return;cs.push(x.value);add(x.value.length);return pump();});}
+      return pump().then(function(){return new TextDecoder('utf-8').decode(concat(cs));});
+    }).catch(function(e){console.warn('defer failed',src,e);return '';});
   }
   function fetchBin(url,size){
     return fetch(url).then(function(r){
       if(!r.ok) throw new Error(r.status+' '+url);
-      if(!r.body||!r.body.getReader){ return r.arrayBuffer().then(function(b){ add(size||b.byteLength); }); }
-      var reader=r.body.getReader();
-      function pump(){ return reader.read().then(function(x){ if(x.done) return; add(x.value.length); return pump(); }); }
+      if(!r.body||!r.body.getReader) return r.arrayBuffer().then(function(b){add(size||b.byteLength);});
+      var rd=r.body.getReader();
+      function pump(){return rd.read().then(function(x){if(x.done)return;add(x.value.length);return pump();});}
       return pump();
-    }).catch(function(e){ console.warn('asset failed',url,e); });
+    }).catch(function(e){console.warn('asset failed',url,e);});
   }
-  function loadTier(arr){
-    if(!arr.length) return Promise.resolve();
-    return Promise.all(arr.map(function(el){ return fetchText(el.getAttribute('data-defer'), +(el.getAttribute('data-defer-size')||0)); }))
-      .then(function(texts){
-        return texts.reduce(function(p,txt){ return p.then(function(){
-          if(!txt) return;
-          var s=document.createElement('script'); s.textContent=txt; document.body.appendChild(s);
-          return new Promise(function(r){ setTimeout(r,16); });
-        }); }, Promise.resolve());
-      });
+  function execAll(texts){
+    return texts.reduce(function(p,txt){ return p.then(function(){
+      if(!txt) return;
+      var s=document.createElement('script'); s.textContent=txt; document.body.appendChild(s);
+      return new Promise(function(r){setTimeout(r,16);});
+    }); }, Promise.resolve());
   }
   function lift(){
     if(lifted) return; lifted=true;
     if(fill)fill.style.width='100%'; if(pct)pct.textContent='100%';
-    if(splash){ setTimeout(function(){ splash.classList.add('hide'); setTimeout(function(){ splash.style.display='none'; },420); },140); }
+    if(splash){setTimeout(function(){splash.classList.add('hide');setTimeout(function(){splash.style.display='none';},420);},140);}
     window.dispatchEvent(new Event('menu-ready'));
-    // silent background prefetch: no percentage, no screen
-    setTimeout(function(){ BG.forEach(function(u){ try{ fetch(u,{cache:'force-cache'}).catch(function(){}); }catch(e){} }); }, 1200);
   }
   function markReady(){ if(ready) return; ready=true; resolveReady(true); window.__deferredReadyDone=true; window.dispatchEvent(new Event('deferred-ready')); }
+  // the 3D stack is downloaded during the splash but only executed when a fight is asked for
+  window.__ensureFight=function(){
+    if(fightReady) return Promise.resolve(true);
+    fightReady=true;
+    return (t2texts?Promise.resolve(t2texts):window.__deferredReady.then(function(){return t2texts||[];}))
+      .then(function(texts){ return execAll(texts); })
+      .then(function(){ return execAll(t3.map(function(el){return null;})); })
+      .then(function(){ markReady(); return true; });
+  };
   function start(){
     if(started) return; started=true;
-    loadTier(t1).then(function(){ return loadTier(t2); })
-      .then(function(){ return Promise.all(PRE.map(function(x){ return fetchBin(x[0],x[1]); })); })
-      .then(function(){ lift(); markReady(); return loadTier(t3); })
-      .then(function(){ markReady(); });
+    loadTier1();
+  }
+  function loadTier1(){
+    Promise.all(t1.map(function(el){return fetchText(el.getAttribute('data-defer'),+(el.getAttribute('data-defer-size')||0));}))
+      .then(function(texts){
+        return execAll(texts).then(function(){
+          return Promise.all(t2.map(function(el){return fetchText(el.getAttribute('data-defer'),+(el.getAttribute('data-defer-size')||0));}));
+        });
+      })
+      .then(function(texts){
+        t2texts=texts;
+        return Promise.all(PRE.map(function(x){return fetchBin(x[0],x[1]);}));
+      })
+      .then(function(){ lift(); })
+      .catch(function(e){ console.warn('boot',e); lift(); });
   }
   window.__ensureDeferred=function(){ start(); return window.__deferredReady; };
   setTimeout(start,60);
