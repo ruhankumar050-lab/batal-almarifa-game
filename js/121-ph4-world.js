@@ -63,6 +63,23 @@
       const n = c.createBufferSource(); n.buffer = AU.noise; n.loop = true; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = kind === 'kibeam' ? 2400 : 3600; bp.Q.value = .8; const ng = c.createGain(); ng.gain.value = kind === 'kibeam' ? .5 : .25; n.connect(bp); bp.connect(ng); ng.connect(m); n.start(t); n.stop(t + dur);
       return;
     }
+    if (kind === 'thunder') {
+      /* رعد حقيقي: كراكة عالية قصيرة + هدير منخفض طويل + نغمة تحت-باس */
+      const dur = 1.9;
+      const crack = c.createBufferSource(); crack.buffer = AU.noise;
+      const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1100;
+      const cg = c.createGain(); cg.gain.setValueAtTime(.55, t); cg.gain.exponentialRampToValueAtTime(.001, t + .30);
+      crack.connect(hp); hp.connect(cg); cg.connect(AU.master); crack.start(t, Math.random()); crack.stop(t + .32);
+      const rum = c.createBufferSource(); rum.buffer = AU.noise; rum.loop = true;
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(950, t); lp.frequency.exponentialRampToValueAtTime(140, t + dur);
+      const rg = c.createGain(); rg.gain.setValueAtTime(.0001, t); rg.gain.exponentialRampToValueAtTime(.8, t + .06); rg.gain.exponentialRampToValueAtTime(.001, t + dur);
+      rum.connect(lp); lp.connect(rg); rg.connect(AU.master); rum.start(t); rum.stop(t + dur);
+      const sub = c.createOscillator(), sg = c.createGain(); sub.type = 'sine';
+      sub.frequency.setValueAtTime(72, t); sub.frequency.exponentialRampToValueAtTime(30, t + dur * .8);
+      sg.gain.setValueAtTime(.5, t); sg.gain.exponentialRampToValueAtTime(.001, t + dur * .85);
+      sub.connect(sg); sg.connect(AU.master); sub.start(t); sub.stop(t + dur * .9);
+      return;
+    }
     const o = c.createOscillator(), g = c.createGain();
     const P = { ok: ['sine', 660, 990], bad: ['sawtooth', 160, 90], tick: ['sine', 440, 520], jump: ['sine', 500, 780], land: ['sine', 230, 140], whoosh: ['triangle', 700, 280], en: ['sine', 880, 1320] }[kind] || ['sine', 440, 520];
     o.type = P[0]; o.frequency.setValueAtTime(P[1], t); o.frequency.linearRampToValueAtTime(P[2], t + .18);
@@ -264,12 +281,72 @@ body.ph4-on{overflow:hidden}
   }
   function crowdMode(S, m) { if (S.crowd) { S.crowd.mode = m; if (m === 'stand') S.crowd.standT = S.crowd.t; } auCrowd(m === 'panic' ? 'panic' : 'cheer'); }
 
+  /* ===== كورة حديثة: باترن 32 لوح (12 خماسي + 20 سداسي) مرسوم على قماش 1024x512 + مادة بلمعة ===== */
+  let _ballMat = null;
+  function ballTexture() {
+    const W = 1024, H = 512, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d');
+    x.fillStyle = '#f6f7f4'; x.fillRect(0, 0, W, H);
+    /* اتجاهات رؤوس الأيكوساهيدرون = مراكز الألواح السوداء */
+    const T0 = (1 + Math.sqrt(5)) / 2, raw = [];
+    for (const [a, b] of [[1, T0], [-1, T0], [1, -T0], [-1, -T0]]) raw.push([0, a, b], [a, b, 0], [b, 0, a]);
+    const V = raw.map(v => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; });
+    const basis = V.map(v => {
+      let t1 = [v[1] * 0 - v[2] * 1, v[2] * 0 - v[0] * 0, v[0] * 1 - v[1] * 0];   /* cross(v, up) */
+      if (Math.hypot(t1[0], t1[1], t1[2]) < 1e-4) t1 = [1, 0, 0];
+      const l1 = Math.hypot(t1[0], t1[1], t1[2]); t1 = [t1[0] / l1, t1[1] / l1, t1[2] / l1];
+      const t2 = [v[1] * t1[2] - v[2] * t1[1], v[2] * t1[0] - v[0] * t1[2], v[0] * t1[1] - v[1] * t1[0]];
+      return [t1, t2];
+    });
+    const R = .345, img = x.getImageData(0, 0, W, H), d = img.data;
+    for (let py = 0; py < H; py++) {
+      const th = (py + .5) / H * Math.PI, st = Math.sin(th), ct = Math.cos(th);
+      for (let px = 0; px < W; px++) {
+        const ph = (px + .5) / W * Math.PI * 2;
+        const dx = st * Math.cos(ph), dy = ct, dz = st * Math.sin(ph);
+        let col = null;
+        for (let i = 0; i < 12; i++) {
+          const v = V[i], dot = dx * v[0] + dy * v[1] + dz * v[2];
+          if (dot < .93) continue;
+          const ang = Math.acos(Math.min(1, dot)), b = basis[i];
+          const az = Math.atan2(dx * b[1][0] + dy * b[1][1] + dz * b[1][2], dx * b[0][0] + dy * b[0][1] + dz * b[0][2]);
+          const rr = R * (1 + .075 * Math.cos(5 * az));           /* شكل خماسي مش دايرة */
+          if (ang < rr) { col = [26, 28, 30]; break; }
+          if (ang < rr + .012) { col = [150, 152, 150]; break; }   /* خط اللحام */
+        }
+        const o = (py * W + px) * 4;
+        if (col) { d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; }
+        else {
+          /* جلد خفيف الحبيبات بدل أبيض مسطح */
+          const g = ((px * 37 + py * 91) % 7) - 3;
+          d[o] = 244 + g; d[o + 1] = 245 + g; d[o + 2] = 242 + g;
+        }
+        d[o + 3] = 255;
+      }
+    }
+    x.putImageData(img, 0, 0);
+    const tx = new T.CanvasTexture(cv);
+    try { tx.colorSpace = T.SRGBColorSpace; } catch (e) { }
+    try { tx.anisotropy = 8; } catch (e) { }
+    return tx;
+  }
+  function ballMaterial() {
+    if (_ballMat) return _ballMat;
+    const tx = ballTexture();
+    const opt = { map: tx, roughness: .34, metalness: .04, envMapIntensity: 1.1 };
+    _ballMat = T.MeshPhysicalMaterial ? new T.MeshPhysicalMaterial(Object.assign({ clearcoat: 1, clearcoatRoughness: .22, sheen: .25 }, opt)) : new T.MeshStandardMaterial(opt);
+    return _ballMat;
+  }
+  PH4.ballTexture = ballTexture;
+
   /* لاعبو الكرة والكرة */
   function buildMatch(S) {
     const mk = (shirt, pants) => PH4.makePuppet({ h: 1.78, shirt, pants, hair: '#2b1b10', skin: ['#e0b08a', '#c68a62', '#8d5a3c'][Math.floor(Math.random() * 3)] });
     S.players = []; for (let i = 0; i < 12; i++) { const P = mk(i < 6 ? '#d93a3a' : '#2f6fe0', '#f5f5f5'); P.holder.position.set(rnd(-30, 30), 0.12, rnd(-18, 18)); P.yaw = rnd(0, 6.28); P.v = new V3(); P.tx = rnd(-30, 30); P.tz = rnd(-18, 18); S.scene.add(P.holder); S.players.push(P); }
-    const bc = document.createElement('canvas'); bc.width = bc.height = 64; const x = bc.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#222'; for (const [a, b] of [[16, 16], [48, 16], [32, 32], [16, 48], [48, 48]]) { x.beginPath(); x.arc(a, b, 7, 0, 6.3); x.fill(); }
-    const bt = new T.CanvasTexture(bc); S.ball = new T.Mesh(new T.SphereGeometry(.22, 14, 10), new T.MeshStandardMaterial({ map: bt, roughness: .5 })); S.ball.position.set(0, .34, 0); S.ball.userData.vx = 0; S.ball.userData.vz = 0; S.scene.add(S.ball);
+    S.ball = new T.Mesh(new T.SphereGeometry(.22, 48, 32), ballMaterial()); S.ball.position.set(0, S.ground + .22, 0); S.ball.userData.vx = 0; S.ball.userData.vz = 0; S.scene.add(S.ball);
+    /* ظل ناعم تحت الكورة — يثبتها على الأرض بدل ما تبان طايرة */
+    const bs = new T.Mesh(new T.CircleGeometry(.24, 24), new T.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: .3, depthWrite: false }));
+    bs.rotation.x = -PI / 2; bs.position.set(0, S.ground + .012, 0); S.scene.add(bs); S.ballShadow = bs;
     S.matchOn = true;
   }
   function updateMatch(S, dt) {
@@ -285,6 +362,7 @@ body.ph4-on{overflow:hidden}
       P.holder.rotation.y = P.yaw; P.p.ph += dt * (6 + 5 * P.p.spd); PH4.applyPose(P);
     }
     if (S.matchOn) { b.userData.vx *= (1 - dt * 1.4); b.userData.vz *= (1 - dt * 1.4); b.position.x = clamp(b.position.x + b.userData.vx * dt, B.x0 + 2, B.x1 - 2); b.position.z = clamp(b.position.z + b.userData.vz * dt, B.z0 + 2, B.z1 - 2); b.rotation.x += b.userData.vz * dt * 2; b.rotation.z -= b.userData.vx * dt * 2; }
+    if (S.ballShadow) { const bs = S.ballShadow, h = Math.max(0, b.position.y - (S.ground + .22)); bs.position.set(b.position.x, S.ground + .012, b.position.z); bs.material.opacity = clamp(.32 - h * .25, .06, .32); bs.scale.setScalar(clamp(1 - h * .5, .55, 1)); }
   }
   PH4._buildCrowd = buildCrowd; PH4._buildMatch = buildMatch; PH4._updateCrowd = updateCrowd; PH4._updateMatch = updateMatch; PH4._crowdMode = crowdMode;
   PH4._css = injectCSS; PH4._loadMapGLB = loadMapGLB; PH4._setupLights = setupLights; PH4._skyTexture = skyTexture; PH4._esc = esc; PH4._rnd = rnd; PH4._auInit = auInit; PH4._auCrowd = auCrowd; PH4._auBurst = auBurst; PH4._KEYS = KEYS; PH4._setS = s => { S = s; };

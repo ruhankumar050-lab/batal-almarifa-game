@@ -934,6 +934,53 @@ bool _bvhIntersectFirstHit(
     else if (k <= .6 && !S.p2) { S.p2 = 1; S.bossPace = .78; flashMsg(S, '⚠ ' + S.map.story.vname + ' يغيّر أسلوبه!'); }
     updateHudLive(S);
   }
+  /* ===== أثر الضربة (مرجع GTA V): نواة بيضاء لحظية + هالة ملوّنة + شرارات متطايرة + شظايا + حلقة ===== */
+  const _UPV = new V3(0, 1, 0);
+  function impactFx(S, pos, col, power) {
+    power = clamp(power || 1, .5, 3);
+    const P = pos.clone(), C = col || '#ffcf8a';
+    spawnFx(S, 'flash', P, .07, '#ffffff', .34 * power);              /* إطار الاصطدام: نواة بيضاء قصيرة جدًا */
+    spawnFx(S, 'flash', P, .20, C, .62 * power);                      /* هالة بلون الضربة */
+    /* شقّ ضوء (slash) قصير في مستوى الضربة: يعطي إطار الاصطدام اللي في مرجع GTA V */
+    const sl = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: '#fffdf5', transparent: true, opacity: .9, depthWrite: false, fog: false, blending: T.AdditiveBlending, side: T.DoubleSide }));
+    sl.renderOrder = 9;
+    addObj(S, { m: sl, t: 0, life: .11, kind: 'slashfx', update(dt) {
+      const k = this.t / this.life; const ang = Math.random() * PI;
+      sl.position.copy(P); sl.rotation.set(ang * .3, ang, ang * .7);
+      sl.scale.setScalar((.55 + k * .75) * power);
+      sl.material.opacity = .95 * (1 - k);
+    } });
+    const n = Math.round(7 + 5 * power);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * PI * 2, el = rnd(-.35, 1.15), sp = rnd(6, 15) * (.6 + power * .4);
+      const v = new V3(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el)).multiplyScalar(sp);
+      const m = new T.Mesh(_cylGeo, new T.MeshBasicMaterial({ color: Math.random() < .55 ? '#fff6d8' : C, transparent: true, opacity: 1, depthWrite: false, fog: false, blending: T.AdditiveBlending }));
+      m.renderOrder = 8;
+      addObj(S, { m, t: 0, life: rnd(.15, .32), kind: 'spark', v, update(dt) {
+        this.v.y -= 20 * dt;
+        m.position.copy(P).addScaledVector(this.v, this.t);
+        const len = Math.max(.08, this.v.length() * .055);
+        m.scale.set(.026, len, .026);
+        m.quaternion.setFromUnitVectors(_UPV, this.v.clone().normalize());
+        m.material.opacity = clamp(1 - this.t / this.life, 0, 1);
+      } });
+    }
+    /* شظايا صغيرة تقع على الأرض */
+    for (let i = 0; i < Math.round(2 + power); i++) {
+      const m = new T.Mesh(_sphGeo, mat('#6b6257', false, .95));
+      m.scale.setScalar(rnd(.03, .07) * power);
+      const v = new V3(rnd(-4, 4), rnd(2.5, 7), rnd(-4, 4));
+      addObj(S, { m, t: 0, life: rnd(.45, .8), kind: 'debris', v, update(dt) {
+        this.v.y -= 22 * dt; m.position.copy(P).addScaledVector(this.v, this.t);
+        if (m.position.y < S.ground + .03) { m.position.y = S.ground + .03; this.v.set(0, 0, 0); }
+      } });
+    }
+    /* حلقة صدمة صغيرة في مستوى الضربة */
+    const rg = new T.Mesh(_ringGeo, mat(C, true, .55)); rg.renderOrder = 7;
+    rg.position.copy(P); rg.rotation.x = -PI / 2;
+    addObj(S, { m: rg, t: 0, life: .22, kind: 'ihit', update(dt) { const k = this.t / this.life; rg.scale.setScalar((.18 + k * .85) * power); rg.material.opacity = .6 * (1 - k); } });
+  }
+  PH4.impactFx = impactFx;
   function damageEnemy(S, e, dmg, opts) {
     if (!e || e.hp <= 0) return 0; opts = opts || {};
     if (e.invT > 0) { floatText(S, 'منيع أثناء النهوض', 'miss'); return 0; }   /* مناعة العدو أثناء السقوط والنهوض */
@@ -955,9 +1002,10 @@ bool _bvhIntersectFirstHit(
     /* المؤثر يُثبَّت على عظم الجسم (صدر/رأس) فيتحرك معه، لا ملصقًا في الهواء */
     const hitBone = bodyBone(e.A, opts.hitPart || 'chest');
     /* بند 11: وميض صغير على العظم + شرارات قصيرة بدل كرة بيضاء كبيرة */
-    const hcol = opts.col || '#ffe9a8', hsz = (opts.size || .6) * .6;
-    if (!spawnFxBone(S, 'flash', hitBone, .18, hcol, hsz)) spawnFx(S, 'flash', new V3(e.pos.x, e.pos.y + 1.25, e.pos.z), .2, hcol, hsz);
-    for (let i = 0; i < 3; i++) spawnFx(S, 'flash', new V3(e.pos.x + rnd(-.35, .35), e.pos.y + 1.1 + rnd(-.3, .45), e.pos.z + rnd(-.35, .35)), .13, hcol, .16 + Math.random() * .1);
+    const hcol = opts.col || '#ffe9a8', hsz = (opts.size || .6);
+    const hip = hitBone ? boneWorld(hitBone).clone() : new V3(e.pos.x, e.pos.y + 1.25, e.pos.z);
+    spawnFxBone(S, 'flash', hitBone, .14, '#ffffff', hsz * .45);
+    impactFx(S, hip, hcol, clamp((opts.size || .6) / .6, .7, 2.2) * (opts.tier === 'ult' ? 1.35 : 1));
     /* بند 12: وضعية العدو تعرف من أي جهة جاءت الضربة */
     if (e.A && e.A.p && e.hitDir) { const wy = e.yaw || 0; e.A.p.hitDir = Math.atan2(e.hitDir.x, e.hitDir.z) - wy; }
     floatText(S, '-' + Math.round(dmg), 'dmg'); S.cam.shake = Math.max(S.cam.shake, opts.shake || .4); AU.on && PH4._auBurst(opts.sound || 'hit', heroKey(S));
@@ -1808,37 +1856,105 @@ function dmgTo(S, e, raw, tier, o) {
   }
   return damageEnemy(S, e, dm, Object.assign({ knock: 1.8, shake: .35, size: .7, sound: 'hit', hitstop: (tier === 'ult') ? .10 : .06, tier: tier || 'mid' }, o || {})); }
 
-/* ------ خيط (شبكة/خطاف): أسطوانة رفيعة تُحدَّث كل إطار بين نقطتين ------ */
+/* ------ خيط (شبكة/خطاف): خط رفيع يتدلّى ويهتزّ، مش ماسورة ------ */
 function strand(S, aFn, bFn, color, life, r, opts) {
   opts = opts || {};
-  /* خيط مرن من ٣ وصلات: يتدلّى قليلاً ويترقّق نحو الطرف (شبكة/حبل) بدل أسطوانة واحدة مستقيمة */
-  const segs = opts.sag ? 3 : 1;
-  const grp = new T.Group(); const parts = [];
-  const mtl = mat(color, false, opts.op == null ? .95 : opts.op);
-  for (let i = 0; i < segs; i++) { const m = new T.Mesh(_cylGeo, mtl); m.renderOrder = 5; grp.add(m); parts.push(m); }
-  const P0 = new V3(), P1 = new V3(), P2 = new V3(), tmp = new V3(), dir = new V3();
+  /* خيط حقيقي: خط 1 بكسل (Line) بنقط كتير + تدلٍّ + اهتزاز بسيط، وشعرة تانية أخف جنبه تدّي إحساس بالسُمك */
+  const N = 18;
+  const mkLine = (op) => {
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(new Float32Array(N * 3), 3));
+    const m = new T.LineBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false });
+    const l = new T.Line(g, m); l.frustumCulled = false; l.renderOrder = 6;
+    return l;
+  };
+  const core = mkLine(opts.op == null ? .95 : opts.op), halo = mkLine(.3);
+  const grp = new T.Group(); grp.add(halo, core);
+  const a = new V3(), b = new V3(), p = new V3(), perp = new V3(), up = new V3(0, 1, 0);
   const o = { m: grp, t: 0, life, kind: 'strand', update(dt) {
-    const a = aFn(), b = bFn(); const L = a.distanceTo(b); if (L < .01) { grp.visible = false; return; } grp.visible = true;
-    if (segs === 1) { const m = parts[0]; m.position.copy(a).lerp(b, .5); m.scale.set(r || .025, L, r || .025); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), b.clone().sub(a).normalize()); return; }
-    const sag = (opts.sag === true ? .10 : opts.sag) * L;
-    P0.copy(a); P2.copy(b); P1.copy(a).lerp(b, .5).setY(a.y * .5 + b.y * .5 - sag);
-    let px = P0.x, py = P0.y, pz = P0.z;
-    for (let i = 0; i < segs; i++) {
-      const u = (i + 1) / segs, iu = 1 - u;
-      tmp.set(iu * iu * P0.x + 2 * iu * u * P1.x + u * u * P2.x, iu * iu * P0.y + 2 * iu * u * P1.y + u * u * P2.y, iu * iu * P0.z + 2 * iu * u * P1.z + u * u * P2.z);
-      dir.set(tmp.x - px, tmp.y - py, tmp.z - pz); const dl = dir.length() || 1;
-      const m = parts[i]; m.position.set((px + tmp.x) / 2, (py + tmp.y) / 2, (pz + tmp.z) / 2);
-      const rr = (r || .025) * (1 - .62 * (i / segs));
-      m.scale.set(rr, dl, rr); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), dir.multiplyScalar(1 / dl));
-      px = tmp.x; py = tmp.y; pz = tmp.z;
+    a.copy(aFn()); b.copy(bFn());
+    const L = a.distanceTo(b);
+    if (L < .01) { grp.visible = false; return; }
+    grp.visible = true;
+    const sag = (opts.sag === true ? .09 : (opts.sag || 0)) * L;
+    const d = b.clone().sub(a).normalize();
+    perp.copy(d).cross(up); if (perp.lengthSq() < 1e-4) perp.set(1, 0, 0); perp.normalize();
+    const pa = core.geometry.attributes.position.array, pb = halo.geometry.attributes.position.array;
+    for (let i = 0; i < N; i++) {
+      const u = i / (N - 1);
+      p.copy(a).lerp(b, u);
+      p.y -= sag * 4 * u * (1 - u);                                  /* تدلٍّ */
+      const w = Math.sin(u * 9 - this.t * 26) * .012 * (opts.wob == null ? 1 : opts.wob) * (1 - u * .5);
+      p.addScaledVector(perp, w);
+      pa[i * 3] = p.x; pa[i * 3 + 1] = p.y; pa[i * 3 + 2] = p.z;
+      pb[i * 3] = p.x + perp.x * .012; pb[i * 3 + 1] = p.y + .012; pb[i * 3 + 2] = p.z + perp.z * .012;
     }
+    core.geometry.attributes.position.needsUpdate = true; halo.geometry.attributes.position.needsUpdate = true;
+    core.geometry.computeBoundingSphere();
+    const k = clamp(1 - this.t / this.life, 0, 1);
+    core.material.opacity = .95 * k; halo.material.opacity = .3 * k;
   } };
   return addObj(S, o);
 }
 /* ------ برق متعرّج بين نقطتين (يتغير شكله كل 0.05ث) ------ */
 function bolt(S, a, b, color, life, r, segs) {
-  segs = segs || 9; const g = new T.Group(); const parts = []; for (let i = 0; i < segs; i++) { const m = new T.Mesh(_cylGeo, mat(color, true, 1)); m.renderOrder = 6; g.add(m); parts.push(m); }
-  const pts = []; const o = { m: g, t: 0, life, kind: 'bolt', acc: 99, update(dt) { o.acc += dt; if (o.acc >= .05) { o.acc = 0; pts.length = 0; pts.push(a.clone()); const d = b.clone().sub(a); const L = d.length(); const n = d.clone().normalize(); const side = new V3(-n.z, 0, n.x).normalize(); for (let i = 1; i < segs; i++) { const p = a.clone().addScaledVector(d, i / segs); const j = (Math.random() - .5) * Math.min(1.4, L * .18); p.addScaledVector(side, j); p.y += (Math.random() - .5) * Math.min(1.1, L * .14); pts.push(p); } pts.push(b.clone()); for (let i = 0; i < segs; i++) { const p0 = pts[i], p1 = pts[i + 1], m = parts[i]; const l = p0.distanceTo(p1); m.position.copy(p0).lerp(p1, .5); m.scale.set(r || .06, l, r || .06); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), p1.clone().sub(p0).normalize()); } } g.traverse(c => { if (c.material) c.material.opacity = clamp(1 - o.t / o.life, 0, 1); }); } };
+  /* ===== برق أزرق متفرّع (كهربا) =====
+     قناة رئيسية بانحرافات متكررة (midpoint displacement) + 3-5 فروع جانبية + هالة،
+     يتغيّر شكله كل 45 مللي ثانية فيبان كأنه كهربا حيّة مش خط ثابت. */
+  const glowCol = color || '#1a3cff', coreCol = '#8ec2ff';
+  const MAXS = 72, grp = new T.Group(), pool = [];
+  const mk = (col, op, add) => { const m = new T.Mesh(_cylGeo, new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false, fog: false, blending: add ? T.AdditiveBlending : T.NormalBlending })); m.renderOrder = 7; m.visible = false; grp.add(m); return m; };
+  for (let i = 0; i < MAXS; i++) pool.push({ core: mk(coreCol, .5, false), glow: mk(glowCol, .5, true) });
+  const light = new T.PointLight(glowCol, 1.1, 13, 2); light.position.copy(b); grp.add(light);
+  const A = a.clone(), B = b.clone();
+  const UP = new V3(0, 1, 0);
+  const o = { m: grp, t: 0, life, kind: 'bolt', acc: 99, update(dt) {
+    o.acc += dt;
+    if (o.acc >= .045) {
+      o.acc = 0;
+      const dir = B.clone().sub(A), L = dir.length() || 1, n = dir.clone().normalize();
+      let side = new V3().crossVectors(n, UP); if (side.lengthSq() < 1e-4) side.set(1, 0, 0); side.normalize();
+      const up2 = new V3().crossVectors(n, side).normalize();
+      const segsList = [];
+      const jag = (p0, p1, depth, amp, out) => {
+        if (depth <= 0) { out.push([p0.clone(), p1.clone()]); return; }
+        const mid = p0.clone().lerp(p1, .5), k = amp * Math.min(1, p1.distanceTo(p0) / Math.max(.6, L));
+        mid.addScaledVector(side, (Math.random() - .5) * k).addScaledVector(up2, (Math.random() - .5) * k).addScaledVector(n, (Math.random() - .5) * k * .25);
+        jag(p0, mid, depth - 1, amp * .58, out); jag(mid, p1, depth - 1, amp * .58, out);
+      };
+      const mainAmp = Math.min(1.5, Math.max(.4, L * .11));
+      jag(A, B, 4, mainAmp, segsList);
+      const NB = 3 + (Math.random() < .5 ? 1 : 2);
+      for (let i = 0; i < NB; i++) {
+        const u = .15 + Math.random() * .7;
+        const from = A.clone().lerp(B, u);
+        const outDir = side.clone().multiplyScalar(Math.random() < .5 ? -1 : 1).addScaledVector(up2, (Math.random() - .7) * .8).addScaledVector(n, (Math.random() - .5) * .4).normalize();
+        const len = L * (.16 + Math.random() * .22);
+        const to = from.clone().addScaledVector(outDir, len);
+        jag(from, to, 3, mainAmp * .7, segsList);
+        if (Math.random() < .5) {
+          const u2 = .3 + Math.random() * .4, f2 = from.clone().lerp(to, u2);
+          const d2 = outDir.clone().addScaledVector(side, (Math.random() - .5) * 1.4).addScaledVector(up2, -.6).normalize();
+          jag(f2, f2.clone().addScaledVector(d2, len * .5), 2, mainAmp * .5, segsList);
+        }
+      }
+      const rr = (r || .08);
+      for (let i = 0; i < pool.length; i++) {
+        const it = pool[i], sgm = segsList[i];
+        if (!sgm) { it.core.visible = false; it.glow.visible = false; continue; }
+        const p0 = sgm[0], p1 = sgm[1], len = p0.distanceTo(p1) || .001;
+        const q = new V3(0, 1, 0), d = p1.clone().sub(p0).normalize();
+        for (const [m, rad] of [[it.core, rr * .30], [it.glow, rr * .85]]) {
+          m.visible = true; m.position.copy(p0).lerp(p1, .5); m.scale.set(rad, len, rad);
+          m.quaternion.setFromUnitVectors(q, d);
+        }
+      }
+      light.intensity = .9 + Math.random() * 1.1;
+    }
+    const k = clamp(1 - o.t / o.life, 0, 1);
+    for (const it of pool) { it.core.material.opacity = .5 * k; it.glow.material.opacity = .5 * k; }
+    light.intensity *= (1 - dt * 6);
+  } };
   return addObj(S, o);
 }
 /* ------ موجة صدمة أرضية + غبار + شقوق ------ */
@@ -2266,14 +2382,14 @@ PH4._hamTick = function (S, dt) {
   if (u >= .46 && !st.hit) { st.hit = 1; try { spawnFx(S, 'flash', st.b.clone(), .35, '#bfe3ff', 1.9); spawnBeam(S, st.b.clone().add(new V3(0, 9, 0)), st.b.clone(), '#dff1ff', .3, .12); } catch (e) { } }
 };
 PH4._thorStorm = function (S, targets) {
-  const th = () => { try { if (window.Sfx && Sfx.play) Sfx.play('thorThunder', .9); else AU.on && PH4._auBurst('boom'); } catch (e) { } };
+  const th = () => { try { AU.on && PH4._auBurst('thunder'); } catch (e) { } try { if (window.Sfx && Sfx.play) Sfx.play('thorThunder', .9); } catch (e) { } };
   (targets || []).slice(0, 8).forEach((e, i) => later(S, i * .09, () => { if (S.state !== 'play') return; const p = e.pos, top = new V3(p.x + (Math.random() - .5) * 1.4, p.y + 15, p.z + (Math.random() - .5) * 1.4), mid = new V3(p.x + (Math.random() - .5) * 1.2, p.y + 7, p.z + (Math.random() - .5) * 1.2), bot = new V3(p.x, S.ground + .2, p.z);
     try {
-      bolt(S, top, mid, '#fff3b0', .34, .13, 9);      /* برق متعرّج حقيقي بدل عمود مستقيم */
-      bolt(S, mid, bot, '#ffe95a', .34, .16, 11);
-      spawnFx(S, 'flash', top.clone(), .16, '#dff1ff', 1.7);   /* وميض في السماء */
-      spawnFx(S, 'flash', bot.clone().setY(bot.y + .9), .34, '#ffe95a', 1.3);
-      slamRing(S, bot.x, S.ground, bot.z, '#ffe95a', 3.0, .45);  /* الضربة على الأرض لا في الهواء */
+      bolt(S, top, mid, '#2f7bff', .42, .22, 12);     /* برق أزرق متفرّع زي الكهربا */
+      bolt(S, mid, bot, '#3f8bff', .42, .26, 14);
+      spawnFx(S, 'flash', top.clone(), .16, '#a8ccff', 1.6);   /* وميض أزرق في السماء */
+      spawnFx(S, 'flash', bot.clone().setY(bot.y + .9), .30, '#7cb8ff', 1.2);
+      slamRing(S, bot.x, S.ground, bot.z, '#6fb6ff', 3.0, .45);  /* الضربة على الأرض لا في الهواء */
       th(); S.cam.shake = Math.max(S.cam.shake, .45);   /* وميض الشاشة يُحذف: كان يتراكم مع كل صاعقة فيبيّض الإطار */
     } catch (er) { } }));
 };
