@@ -27228,40 +27228,13 @@ PH4.cycleMid = () => { const S = PH4.session(); S && cycleMid(S); };
 
 /*THOR*/
 /* ===== مطرقة ثور (mjolnir GLB حقيقي): في اليد اليمنى، تُرمى وتعود عند مهارة «رمية المطرقة»، وصواعق «عاصفة الرعد» ===== */
-const HAM_S = .055, HAM_PIV = new V3(0, 0, 0);   /* المقبض في أصل المجسّم الإجرائي، فمركز الإزاحة صفر */
-let HAM_K = 0;   /* معامل تحجيم المطرقة المحسوب من حجم المجسّم نفسه (٠.٥٢ م) — يُستخدم للمحمولة والمُرمية معًا */
+const HAM_S = .055, HAM_PIV = new V3(0, -5.0, 0);   /* أصل الـGLB الأصلي لمطرقة ثور */
+const HAM_K = HAM_S * 1.5;   /* الـGLB الأصلي بتاع ثور زي ما هو، مكبّر ١.٥× بس */
 let _hamP = null;
-/* ===== Mjolnir: رأس بلوك ضخم بزوايا حادة + مقبض قصير سميك بلفّ جلد + حلقة وشنطة جلد ===== */
-function mjolnirMesh() {
-  const g = new T.Group();
-  const steel = new T.MeshStandardMaterial({ color: '#5e6a77', metalness: .62, roughness: .42 });
-  const edge = new T.MeshStandardMaterial({ color: '#c2ccd8', metalness: .70, roughness: .24 });
-  const leather = new T.MeshStandardMaterial({ color: '#3b2517', roughness: .92, metalness: .05 });
-  const glow = new T.MeshBasicMaterial({ color: '#dcecff' });
-  /* الرأس: بلوك مستطيل + حواف بارزة */
-  const HX = .46, HY = .30, HZ = .27;
-  const head = new T.Mesh(new T.BoxGeometry(HX, HY, HZ), steel); head.position.y = .20; g.add(head);
-  for (const [ax, w, h, d, x, y, z] of [
-    ['x', HX * 1.02, .022, HZ * 1.02, 0, HY / 2, 0],
-    ['x', HX * 1.02, .022, HZ * 1.02, 0, -HY / 2, 0],
-    ['z', .022, HY * 1.02, HZ * 1.02, HX / 2, 0, 0],
-    ['z', .022, HY * 1.02, HZ * 1.02, -HX / 2, 0, 0]
-  ]) { const e = new T.Mesh(new T.BoxGeometry(w, h, d), edge); e.position.set(x, .20 + y, z); g.add(e); }
-  /* نقوش على وش الرأس */
-  for (let i = 0; i < 3; i++) { const r = new T.Mesh(new T.BoxGeometry(.02, .11, .012), glow); r.position.set(-.06 + i * .06, .20, HZ / 2 + .004); g.add(r); }
-  /* المقبض: قصير وسميك */
-  const handle = new T.Mesh(new T.CylinderGeometry(.042, .050, .32, 12), edge); handle.position.y = -.04; g.add(handle);
-  /* لفّ جلد على المقبض */
-  for (let i = 0; i < 6; i++) { const w = new T.Mesh(new T.TorusGeometry(.036, .009, 6, 14), leather); w.rotation.x = PI / 2; w.position.y = -.19 + i * .052; g.add(w); }
-  /* حلقة التعليق + شنطة جلد */
-  const ring = new T.Mesh(new T.TorusGeometry(.032, .009, 6, 14), edge); ring.position.y = -.235; g.add(ring);
-  const strap = new T.Mesh(new T.BoxGeometry(.035, .26, .012), leather); strap.position.set(0, -.34, .01); strap.rotation.x = .18; g.add(strap);
-  return g;
-}
-PH4.mjolnirMesh = mjolnirMesh;
+/* المطرقة = الـGLB الأصلي بتاع ثور (window.__GLB_B64.hammer) — مفيش أي ميش إجرائي */
 function hammerLoad() {
   if (_hamP) return _hamP;
-  _hamP = new Promise(res => { try { return res(mjolnirMesh()); } catch (e) { } try { const G = window.__GLB_B64, b64 = G && G.hammer; if (!b64 || !PH4.parseGLB) return res(null);
+  _hamP = new Promise(res => { try { const G = window.__GLB_B64, b64 = G && G.hammer; if (!b64 || !PH4.parseGLB) return res(null);
     PH4.parseGLB(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer).then(g => { const sc = g.scene; sc.traverse(o => { if (o.isMesh && o.material) { o.frustumCulled = false; const m = o.material; if (m.metalness != null) { m.metalness = Math.min(m.metalness, .55); m.roughness = Math.max(m.roughness == null ? .5 : m.roughness, .38); } m.needsUpdate = true; } }); res(sc); }, () => res(null)); } catch (e) { res(null); } });
   return _hamP;
 }
@@ -27273,10 +27246,9 @@ async function attachHammer(A) {
   const hq = new T.Quaternion(), hq2 = new T.Quaternion(), hs = new V3(), hp = new V3(), fp = new V3();
   hand.matrixWorld.decompose(hp, hq, hs); fp.setFromMatrixPosition(fore.matrixWorld); A.holder.getWorldQuaternion(hq2);
   const ldW = hp.clone().sub(fp).normalize(), ld = ldW.clone().applyQuaternion(hq.clone().invert());
-  const dY = new V3(0, .90, .44).normalize()   /* الرأس لأعلى: حمل بطولي واضح بدل ما الرأس يقع عند الركبة */.applyQuaternion(hq2), fw = new V3(0, 0, 1).applyQuaternion(hq2); fw.addScaledVector(dY, -fw.dot(dY)).normalize();
+  const dY = new V3(0, -.88, .48).normalize().applyQuaternion(hq2), fw = new V3(0, 0, 1).applyQuaternion(hq2); fw.addScaledVector(dY, -fw.dot(dY)).normalize();
   const dZ = new V3().crossVectors(fw, dY).normalize(), M = new T.Matrix4().makeBasis(fw, dY, dZ), qw = new T.Quaternion().setFromRotationMatrix(M);
   const wrap = mkHammer(src); wrap.quaternion.copy(hq.clone().invert().multiply(qw));
-  if (!HAM_K) { try { const bb = new T.Box3().setFromObject(src), sz = new V3(); bb.getSize(sz); const mx = Math.max(sz.x, sz.y, sz.z) || 1; HAM_K = ((A.cfg.h || 2) * .62) / mx; } catch (e) { HAM_K = HAM_S; } }   /* مقياس بطولي */
   const kk = HAM_K / (hs.x || 1);
   wrap.scale.setScalar(kk); wrap.position.copy(ld).multiplyScalar(.055 / (hs.x || 1));
   hand.add(wrap); A.__ham = { wrap, src, hand };
