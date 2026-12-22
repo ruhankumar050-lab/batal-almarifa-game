@@ -93,16 +93,82 @@
     PH4.start({ map: s.map, hero: s.hero, mid: s.mid || 0, cam: s.cam, rows: rows.filter(r => r && r.type === 'mcq' && Array.isArray(r.options) && r.options.length >= 2), onExit: res => { root && root.classList.remove('v3-hidden'); app.screen = 'adv-hub'; app.notice = res ? (res.win ? 'انتصرت في المغامرة! الدقة ' + res.acc + '%.' : 'انتهت الجولة. الدقة ' + res.acc + '%.') : ''; try { c.render(); } catch (e) { } window.scrollTo(0, 0); } }).then(S => { if (S && S.state === 'failed') { root && root.classList.remove('v3-hidden'); } });
   }
 
-  const oR = UI.render; UI.render = function (screen) { if (screen === 'adv-hub') { renderAdv(); return true; } return oR ? oR.apply(this, arguments) : false; };
+  /* ===== شاشة إعداد النزال (المصارعة الرومانية) — لا قتال قبل الاختيار ===== */
+  const DUEL_DIFFS = [
+    ['easy', 'سهل', 'صحتك وطاقتك عالية · الخصم أضعف منك · بيستخدم جزء من قدراته'],
+    ['medium', 'متوسط', 'الخصم بيستخدم ٧٠٪ من قدراته'],
+    ['hard', 'صعب', 'الخصم بيستخدم كل قدراته']];
+  const DUEL_FOES = ['superman', 'venom', 'hulk', 'thanos', 'goblin', 'ironman', 'flash', 'batman'];
+  const duelCfg = () => { const a = C().app; return a.duelCfg || (a.duelCfg = { diff: null, hero: null, team: null, mates: [], count: null }); };
+  function duelCSS() {
+    if (document.getElementById('duel-css')) return;
+    const s = document.createElement('style'); s.id = 'duel-css';
+    s.textContent = `.duel-wrap{max-width:760px;margin:0 auto;padding:0 10px 26px}` +
+      `.duel-step{background:linear-gradient(160deg,rgba(20,30,64,.92),rgba(36,24,66,.9));border:1px solid rgba(160,190,255,.25);border-radius:18px;padding:12px;margin:12px 0}` +
+      `.duel-step h3{margin:0 0 9px;font-size:17px;color:#ffd166;display:flex;gap:8px;align-items:center}` +
+      `.duel-step h3 i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#ffd166;color:#201400;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}` +
+      `.duel-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px}` +
+      `.duel-opt{min-height:58px;padding:8px 10px;border-radius:14px;border:1.5px solid rgba(160,190,255,.35);background:rgba(14,20,40,.75);color:#eaf0ff;font:inherit;font-size:14px;font-weight:800;cursor:pointer;text-align:center;line-height:1.35;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}` +
+      `.duel-opt small{font-size:11px;font-weight:500;opacity:.78;line-height:1.35}` +
+      `.duel-opt.on{border-color:#ffd166;background:linear-gradient(135deg,#ffd166,#ff9f5b);color:#201400}` +
+      `.duel-opt.on small{opacity:.85;color:#201400}` +
+      `.duel-hero{min-height:64px;font-size:13px}.duel-hero b{font-size:14px}` +
+      `.duel-start{width:100%;min-height:58px;margin-top:14px;border-radius:16px;border:0;font:inherit;font-size:19px;font-weight:900;background:linear-gradient(135deg,#3ee08f,#8cf56b);color:#06210f;cursor:pointer;padding:8px}` +
+      `.duel-start[disabled]{background:#2b3350;color:#9aa5c4;cursor:not-allowed;font-size:15px;font-weight:700}` +
+      `.duel-hint{margin:8px 0 0;font-size:13px;color:#ffb86b;text-align:center}` +
+      `@media (max-width:420px){.duel-opts{grid-template-columns:repeat(2,1fr)}.duel-step{padding:10px;border-radius:16px}.duel-step h3{font-size:16px}.duel-opt{min-height:56px;font-size:13.5px}}`;
+    document.head.appendChild(s);
+  }
+  function renderDuelSetup() {
+    const c = C(), app = c.app; if (!c.requireProfile()) return;
+    duelCSS();
+    const cfg = duelCfg(), hs = heroes();
+    if (cfg.hero && !hs.includes(cfg.hero)) cfg.hero = null;
+    const missing = [];
+    if (!cfg.diff) missing.push('الصعوبة');
+    if (!cfg.hero) missing.push('بطلّك');
+    if (!cfg.team) missing.push('لوحدك ولا مع فريق');
+    if (cfg.team === 'team' && !cfg.mates.length) missing.push('مين معاك');
+    if (!cfg.count) missing.push('عدد الخصوم');
+    const opt = (action, id, label, sub, on) => `<button class="duel-opt${on ? ' on' : ''}" type="button" data-action="${action}" data-id="${id}">${label}${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
+    const heroBtn = k => `<button class="duel-opt duel-hero${cfg.hero === k ? ' on' : ''}" type="button" data-action="duel-hero" data-id="${k}"><b>${esc((PH4.HERO[k] || {}).n || k)}</b></button>`;
+    const mateBtn = k => `<button class="duel-opt duel-hero${cfg.mates.includes(k) ? ' on' : ''}" type="button" data-action="duel-mate" data-id="${k}"><b>${esc((PH4.HERO[k] || {}).n || k)}</b></button>`;
+    const ready = !missing.length;
+    const sum = ready ? `<p class="duel-hint" style="color:#8cf56b">جاهز — ${DUEL_DIFFS.find(d => d[0] === cfg.diff)[1]} · ${esc((PH4.HERO[cfg.hero] || {}).n || '')} · ${cfg.team === 'team' ? 'مع فريق (' + cfg.mates.length + ')' : 'لوحدك'} · ${cfg.count === 'seq' ? 'واحد واحد' : cfg.count + ' خصوم'}</p>` : '';
+    c.content(c.backBar('المصارعة الرومانية') + `<main class="page-wrap"><div class="duel-wrap">
+<div class="section-intro"><span class="kicker">إعداد النزال</span><h1>المصارعة الرومانية</h1><p>اختار كل حاجة الأول — القتال مش هيبدأ قبل كده.</p></div>
+<div class="duel-step"><h3><i>١</i> الصعوبة</h3><div class="duel-opts">${DUEL_DIFFS.map(d => opt('duel-diff', d[0], d[1], d[2], cfg.diff === d[0])).join('')}</div></div>
+<div class="duel-step"><h3><i>٢</i> بطلّك</h3><div class="duel-opts">${hs.map(heroBtn).join('')}</div></div>
+<div class="duel-step"><h3><i>٣</i> لوحدك ولا مع فريق</h3><div class="duel-opts">${opt('duel-team', 'solo', 'لوحدي', 'أنت ضد الخصوم', cfg.team === 'solo')}${opt('duel-team', 'team', 'مع فريق', 'زملاء يقاتلوا معاك', cfg.team === 'team')}</div>${cfg.team === 'team' ? `<p style="margin:10px 0 6px;font-size:13px;color:#c9d3ea">اختار مين يقاتل معاك (لحد ٢):</p><div class="duel-opts">${hs.filter(k => k !== cfg.hero).map(mateBtn).join('')}</div>` : ''}</div>
+<div class="duel-step"><h3><i>٤</i> عدد الخصوم</h3><div class="duel-opts">${[1, 2, 3, 4, 5].map(n => opt('duel-count', String(n), n + ' خصم', n === 1 ? 'واحد' : 'في نفس الوقت', cfg.count === n)).join('')}${opt('duel-count', 'seq', 'واحد واحد', 'يتوالوا', cfg.count === 'seq')}</div></div>
+<button class="duel-start" id="duelStart" type="button" data-action="duel-start" ${ready ? '' : 'disabled'}>${ready ? 'ابدأ النزال 🔥' : 'اختار: ' + missing.join(' · ')}</button>
+${sum}</div></main>`);
+  }
+  function launchDuel() {
+    const c = C(), app = c.app, cfg = duelCfg();
+    if (!cfg.diff || !cfg.hero || !cfg.team || !cfg.count || (cfg.team === 'team' && !cfg.mates.length)) return false;
+    const pool = DUEL_FOES.filter(k => hasGLB(k) && k !== cfg.hero);
+    const n = cfg.count === 'seq' ? 5 : cfg.count;
+    const enemies = []; for (let i = 0; i < n; i++) enemies.push(pool[i % pool.length]);
+    const root = document.getElementById('v3-app'); root && root.classList.add('v3-hidden');
+    PH4.start({ map: 'arena', hero: cfg.hero, cam: 'shoulder', rows: [], duel: { enemies, difficulty: cfg.diff, sequential: cfg.count === 'seq', mates: cfg.team === 'team' ? cfg.mates.slice() : [] }, onExit: res => { root && root.classList.remove('v3-hidden'); app.screen = 'duel-setup'; app.notice = res ? (res.win ? 'كسبت النزال!' : 'خسرت النزال — جرّب تاني.') : ''; try { c.render(); } catch (e) { } window.scrollTo(0, 0); } });
+    return true;
+  }
+  const oR = UI.render; UI.render = function (screen) { if (screen === 'duel-setup') { renderDuelSetup(); return true; } if (screen === 'adv-hub') { renderAdv(); return true; } return oR ? oR.apply(this, arguments) : false; };
   const oA = UI.action; UI.action = function (a, t) {
     const c = C(), app = c && c.app;
     switch (a) {
-      case 'hub-duel': if (!c.requireProfile()) return true; {
-        const hero = (app.hubPreset && app.hubPreset.hero) || 'thor';
-        const duelRoot = document.getElementById('v3-app'); duelRoot && duelRoot.classList.add('v3-hidden');   /* نخفي واجهة القوائم زي launch() بالظبط */
-        PH4.start({ map: 'arena', hero, cam: 'shoulder', rows: [], duel: { enemy: (app.duelEnemy || 'superman'), difficulty: (app.duelDiff || 'medium') }, onExit: res => { duelRoot && duelRoot.classList.remove('v3-hidden'); app.notice = res ? (res.win ? 'كسبت النزال!' : 'خسرت النزال — جرّب تاني.') : ''; try { c.render(); } catch (e) { } window.scrollTo(0, 0); } });
+      case 'hub-duel': if (!c.requireProfile()) return true; {   /* مفيش قتال قبل الاختيار: نفتح شاشة الإعداد بإعدادات فاضية */
+        app.duelCfg = { diff: null, hero: null, team: null, mates: [], count: null };
+        app.screen = 'duel-setup'; app.stack = ['hub']; renderDuelSetup(); window.scrollTo(0, 0);
         return true;
       }
+      case 'duel-diff': duelCfg().diff = t.dataset.id; renderDuelSetup(); return true;
+      case 'duel-hero': { const g = duelCfg(); g.hero = t.dataset.id; g.mates = (g.mates || []).filter(k => k !== g.hero); renderDuelSetup(); return true; }
+      case 'duel-team': { const g = duelCfg(); g.team = t.dataset.id; if (g.team === 'solo') g.mates = []; renderDuelSetup(); return true; }
+      case 'duel-mate': { const g = duelCfg(), k = t.dataset.id; g.mates = g.mates || []; if (g.mates.includes(k)) g.mates = g.mates.filter(x => x !== k); else if (g.mates.length < 2) g.mates.push(k); renderDuelSetup(); return true; }
+      case 'duel-count': { const g = duelCfg(); g.count = t.dataset.id === 'seq' ? 'seq' : +t.dataset.id; renderDuelSetup(); return true; }
+      case 'duel-start': launchDuel(); return true;
       case 'hub-adv': if (!c.requireProfile()) return true; app.hubPreset = { mode: 'adv' }; app.advScope = false; app.screen = 'adv-hub'; app.stack = ['hub']; renderAdv(); return true;
       case 'adv-map': st().map = t.dataset.id; renderAdv(); return true;
       case 'adv-cam': st().cam = t.dataset.id; renderAdv(); return true;

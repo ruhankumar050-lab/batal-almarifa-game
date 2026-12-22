@@ -109,20 +109,30 @@
     if (DU) {
       const keys = (DU.enemies && DU.enemies.length) ? DU.enemies : [DU.enemy || 'superman'];
       const diff = DU.difficulty || 'medium';
-      const hpBy = { easy: 320, medium: 480, hard: 620 }; const HPX = DU.hp || 0;
-      for (let i = 0; i < keys.length; i++) {
-        const k = keys[i]; let A = null;
-        try { A = await PH4.loadHero(k); } catch (er) { A = null; }
-        if (!A) { try { A = PH4.makePuppet({ h: 1.9, shirt: '#2b2b3a', pants: '#1c1c26', skin: '#d8b08a' }); } catch (er) { } }
-        const e = makeEnemy(S, 'duelist', 0, 4.4 - i * 2.2, null, A);
-        e.duel = { key: k, difficulty: diff, useMid: true, useUlt: diff !== 'easy', col: '#ff5a4a' };
-        e.boss = false; e.state = 'combat'; e.active = true; e.detect = 60; e.aggro = 60;
-        e.D = Object.assign({}, e.D, { hp: HPX || hpBy[diff] || 480, dmg: diff === 'hard' ? 18 : 14, kind: 'melee', range: 2.3, atkCd: .7, windup: .32, detect: 60 });
-        e.hp = e.hpMax = e.D.hp; e.duelStats = { dodges: 0, hits: 0, abilities: [] }; e.energy = 55;
-        redEye(e);
-        S.enemies.push(e);
+      const HPX = DU.hp || 0;
+      /* الصعوبة: سهل = اللاعب أقوى والخصم أضعف وبيستخدم جزء من قدراته · متوسط = ٧٠٪ · صعب = كل القدرات */
+      const TUNE = ({ easy: { hp: 200, dmg: 11, en: 200, php: 320, abil: .35, ult: false },
+        medium: { hp: 480, dmg: 14, en: 120, php: 220, abil: .70, ult: true },
+        hard: { hp: 620, dmg: 18, en: 100, php: 220, abil: 1, ult: true } })[diff] || { hp: 480, dmg: 14, en: 120, php: 220, abil: .7, ult: true };
+      if (HPX) TUNE.hp = HPX;
+      S.duelDiff = diff; S.duelTune = TUNE;
+      const seq = !!DU.sequential;
+      S.duelQueue = seq ? keys.slice(1) : [];
+      const now = seq ? keys.slice(0, 1) : keys;
+      for (let i = 0; i < now.length; i++) await spawnDuelEnemy(S, now[i], i, TUNE);
+      /* زملاء الفريق: أبطال بيقاتلوا معاك */
+      S.mates = [];
+      for (const k of (DU.mates || [])) {
+        if (k === (S.opts && S.opts.hero)) continue;
+        let A = null; try { A = await PH4.loadHero(k); } catch (er) { A = null; }
+        if (!A) continue;
+        const a = (S.mates.length + 1) * (Math.PI * 2 / 3) + .6;
+        A.holder.position.set(Math.sin(a) * 3.1, S.ground, Math.cos(a) * 3.1);
+        A.holder.rotation.y = Math.atan2(-A.holder.position.x, -A.holder.position.z);
+        S.scene.add(A.holder);
+        S.mates.push({ key: k, A, pos: A.holder.position, yaw: A.holder.rotation.y, atkCd: .6 + Math.random(), strikeT: -1, hitDone: 0 });
       }
-      if (S.hero) { if (diff === 'easy') { S.hero.en = S.hero.enMax = 160; } else if (diff === 'hard') { S.hero.en = S.hero.enMax = 100; } }
+      if (S.hero) { S.hero.enMax = TUNE.en || 100; S.hero.en = S.hero.enMax; S.hero.hpMax = TUNE.php || S.hero.hpMax; S.hero.hp = S.hero.hpMax; }
       S.duelOn = true;
       return;
     }
@@ -1087,7 +1097,9 @@ bool _bvhIntersectFirstHit(
     H.A.p.act = null; floatText(S, 'سقطت!', 'info'); S.cam.shake = Math.max(S.cam.shake, .8);
   }
   function killEnemy(S, e) {
-    S.score.def++; const c = e.cluster; if (c && c.enemies.every(x => x.hp <= 0)) { c.done = true; flashMsg(S, '✔ تم تأمين: ' + c.name); }
+    S.score.def++;
+    if (S.duelOn && S.duelQueue && S.duelQueue.length) { const nx = S.duelQueue.shift(); try { flashMsg(S, 'خصم جديد داخل الحلبة!'); } catch (er) { } later(S, 1.1, () => { if (S.state === 'play' || S.state === 'end') { try { spawnDuelEnemy(S, nx, 0, S.duelTune); } catch (er) { } } }); }   /* واحد واحد: الخصم اللي بعده */
+    const c = e.cluster; if (c && c.enemies.every(x => x.hp <= 0)) { c.done = true; flashMsg(S, '✔ تم تأمين: ' + c.name); }
     if (e.boss) { if (e._fin) return; e._fin = 1; let d = 0; try { d = (PH4.gore && PH4.gore.finisher(S, e)) || 0; } catch (er) { } if (d > 0) { S.finishing = true; later(S, d + .3, () => endGame(S, true)); } else endGame(S, true); return; }
     checkBoss(S);
   }
@@ -1522,6 +1534,47 @@ bool _bvhIntersectFirstHit(
       g.position.set(0, .1, .14); g.renderOrder = 12; head.add(g); e.redEye = g;
     } catch (er) { }
   }
+  /* خصم مصارعة واحد بإعدادات الصعوبة (يستخدم كمان للخصوم اللي بيتوالوا) */
+  async function spawnDuelEnemy(S, k, i, TUNE) {
+    TUNE = TUNE || S.duelTune || {};
+    let A = null; try { A = await PH4.loadHero(k); } catch (er) { A = null; }
+    if (!A) { try { A = PH4.makePuppet({ h: 1.9, shirt: '#2b2b3a', pants: '#1c1c26', skin: '#d8b08a' }); } catch (er) { } }
+    const e = makeEnemy(S, 'duelist', 0, 4.4 - (i || 0) * 2.2, null, A);
+    e.duel = { key: k, difficulty: S.duelDiff || 'medium', useMid: true, useUlt: TUNE.ult !== false, abilityPct: TUNE.abil == null ? 1 : TUNE.abil, col: '#ff5a4a' };
+    e.boss = false; e.state = 'combat'; e.active = true; e.detect = 60; e.aggro = 60;
+    e.D = Object.assign({}, e.D, { hp: TUNE.hp || 480, dmg: TUNE.dmg || 14, kind: 'melee', range: 2.3, atkCd: .7, windup: .32, detect: 60 });
+    e.hp = e.hpMax = e.D.hp; e.duelStats = { dodges: 0, hits: 0, abilities: [] }; e.energy = 55;
+    redEye(e); S.enemies.push(e);
+    return e;
+  }
+  /* زملاء الفريق: ذكاء بسيط — يقربوا من أقرب خصم ويضربوه */
+  function updateMates(S, dt) {
+    const ms = S.mates; if (!ms || !ms.length || S.state !== 'play') return;
+    for (const m of ms) {
+      const p = m.A.p;
+      let t = null, bd = 1e9;
+      for (const e of (S.enemies || [])) { if (!e.active || e.hp <= 0 || !e.A.holder.visible) continue; const d = Math.hypot(e.pos.x - m.pos.x, e.pos.z - m.pos.z); if (d < bd) { bd = d; t = e; } }
+      if (!t) { p.spd = 0; try { PH4.applyPose(m.A); } catch (er) { } continue; }
+      m.yaw = Math.atan2(t.pos.x - m.pos.x, t.pos.z - m.pos.z);
+      m.A.holder.rotation.y = m.yaw;
+      if (bd > 2.05) {
+        const v = 3.1; m.pos.x += Math.sin(m.yaw) * v * dt; m.pos.z += Math.cos(m.yaw) * v * dt;
+        p.spd = 1; p.ph = (p.ph || 0) + dt * 9;
+      } else {
+        p.spd = 0;
+        if (m.strikeT > 0) {
+          m.strikeT -= dt; p.actT = clamp(1 - m.strikeT / .5, 0, 1);
+          if (m.strikeT < .22 && !m.hitDone) { m.hitDone = 1; try { damageEnemy(S, t, 62 + Math.round(Math.random() * 26), { knock: 1.0, shake: .25, size: .5, hitstop: .04, hitPart: 'chest', sound: 'punch', tier: 'strike' }); } catch (er) { } }
+        } else {
+          m.atkCd = (m.atkCd || 0) - dt;
+          if (m.atkCd <= 0) { m.atkCd = 1.4 + Math.random() * .7; m.strikeT = .5; m.hitDone = 0; p.act = Math.random() < .5 ? 'punch' : 'kick'; p.actT = 0; }
+          else p.act = null;
+        }
+      }
+      try { PH4.applyPose(m.A); } catch (er) { }
+    }
+  }
+  PH4._updateMates = updateMates;
   /* ===== ذكاء خصم المصارعة: يقرب، يحافظ على المدى، يتفادى الـwindup، يهجم بعد ضربة البطل، يستخدم قدراته ===== */
   function duelAI(S, e, dt, H, dx, dz, dist, frozen, p) {
     if (frozen) return 0;
@@ -1560,8 +1613,9 @@ bool _bvhIntersectFirstHit(
     if (e.atkCd <= 0 && exposed && dist < 2.75) { e.mv = Math.random() < .5 ? 'jab' : 'stab'; e.windup = (e.D.windup || .32); e.atkCd = 999; st.st = (st.st||0)+1; return spd; }
     e.atkCd -= dt;
     /* القدرات على الكولداون */
-    if (D.useUlt && S.t > (e.ultCd || 0) && dist < 5.6 && e.energy >= 70) { e.ultCd = S.t + 13; e.energy -= 70; duelAbility(S, e, 'ult'); st.abilities.push('ult'); }
-    else if (D.useMid && S.t > (e.midCd || 0) && dist < 4.4 && e.energy >= 30) { e.midCd = S.t + 6.5; e.energy -= 30; duelAbility(S, e, 'mid'); st.abilities.push('mid'); }
+    const ap = D.abilityPct == null ? 1 : D.abilityPct;   /* نسبة استخدام القدرات حسب الصعوبة */
+    if (D.useUlt && Math.random() < ap && S.t > (e.ultCd || 0) && dist < 5.6 && e.energy >= 70) { e.ultCd = S.t + 13; e.energy -= 70; duelAbility(S, e, 'ult'); st.abilities.push('ult'); }
+    else if (D.useMid && Math.random() < ap && S.t > (e.midCd || 0) && dist < 4.4 && e.energy >= 30) { e.midCd = S.t + 6.5; e.energy -= 30; duelAbility(S, e, 'mid'); st.abilities.push('mid'); }
     return spd;
   }
   function duelAbility(S, e, which) {
@@ -1826,7 +1880,7 @@ bool _bvhIntersectFirstHit(
     S.Q.keep = true; S.Q.done = true; S.hold = 2.2;
   }
   function checkBoss(S) {
-    if (S.duelOn) { if (S.enemies.every(e => e.hp <= 0)) endGame(S, true); return; }
+    if (S.duelOn) { if (S.enemies.every(e => e.hp <= 0) && !(S.duelQueue && S.duelQueue.length)) endGame(S, true); return; }
     if (S.bossOn) return; if (S.clusters.every(c => c.enemies.every(x => x.hp <= 0))) {
       S.bossOn = true; const b = S.boss; b.A.holder.visible = true; b.active = true; const M = S.map, ezb = M.entry ? M.entry[1] : -44; b.A.holder.position.set(0, S.ground, ezb); b.pos = b.A.holder.position; b.walkTo = new V3(0, S.ground, ezb + (M.walk || 25) * .8); flashMsg(S, S.map.story.bossIn); S.bossWalk = true; AU.on && PH4._auBurst('boom'); hudObj(S);
     }
@@ -1974,7 +2028,7 @@ ${weak.length ? '<p>دروس تحتاج مراجعة: ' + weak.map(([k, v]) => e
     if (!silent && S.opts.onExit) { try { S.opts.onExit(S.result || null); } catch (e) { } }
   };
   /* ربط مشي الجوكر داخل حلقة اللعب */
-  const _pf = playFrame; playFrame = function (S, dt) { bossWalkUpdate(S, dt); if (S.hero.hp <= 0 && S.state === 'play') { S.dying = (S.dying || 0) + dt; const CK = PH4.clipsOn && window.__PH4_CLIPS; S.hero.A.p.dead = CK ? clamp(S.dying / 2.2, 0, 1) : sstep(S.dying / .8); S.hero.A.p.spd = 0; PH4.applyPose(S.hero.A); if (S.dying > (CK ? 3.2 : 1.6)) endGame(S, false); return; } _pf(S, dt); };
+  const _pf = playFrame; playFrame = function (S, dt) { bossWalkUpdate(S, dt); try { PH4._updateMates && PH4._updateMates(S, dt); } catch (e) { } if (S.hero.hp <= 0 && S.state === 'play') { S.dying = (S.dying || 0) + dt; const CK = PH4.clipsOn && window.__PH4_CLIPS; S.hero.A.p.dead = CK ? clamp(S.dying / 2.2, 0, 1) : sstep(S.dying / .8); S.hero.A.p.spd = 0; PH4.applyPose(S.hero.A); if (S.dying > (CK ? 3.2 : 1.6)) endGame(S, false); return; } _pf(S, dt); };
 
 /* =====================================================================
    نظام المهارات الفريدة لكل بطل (PH4 Skills) — يُدمج داخل وحدة القتال
