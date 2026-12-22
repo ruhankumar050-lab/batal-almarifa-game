@@ -1134,7 +1134,7 @@ bool _bvhIntersectFirstHit(
     H.pend.t += dt; if (H.pend.t >= H.pend.at) { const P = H.pend; H.pend = null; try { P.fn(); } catch (e) { console.warn('pending fail', e); } }
   }
 
-  const FIST_SKIP = { superman: 1 };
+  const FIST_SKIP = { superman: 1, hulk: 1 };   /* هالك: ضربة واحدة ثقيلة بذراعين من فوق بدل سلسلة ٤ لكمات بتندفعه لجوه الهوا */
   const FIST_SEQ = [
     { act: 'fjab', nm: '👊 لكمة الاندفاع الخاطفة', base: 80, reach: 2.1, hitAt: .16, cd: .38, dur: .34, knock: 1.6 },
     { act: 'fcross', nm: '👊 كروس الخطوة الأمامية', base: 100, reach: 2.4, hitAt: .24, cd: .5, dur: .46, knock: 2.4 },
@@ -1181,7 +1181,8 @@ bool _bvhIntersectFirstHit(
     if (kind === 'punch' && !FIST_SKIP[heroKey(S)]) { if (S.t - (H.fistLast || -9) > 1.6) H.fistN = 0; fv = (SWORD_SEQ[heroKey(S)] || (PH4.clipsOn && window.__PH4_CLIPS && PH4.clipInfo && PH4.clipInfo.SETS[PH4.clipInfo.HEROSET[heroKey(S)]] && PH4.clipInfo.SETS[PH4.clipInfo.HEROSET[heroKey(S)]].fjab ? CLIP_FIST_SEQ : FIST_SEQ))[(H.fistN || 0) % 4]; H.fistN = ((H.fistN || 0) + 1) % 4; H.fistLast = S.t; try { flashMsg(S, fv.nm); } catch (e) { } }
     const dd = fv ? { base: fv.base, reach: fv.reach, hitAt: fv.hitAt, cd: fv.cd, dur: fv.dur } : def;
     const p = H.A.p; p.act = kind === 'kick' ? 'kick' : (fv ? fv.act : 'punch'); p.hand = (kind === 'punch' && BAL.punchHand[heroKey(S)]) || null; H.strikeT = 0; H.strikeDur = dd.dur; H.atkLockT = S.t + dd.cd;
-    H.vel.x += Math.sin(H.yaw) * 3.0; H.vel.z += Math.cos(H.yaw) * 3.0;
+    const push = heroKey(S) === 'hulk' ? 1.0 : 3.0;   /* هالك تقيل: مفيش اندفاع زيادة يعدّيه من الهدف فيضرب الهوا */
+    H.vel.x += Math.sin(H.yaw) * push; H.vel.z += Math.cos(H.yaw) * push;
     AU.on && PH4._auBurst('whoosh'); heroVoice(S, 'effort', .8);
     if (fv && fv.lunge) { H.vel.x += Math.sin(H.yaw) * fv.lunge; H.vel.z += Math.cos(H.yaw) * fv.lunge; }   /* اندفاعة خطوة مع الضربة تعطي وزنًا */
     startPending(S, dd.hitAt, () => {                                /* لحظة التلامس: أعد فحص الهدف */

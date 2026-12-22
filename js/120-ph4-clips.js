@@ -22,12 +22,12 @@
     goblin:  { n: 'جرين جوبلين', fam: 'trey', h: 1.9, sp: 7, jump: 8.5, mv: 'fly', mvN: 'طيران الشراع', ico: '🎃', fly: 9, maxH: 14, atk: 'blast' },
     thanos:  { n: 'ثانوس', fam: 'ue', h: 3.0, sp: 6, jump: 11, mv: 'leap', mvN: 'وثبة ثقيلة', ico: '🟣', atk: 'smash' },
     salah:   { n: 'صلاح الدين', fam: 'ue', h: 1.82, sp: 7.5, jump: 8.5, mv: 'dash', mvN: 'اندفاع', ico: '🗡', atk: 'slash' },
-    mehmed:  { n: 'محمد الفاتح', fam: 'ue', h: 2.0, sp: 6.8, jump: 8.5, mv: 'dash', mvN: 'اندفاع', ico: '🛡', atk: 'slash' },
+    mehmed:  { n: 'محمد الفاتح', fam: 'ue', h: 2.0, sp: 1.35, jump: 7.0, mv: 'dash', mvN: 'اندفاع', ico: '🛡', atk: 'slash' },   /* مشي بشري (~٢.٦ م/ث) مش جري زي فلاش */
     joker:   { n: 'الجوكر', fam: 'ue', h: 1.82, sp: 6, jump: 8, mv: 'none', ico: '🃏', atk: 'shoot' }
   };
   /* أسلوب مشي/جري خاص بكل بطل (لا يوجد جري واحد مشترك): stride طول الخطوة، lean ميل الجذع، arm/armL/armR تأرجح الذراعين، bob ارتجاج الجسم، elb ثني المرفق */
   const GAIT_STYLE = {
-    mehmed: { stride: 1.08, lean: .14, arm: 1.0, armR: .95, armL: 1.0, bob: .75, elb: .85, lat: .42 },   /* خطوة واسعة طبيعية بعمود فقري مستقيم */
+    mehmed: { stride: .78, lean: .14, arm: 1.0, armR: .95, armL: 1.0, bob: .75, elb: .85, lat: .42 },   /* خطوة واسعة طبيعية بعمود فقري مستقيم */
     salah:  { stride: 1.06, lean: .6, arm: .85, armR: .4, armL: .55, bob: .7, elb: .8 },     /* محارب بسيف ودرع: كتفان ثابتان */
     hulk:   { stride: .92, lean: .9, arm: 1.15, bob: 2.4, elb: .9 },                         /* خطى ثقيلة وارتجاج واضح */
     flash:  { stride: 1.18, lean: 1.7, arm: 1.5, bob: .8, elb: 1.15 },                       /* وضعية انطلاق منحنية */
@@ -533,7 +533,7 @@
     }
     pos.needsUpdate = true; try { mesh.geometry.computeVertexNormals(); } catch (e) { }
     const lw = wpos(B.L.thigh).distanceTo(wpos(B.L.calf)) + wpos(B.L.calf).distanceTo(wpos(B.L.foot));
-    const rT = lw * .082, rS = lw * .060, rK = rT * 1.08;
+    const rT = lw * .088, rS = lw * .074, rK = rT * .96;   /* الفخذ والساق بنفس السماكة تقريبًا، والركبة مفصل طبيعي مش كورة بارزة */
     const matSkin = new T.MeshStandardMaterial({ color: '#2a2e38', roughness: .88, metalness: .04 });
     const matBoot = new T.MeshStandardMaterial({ color: '#3b2a1d', roughness: .78, metalness: .06 });
     const parts = [];
@@ -552,11 +552,11 @@
       seg(o.thigh, o.thigh, o.calf, rT, rT * .88, matSkin);
       const kw = wpos(o.calf);
       const kn = new T.Mesh(new T.SphereGeometry(rK, 14, 10), matSkin);
-      kn.position.copy(kw); kn.scale.set(1, .92, 1.05); kn.frustumCulled = false; o.calf.attach(kn); parts.push(kn);
+      kn.position.copy(kw); kn.scale.set(1, .72, 1.02); kn.frustumCulled = false; o.calf.attach(kn); parts.push(kn);
       seg(o.calf, o.calf, o.foot, rS, rS * .82, matSkin);
       const aw = wpos(o.foot), tw = o.toe ? wpos(o.toe) : aw.clone().add(new V3(0, -.02, .16));
-      const ft = new T.Mesh(new T.BoxGeometry(rS * 2.0, rS * 1.5, Math.max(.12, aw.distanceTo(tw) * 1.5)), matBoot);
-      ft.position.copy(aw).lerp(tw, .35); ft.quaternion.setFromUnitVectors(new V3(0, 0, 1), tw.clone().sub(aw).normalize());
+      const ft = new T.Mesh(new T.BoxGeometry(rS * 2.4, rS * 1.6, Math.max(.22, aw.distanceTo(tw) * 1.9)), matBoot);
+      ft.position.copy(aw).lerp(tw, .40); ft.quaternion.setFromUnitVectors(new V3(0, 0, 1), tw.clone().sub(aw).normalize());
       ft.frustumCulled = false; o.foot.attach(ft); parts.push(ft);
     }
     A.lower = parts;
