@@ -2865,7 +2865,7 @@ body.core-duel-active #ultbtn{display:none!important}
 <script type="text/plain" id="batal-map-arena" data-src="assets/maps/arena.glb"></script>
 <script data-defer="js/120-ph4-clips.js" data-defer-size="242218"></script>
 <script data-defer="js/121-ph4-world.js" data-defer-size="40385"></script>
-<script data-defer="js/122-ph4-session.js" data-defer-size="729504"></script>
+<script data-defer="js/122-ph4-session.js" data-defer-size="729609"></script>
 <script data-defer="js/123-ph4-menu-bridge.js" data-defer-size="25572"></script>
 <script data-defer="js/124-ph4-arena.js" data-defer-size="28535"></script>
 <script data-defer="js/130-net.js" data-defer-size="17632"></script>
@@ -2920,6 +2920,13 @@ body.core-duel-active #ultbtn{display:none!important}
   var splash=document.getElementById('boot-splash'), fill=document.getElementById('boot-fill'), pct=document.getElementById('boot-pct');
   var all=[].slice.call(document.querySelectorAll('script[data-defer]'));
   var resolveReady; window.__deferredReady=new Promise(function(r){resolveReady=r;});
+  // assets a complete first fight needs (arena + default hero + default foe)
+  var PRE=[['assets/maps/stadium.glb',745164],['assets/models/spider.glb',1024072],['assets/models/superman.glb',837292]];
+  // everything else a player can reach from the setup screen: fetched silently, no UI
+  var BG=['assets/models/goblin.glb','assets/models/hulk.glb','assets/models/venom.glb','assets/models/flash.glb',
+          'assets/models/batman.glb','assets/models/thanos.glb','assets/models/ironman.glb','assets/models/salah.glb',
+          'assets/models/mehmed.glb','assets/models/arab1.glb','assets/models/arab2.glb','assets/models/barb.glb',
+          'assets/models/joker.glb','assets/models/horse.glb','assets/maps/arena.glb','assets/maps/geonosis.glb'];
   function tierOf(src){
     if(/(data\/q\/p4|010-question-bank|030-phase3|040-phase3)\.js$/.test(src)) return 1;
     if(/(09[0-8]-voice|130-net|140-upgrades|150-online)\.js$/.test(src)) return 3;
@@ -2927,15 +2934,13 @@ body.core-duel-active #ultbtn{display:none!important}
   }
   var t1=[],t2=[],t3=[];
   all.forEach(function(el){ var k=tierOf(el.getAttribute('data-defer')); (k===1?t1:k===2?t2:t3).push(el); });
-  var t1Bytes=t1.reduce(function(a,el){return a+(+(el.getAttribute('data-defer-size')||0));},0);
-  var t23Bytes=t2.concat(t3).reduce(function(a,el){return a+(+(el.getAttribute('data-defer-size')||0));},0);
-  var got1=0, got2=0, lastPct=-1, chip=null, lifted=false, ready=false, started=false;
+  var jsBytes=t1.concat(t2).reduce(function(a,el){return a+(+(el.getAttribute('data-defer-size')||0));},0);
+  var aBytes=PRE.reduce(function(a,x){return a+x[1];},0);
+  var total=jsBytes+aBytes, got=0, lastPct=-1, lifted=false, ready=false, started=false;
   function concat(chunks){var n=0,k;for(k=0;k<chunks.length;k++)n+=chunks[k].length;var out=new Uint8Array(n),o=0;for(k=0;k<chunks.length;k++){out.set(chunks[k],o);o+=chunks[k].length;}return out;}
-  function paint1(){ var p=t1Bytes?Math.min(99,Math.round(got1/t1Bytes*100)):99; if(p!==lastPct){lastPct=p; if(fill)fill.style.width=p+'%'; if(pct)pct.textContent=p+'%';} }
-  function paint2(){ if(chip) chip.textContent='بجهّز القتال… '+Math.round(Math.min(99,got2/Math.max(1,t23Bytes)*100))+'%'; }
-  function fetchOne(el){
-    var src=el.getAttribute('data-defer'), size=+(el.getAttribute('data-defer-size')||0), tier=tierOf(src);
-    function add(n){ if(tier===1){got1+=n;paint1();} else {got2+=n;paint2();} }
+  function paint(){ var p=total?Math.min(99,Math.round(got/total*100)):99; if(p!==lastPct){lastPct=p; if(fill)fill.style.width=p+'%'; if(pct)pct.textContent=p+'%';} }
+  function add(n){ got+=n; paint(); }
+  function fetchText(src,size){
     return fetch(src).then(function(r){
       if(!r.ok) throw new Error(r.status+' '+src);
       if(!r.body||!r.body.getReader) return r.text().then(function(t){ add(size||t.length); return t; });
@@ -2944,31 +2949,40 @@ body.core-duel-active #ultbtn{display:none!important}
       return pump().then(function(){ return new TextDecoder('utf-8').decode(concat(chunks)); });
     }).catch(function(e){ console.warn('defer failed',src,e); return ''; });
   }
+  function fetchBin(url,size){
+    return fetch(url).then(function(r){
+      if(!r.ok) throw new Error(r.status+' '+url);
+      if(!r.body||!r.body.getReader){ return r.arrayBuffer().then(function(b){ add(size||b.byteLength); }); }
+      var reader=r.body.getReader();
+      function pump(){ return reader.read().then(function(x){ if(x.done) return; add(x.value.length); return pump(); }); }
+      return pump();
+    }).catch(function(e){ console.warn('asset failed',url,e); });
+  }
   function loadTier(arr){
     if(!arr.length) return Promise.resolve();
-    return Promise.all(arr.map(fetchOne)).then(function(texts){
-      return texts.reduce(function(p,txt,i){ return p.then(function(){
-        if(!txt) return;
-        var s=document.createElement('script'); s.textContent=txt; document.body.appendChild(s);
-        return new Promise(function(r){ setTimeout(r, 16); });
-      }); }, Promise.resolve());
-    });
+    return Promise.all(arr.map(function(el){ return fetchText(el.getAttribute('data-defer'), +(el.getAttribute('data-defer-size')||0)); }))
+      .then(function(texts){
+        return texts.reduce(function(p,txt){ return p.then(function(){
+          if(!txt) return;
+          var s=document.createElement('script'); s.textContent=txt; document.body.appendChild(s);
+          return new Promise(function(r){ setTimeout(r,16); });
+        }); }, Promise.resolve());
+      });
   }
   function lift(){
     if(lifted) return; lifted=true;
     if(fill)fill.style.width='100%'; if(pct)pct.textContent='100%';
     if(splash){ setTimeout(function(){ splash.classList.add('hide'); setTimeout(function(){ splash.style.display='none'; },420); },140); }
-    chip=document.createElement('div'); chip.id='defer-chip';
-    chip.style.cssText='position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:99999;background:rgba(12,18,36,.93);color:#e8eeff;border:1px solid rgba(150,185,255,.35);border-radius:99px;padding:6px 14px;font:12px/1.5 system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.45);pointer-events:none;display:block';
-    document.body.appendChild(chip); chip.textContent='بجهّز القتال… 0%';
     window.dispatchEvent(new Event('menu-ready'));
+    // silent background prefetch: no percentage, no screen
+    setTimeout(function(){ BG.forEach(function(u){ try{ fetch(u,{cache:'force-cache'}).catch(function(){}); }catch(e){} }); }, 1200);
   }
-  function markReady(){ if(ready) return; ready=true; if(chip){chip.textContent='جاهز ✓'; setTimeout(function(){chip.style.display='none';},900);}
-    resolveReady(true); window.__deferredReadyDone=true; window.dispatchEvent(new Event('deferred-ready')); }
+  function markReady(){ if(ready) return; ready=true; resolveReady(true); window.__deferredReadyDone=true; window.dispatchEvent(new Event('deferred-ready')); }
   function start(){
     if(started) return; started=true;
-    loadTier(t1).then(function(){ lift(); return loadTier(t2); })
-      .then(function(){ markReady(); return loadTier(t3); })
+    loadTier(t1).then(function(){ return loadTier(t2); })
+      .then(function(){ return Promise.all(PRE.map(function(x){ return fetchBin(x[0],x[1]); })); })
+      .then(function(){ lift(); markReady(); return loadTier(t3); })
       .then(function(){ markReady(); });
   }
   window.__ensureDeferred=function(){ start(); return window.__deferredReady; };

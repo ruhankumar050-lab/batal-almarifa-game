@@ -67,7 +67,7 @@
       '<div style="height:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden">' +
       '<i style="display:block;height:100%;width:' + pct + '%;background:linear-gradient(90deg,#ffd166,#3ee08f);transition:width .25s"></i></div>' +
       '<small style="display:block;margin-top:6px;opacity:.8">' + pct + '%</small></div>'; } catch (e) { } };
-    setCap(4, 'بحمّل الحلبة…'); _capEl.classList.add('on');
+    setCap(4, 'بحمّل الحلبة…'); /* التحميل كله بقى في شاشة البداية: من غير شاشة ولا نسبة تانية جوه اللعبة */
     try {
       const canvas = $('canvas.ph4c', root); const tier = (window.BQ && typeof BQ.tier === 'number') ? BQ.tier : 1;
       S.tier = tier; S.renderer = new T.WebGLRenderer({ canvas, antialias: tier >= 2, powerPreference: 'high-performance', alpha: false, precision: (tier <= 0 && !window.__NOOPT) ? 'mediump' : 'highp' });
