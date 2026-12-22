@@ -172,7 +172,7 @@
   var resolveReady; window.__deferredReady=new Promise(function(r){resolveReady=r;});
   var PRE=[['assets/maps/stadium.glb',745164],['assets/models/spider.glb',1024072],['assets/models/superman.glb',837292]];
   function tierOf(src){
-    if(/(data\/q\/p4|010-question-bank|030-phase3|040-phase3)\.js$/.test(src)) return 1;
+    if(/data\/q\/p4\.js$|010-question-bank|030-phase3|040-phase3/.test(src)) return 1;
     if(/(09[0-8]-voice|130-net|140-upgrades|150-online)\.js$/.test(src)) return 3;
     return 2;
   }
