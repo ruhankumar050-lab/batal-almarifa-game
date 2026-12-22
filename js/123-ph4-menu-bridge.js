@@ -97,6 +97,11 @@
   const oA = UI.action; UI.action = function (a, t) {
     const c = C(), app = c && c.app;
     switch (a) {
+      case 'hub-duel': if (!c.requireProfile()) return true; {
+        const hero = (app.hubPreset && app.hubPreset.hero) || 'thor';
+        PH4.start({ map: 'arena', hero, cam: 'shoulder', rows: [], duel: { enemy: (app.duelEnemy || 'superman'), difficulty: (app.duelDiff || 'medium') }, onExit: res => { app.notice = res ? (res.win ? 'كسبت النزال!' : 'خسرت النزال — جرّب تاني.') : ''; try { c.render(); } catch (e) { } window.scrollTo(0, 0); } });
+        return true;
+      }
       case 'hub-adv': if (!c.requireProfile()) return true; app.hubPreset = { mode: 'adv' }; app.advScope = false; app.screen = 'adv-hub'; app.stack = ['hub']; renderAdv(); return true;
       case 'adv-map': st().map = t.dataset.id; renderAdv(); return true;
       case 'adv-cam': st().cam = t.dataset.id; renderAdv(); return true;

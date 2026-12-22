@@ -15811,6 +15811,7 @@ window.__core={V3,app,content,backBar,btn,esc,render,go,saveProfile,requireProfi
     { id: 'teams3', ic: '✦', n: 'قتال الفرق 3 ضد 3', d: 'ثلاثة ضد ثلاثة في الحلبة نفسها؛ تناوب بين الأحياء وحرية اختيار الخصم.', who: '6 لاعبين', how: 'اختر الدروس ثم الفريقين.', st: 'ready', act: 'hub-teams3' },
     { id: 'free', ic: '⚔', n: 'المعركة الحرة', d: 'كل لاعب ضد الجميع: المهاجم يختار خصمه، والأخير الصامد أو الأعلى صحة يفوز.', who: '3–10 لاعبين على جهاز واحد (تناوب)', how: 'اختر الدروس ثم اللاعبين والشخصيات.', st: 'ready', act: 'hub-free' },
     { id: 'bottle', ic: '◉', n: 'وضع الزجاجة', d: 'تدور الزجاجة فتختار لاعبًا يجيب؛ هجمات حقيقية من محرك القتال.', who: '3–10 لاعبين (تناوب)', how: 'اختر الدروس ثم اللاعبين.', st: 'ready', act: 'hub-bottle' },
+    { id: 'duel', ic: '🏛', n: 'المصارعة الرومانية', d: 'حلبة واحدة، أنت ضد أبطال خارقين بذكاء حقيقي: يقرب، يتفادى ضربتك، ويهجم في اللحظة اللي تكون فيها مكشوف.', who: 'لاعب واحد', how: 'اختر الصعوبة وعدد الخصوم ثم ابدأ.', st: 'ready', act: 'hub-duel' },
     { id: 'train', ic: '🎯', n: 'ساحة التدريب', d: 'جرّب الحركة والكاميرات والدفاع والقدرة أمام دمية لا تهزم، دون أي أثر على نتائجك.', who: 'لاعب واحد', how: 'اختر البطل وابدأ التدريب.', st: 'ready', act: 'hub-train' },
     { id: 'exam', ic: '✎', n: 'الامتحان', d: 'امتحان مباشر أو قتالي من النطاق المحدد مع تقرير مفصل.', who: 'لاعب واحد', how: 'اختر الدروس وعدد الأسئلة.', st: 'ready', act: 'exam-setup' },
     { id: 'review', ic: '📘', n: 'مراجعة الدروس والأخطاء', d: 'مراجعة درس بدرس مع الشرح، دون خلطها بنتائج اللعب.', who: 'لاعب واحد', how: 'اختر درسًا.', st: 'ready', act: 'practice' }
@@ -24983,7 +24984,8 @@ body.ph4-on{overflow:hidden}
     pistol:{ hp: 100, dmg: 15, time: 22, kind: 'gun', shirt: '#7a2f5e', wp: 'pistol', name: 'مسلّح بمسدس', detect: 16, range: 16, fireCd: 2.7, raiseTime: 1.1 },
     rifle: { hp: 100, dmg: 18, time: 25, kind: 'gun', shirt: '#2b3b5e', wp: 'rifle',  name: 'مسلّح ببندقية', detect: 17, range: 19, fireCd: 3.4, raiseTime: 1.3 },
     leader:{ hp: 260, dmg: 16, time: 22, kind: 'melee', shirt: '#5a1f1f', wp: 'bat',  name: 'قائد المجموعة', detect: 17, range: 2.4, atkCd: 1.6, windup: .58, leader: true, h: 1.98 },
-    boss:  { hp: 900, dmg: 20, time: 26, kind: 'gun', wp: 'pistol', name: 'الزعيم', detect: 26, range: 17, fireCd: 2.5, raiseTime: 1.15 }
+    boss:  { hp: 900, dmg: 20, time: 26, kind: 'gun', wp: 'pistol', name: 'الزعيم', detect: 26, range: 17, fireCd: 2.5, raiseTime: 1.15 },
+    duelist: { hp: 480, dmg: 12, time: 0, kind: 'melee', wp: null, name: 'الخصم', detect: 60, range: 2.3, atkCd: .9, windup: .5 }
   };
   PH4.ENEMY = ENEMY; PH4.CLUSTERS = CLUSTERS;
 
@@ -25055,6 +25057,28 @@ body.ph4-on{overflow:hidden}
 
   /* ---------------- القصة والأعداء ---------------- */
   async function buildStory(S) {
+    /* ===== وضع المصارعة: حلبة + خصم واحد (أو أكثر) بذكاء حقيقي ===== */
+    const DU = S.opts && S.opts.duel;
+    if (DU) {
+      const keys = (DU.enemies && DU.enemies.length) ? DU.enemies : [DU.enemy || 'superman'];
+      const diff = DU.difficulty || 'medium';
+      const hpBy = { easy: 320, medium: 480, hard: 620 }; const HPX = DU.hp || 0;
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i]; let A = null;
+        try { A = await PH4.loadHero(k); } catch (er) { A = null; }
+        if (!A) { try { A = PH4.makePuppet({ h: 1.9, shirt: '#2b2b3a', pants: '#1c1c26', skin: '#d8b08a' }); } catch (er) { } }
+        const e = makeEnemy(S, 'duelist', 0, 4.4 - i * 2.2, null, A);
+        e.duel = { key: k, difficulty: diff, useMid: true, useUlt: diff !== 'easy', col: '#ff5a4a' };
+        e.boss = false; e.state = 'combat'; e.active = true; e.detect = 60; e.aggro = 60;
+        e.D = Object.assign({}, e.D, { hp: HPX || hpBy[diff] || 480, dmg: diff === 'hard' ? 18 : 14, kind: 'melee', range: 2.3, atkCd: .7, windup: .32, detect: 60 });
+        e.hp = e.hpMax = e.D.hp; e.duelStats = { dodges: 0, hits: 0, abilities: [] }; e.energy = 55;
+        redEye(e);
+        S.enemies.push(e);
+      }
+      if (S.hero) { if (diff === 'easy') { S.hero.en = S.hero.enMax = 160; } else if (diff === 'hard') { S.hero.en = S.hero.enMax = 100; } }
+      S.duelOn = true;
+      return;
+    }
     const cl = CLUSTERS[S.map.id] || CLUSTERS.stadium; S.clusters = cl.map(c => ({ ...c, done: false, enemies: [] }));
     for (const c of S.clusters) {
       c.list.forEach((type, i) => {
@@ -26408,6 +26432,71 @@ bool _bvhIntersectFirstHit(
     startQuestion(S, nearestEnemy(S, 80, false), true); return true;
   };
   /* ---------------- الأعداء ---------------- */
+  function redEye(e) {
+    try {
+      const B = e.A && e.A.B; const head = B && B.head; if (!head) return;
+      const g = new T.Mesh(new T.SphereGeometry(.06, 8, 8), new T.MeshBasicMaterial({ color: '#ff2020', fog: false }));
+      g.position.set(0, .1, .14); g.renderOrder = 12; head.add(g); e.redEye = g;
+    } catch (er) { }
+  }
+  /* ===== ذكاء خصم المصارعة: يقرب، يحافظ على المدى، يتفادى الـwindup، يهجم بعد ضربة البطل، يستخدم قدراته ===== */
+  function duelAI(S, e, dt, H, dx, dz, dist, frozen, p) {
+    if (frozen) return 0;
+    const D = e.duel, ux = dx / (dist || 1), uz = dz / (dist || 1);
+    e.energy = Math.min(100, (e.energy == null ? 55 : e.energy) + dt * 5.5);
+    const st = e.duelStats || (e.duelStats = { dodges: 0, hits: 0, abilities: [] });
+    /* تفادي رد فعل على بداية ضربة البطل */
+    if (e.dodgeT > 0) {
+      e.dodgeT -= dt; const dd = e.dodgeDir || { x: 0, z: 1 };
+      e.pos.x += dd.x * 8.2 * dt; e.pos.z += dd.z * 8.2 * dt;
+      p.act = 'hit'; p.actT = .3; return 1.5;
+    }
+    const swing = (H.strikeT >= 0 && H.strikeDur && H.strikeT < H.strikeDur * .8);
+    if (swing && dist < 3.1 && S.t > (e.dodgeCd || 0)) {
+      const side = Math.random() < .6 ? 1 : -1;
+      let vx2 = -uz * side - ux * .45, vz2 = ux * side - uz * .45;
+      const L2 = Math.hypot(vx2, vz2) || 1; e.dodgeDir = { x: vx2 / L2, z: vz2 / L2 };
+      e.dodgeT = .28; e.dodgeCd = S.t + 1.7; e.atkCd = 0; st.dodges++; floatText(S, 'تفادى!', 'miss');
+      return 1.5;
+    }
+    /* حافظ على مسافة الضربة */
+    const want = 2.05; let spd = 0;
+    if (dist > want + .55) { const v = 3.9; e.pos.x += ux * v * dt; e.pos.z += uz * v * dt; spd = 1.1; }
+    else if (dist < want - .5) { const v = 2.7; e.pos.x -= ux * v * dt; e.pos.z -= uz * v * dt; spd = .8; }
+    /* ضربة في الـwindup */
+    if (e.windup != null) {
+      e.windup -= dt; p.act = e.mv || 'stab'; p.actT = clamp(1 - e.windup / (e.D.windup || .5), 0, .95);
+      if (e.windup <= 0) {
+        e.windup = null; p.actT = 1; e.atkCd = .5; st.sw = (st.sw||0)+1; st.lastD = +dist.toFixed(2);
+        if (dist < 2.85 && !(H.dodgeT > 0) && Math.abs(H.pos.y - e.pos.y) < 2.4) { damagePlayer(S, e); st.hits++; }
+        else floatText(S, 'أخطأك', 'miss');
+      }
+      return spd;
+    }
+    const exposed = !(H.strikeT >= 0 && H.strikeDur && H.strikeT < H.strikeDur * .55);
+    if (e.atkCd <= 0 && exposed && dist < 2.75) { e.mv = Math.random() < .5 ? 'jab' : 'stab'; e.windup = (e.D.windup || .32); e.atkCd = 999; st.st = (st.st||0)+1; return spd; }
+    e.atkCd -= dt;
+    /* القدرات على الكولداون */
+    if (D.useUlt && S.t > (e.ultCd || 0) && dist < 5.6 && e.energy >= 70) { e.ultCd = S.t + 13; e.energy -= 70; duelAbility(S, e, 'ult'); st.abilities.push('ult'); }
+    else if (D.useMid && S.t > (e.midCd || 0) && dist < 4.4 && e.energy >= 30) { e.midCd = S.t + 6.5; e.energy -= 30; duelAbility(S, e, 'mid'); st.abilities.push('mid'); }
+    return spd;
+  }
+  function duelAbility(S, e, which) {
+    const H = S.hero; if (!H || H.hp <= 0) return;
+    const ult = which === 'ult', col = ult ? '#ff8a3c' : '#ffd166';
+    const dmg = Math.round((ult ? 34 : 18) * (e.duel && e.duel.difficulty === 'hard' ? 1.25 : 1));
+    const p0 = new V3(H.pos.x, H.pos.y + H.cfg.h * .55, H.pos.z);
+    try { spawnFx(S, 'flash', p0, ult ? .5 : .3, col, ult ? 1.5 : .9); } catch (er) { }
+    try { for (let i = 0; i < (ult ? 12 : 6); i++) { const a = Math.random() * Math.PI * 2; spawnFx(S, 'flash', new V3(p0.x + Math.cos(a) * .8, p0.y + Math.random() * .9 - .3, p0.z + Math.sin(a) * .8), .22, col, .35); } } catch (er) { }
+    S.cam.shake = Math.max(S.cam.shake, ult ? .7 : .35);
+    H.hp = Math.max(0, H.hp - dmg); floatText(S, '-' + dmg, 'dmg'); updateHudLive(S);
+    if (H.hp <= 0) { try { endGame(S, false); } catch (er) { } }
+  }
+  PH4.duelStats = function () {
+    const S = PH4.session(); if (!S || !S.duelOn) return null;
+    const es = (S.enemies || []).filter(e => e.duel);
+    return { hero: { hp: Math.round(S.hero.hp), hpMax: S.hero.hpMax }, enemies: es.map(e => ({ key: e.duel.key, hp: Math.round(e.hp), hpMax: e.hpMax, ...(e.duelStats || {}) })), state: S.state };
+  };
   function updateEnemies(S, dt) {
     const H = S.hero;
     for (const e of S.enemies) {
@@ -26456,7 +26545,7 @@ bool _bvhIntersectFirstHit(
       const frozen = !!(S.Q || S.res);   /* تجميد الهجمات أثناء سؤال — لا إصابة وأنت تجيب */
       let spd = 0;
       /* حالات سلوك إضافية: ارتباك بعد التجميد، انسحاب عند ضعف الصحة، واستسلام قرب النهاية (الأعداء العاديون فقط) */
-      if (!e.boss && e.state === 'combat' && !e.mood) {
+      if (!e.boss && !e.duel && e.state === 'combat' && !e.mood) {
         e._hp0 = e._hp0 || e.hp; const r = e.hp / e._hp0; const idx = S.enemies.indexOf(e);
         if (e.stunT > 0) e._stunMax = Math.max(e._stunMax || 0, e.stunT);
         else if (e._stunMax > 1.1) { e._stunMax = 0; e.mood = { k: 'confuse', t: 1.5 }; e.windup = null; floatText(S, '؟', 'miss'); }
@@ -26485,7 +26574,8 @@ bool _bvhIntersectFirstHit(
       } else { /* combat */
         const slow = e.slowT > 0 ? .38 : 1;
         e.yaw = ang(e.yaw, Math.atan2(dx, dz), 1 - Math.exp(-10 * dt));
-        if (e.D.kind === 'melee') {
+        if (e.duel) { spd = duelAI(S, e, dt, H, dx, dz, dist, frozen, p); }
+        else if (e.D.kind === 'melee') {
           const reach = e.D.range || 2.3;
           if (e.windup != null) {
             if (!frozen) e.windup -= dt;
@@ -28211,6 +28301,11 @@ PH4.gore.finisher = goreFinisher;
   const oA = UI.action; UI.action = function (a, t) {
     const c = C(), app = c && c.app;
     switch (a) {
+      case 'hub-duel': if (!c.requireProfile()) return true; {
+        const hero = (app.hubPreset && app.hubPreset.hero) || 'thor';
+        PH4.start({ map: 'arena', hero, cam: 'shoulder', rows: [], duel: { enemy: (app.duelEnemy || 'superman'), difficulty: (app.duelDiff || 'medium') }, onExit: res => { app.notice = res ? (res.win ? 'كسبت النزال!' : 'خسرت النزال — جرّب تاني.') : ''; try { c.render(); } catch (e) { } window.scrollTo(0, 0); } });
+        return true;
+      }
       case 'hub-adv': if (!c.requireProfile()) return true; app.hubPreset = { mode: 'adv' }; app.advScope = false; app.screen = 'adv-hub'; app.stack = ['hub']; renderAdv(); return true;
       case 'adv-map': st().map = t.dataset.id; renderAdv(); return true;
       case 'adv-cam': st().cam = t.dataset.id; renderAdv(); return true;
