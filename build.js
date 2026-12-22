@@ -30,8 +30,9 @@ let nRaw = 0, nInc = 0, nJson = 0, nPath = 0;
 if (LINKED) {
   // 1. question bank -> external script; the empty node keeps the id alive
   const qRe = /<script([^>]*\bid="v3-question-data"[^>]*)>@@JSON:[^@]+@@<\/script>/;
-  if (!qRe.test(out)) throw new Error('question block not found in template');
-  out = out.replace(qRe, (m, attrs) => `<script${attrs}></script>\n<script src="data/questions.js"></script>`);
+  // the bank is now a <!--DEFER:data/questions.js--> block (loaded after first paint);
+  // only an old-style template still needs the eager external script here.
+  if (qRe.test(out)) out = out.replace(qRe, (m, attrs) => `<script${attrs}></script>`);
 
   // 2. big binary blocks -> empty elements that name their file
   let nRawLinked = 0;
@@ -48,6 +49,14 @@ out = out.replace(/@@JSON:([^@]+)@@/g, (m, p) => {
   nJson++; return hit[1];
 });
 out = out.replace(/@@RAW:([^@]+)@@/g, (m, p) => { nRaw++; return b64(p); });
+
+// 3b. <!--DEFER:file--> -> linked build: external <script data-defer> loaded on demand; inline build: inlined
+let nDefer = 0;
+out = out.replace(/<!--DEFER:([^>]+)-->/g, (m, p) => {
+  nDefer++;
+  if (LINKED) return `<script data-defer="${p.trim()}"></script>`;
+  return '<script>' + rd(p.trim()).toString('utf8') + '</script>';
+});
 
 // 4. @@INCLUDE:file@@ -> js / css contents (both modes)
 out = out.replace(/@@INCLUDE:([^@]+)@@/g, (m, p) => { nInc++; return rd(p).toString('utf8'); });
@@ -104,7 +113,7 @@ const qJson = JSON.parse(qSrc.replace(/^window\.V3_QUESTION_DATA = /, '').replac
 console.log(JSON.stringify({
   mode: LINKED ? 'linked' : 'inline',
   wrote: path.relative(ROOT, OUT), bytes: buf.length, sha256: sha,
-  inlined: { json: nJson, rawAssets: nRaw, includes: nInc, assetPathRefs: nPath },
+  inlined: { json: nJson, rawAssets: nRaw, includes: nInc, assetPathRefs: nPath, deferred: nDefer },
   questions: qJson.questions.length,
   ids: {
     glbModels: (out.match(/id="batal-glbd-/g) || []).length,

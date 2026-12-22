@@ -72,12 +72,12 @@
 
   </div>
 </div>
-<script>@@INCLUDE:js/010-question-bank.js@@</script>
+<!--DEFER:js/010-question-bank.js-->
 
-<script id="v3-question-data" type="application/json">@@JSON:data/questions.js@@</script><script>@@INCLUDE:js/020-question-data-loader.js@@</script>
+<!--DEFER:data/questions.js--><script>@@INCLUDE:js/020-question-data-loader.js@@</script>
 
-<script id="ph3-a">@@INCLUDE:js/030-phase3-abilities-xp.js@@</script>
-<script id="ph3-b">@@INCLUDE:js/040-phase3-modes-bosses.js@@</script>
+<!--DEFER:js/030-phase3-abilities-xp.js-->
+<!--DEFER:js/040-phase3-modes-bosses.js-->
 <script id="batal-embedded-audio">@@INCLUDE:js/050-audio-assets.js@@</script>
 <script id="batal-extra-audio">@@INCLUDE:js/055-audio-assets-extra.js@@</script>
 <script id="batal-audio-runtime">@@INCLUDE:js/060-audio-bank.js@@</script>
@@ -85,9 +85,9 @@
 <style id="kg33-play-ui">@@INCLUDE:css/040-play-ui.css@@</style>
 <script id="kg33-play-ui-js">@@INCLUDE:js/070-play-ui.js@@</script>
 
-<script id="three-r160">@@INCLUDE:vendor/three-r160.js@@</script>
-<script id="batal-hulk-lib">@@INCLUDE:js/080-hulk-model-lib.js@@</script>
-<script>@@INCLUDE:js/085-glb-loader.js@@</script>
+<!--DEFER:vendor/three-r160.js-->
+<!--DEFER:js/080-hulk-model-lib.js-->
+<!--DEFER:js/085-glb-loader.js-->
 <script type="text/plain" id="batal-win-audio">@@RAW:assets/audio/win.mp3@@</script>
 <script type="text/plain" id="batal-glbd-arab1">@@RAW:assets/models/arab1.glb@@</script>
 <script type="text/plain" id="batal-glbd-arab2">@@RAW:assets/models/arab2.glb@@</script>
@@ -100,15 +100,15 @@
 <script type="text/plain" id="batal-glbd-flash_lo">@@RAW:assets/models/flash_lo.glb@@</script>
 <script type="text/plain" id="batal-glbd-goblin">@@RAW:assets/models/goblin.glb@@</script>
 <script type="text/plain" id="batal-glbd-mehmed_lo">@@RAW:assets/models/mehmed_lo.glb@@</script>
-<script id="batal-entry-mehmed">@@INCLUDE:js/090-voice-entry-mehmed.js@@</script>
-<script id="batal-call-salah">@@INCLUDE:js/091-voice-call-salah.js@@</script>
-<script id="batal-call-qutuz">@@INCLUDE:js/092-voice-call-qutuz.js@@</script>
-<script id="batal-call-baybars">@@INCLUDE:js/093-voice-call-baybars.js@@</script>
-<script id="batal-call-tashfin">@@INCLUDE:js/094-voice-call-tashfin.js@@</script>
-<script id="batal-call-tariq">@@INCLUDE:js/095-voice-call-tariq.js@@</script>
-<script id="batal-call-mehmed">@@INCLUDE:js/096-voice-call-mehmed.js@@</script>
-<script id="batal-call-osman">@@INCLUDE:js/097-voice-call-osman.js@@</script>
-<script id="batal-call-alparslan">@@INCLUDE:js/098-voice-call-alparslan.js@@</script>
+<!--DEFER:js/090-voice-entry-mehmed.js-->
+<!--DEFER:js/091-voice-call-salah.js-->
+<!--DEFER:js/092-voice-call-qutuz.js-->
+<!--DEFER:js/093-voice-call-baybars.js-->
+<!--DEFER:js/094-voice-call-tashfin.js-->
+<!--DEFER:js/095-voice-call-tariq.js-->
+<!--DEFER:js/096-voice-call-mehmed.js-->
+<!--DEFER:js/097-voice-call-osman.js-->
+<!--DEFER:js/098-voice-call-alparslan.js-->
 <script type="text/plain" id="batal-glbd-hulk_lo">@@RAW:assets/models/hulk_lo.glb@@</script>
 <script type="text/plain" id="batal-glbd-hulk">@@RAW:assets/models/hulk.glb@@</script>
 <script type="text/plain" id="batal-glbd-superman_lo">@@RAW:assets/models/superman_lo.glb@@</script>
@@ -128,21 +128,51 @@
 <script type="text/plain" id="batal-glbd-hammer">@@RAW:assets/models/hammer.glb@@</script>
 <script type="text/plain" id="batal-glbd-goku">@@RAW:assets/models/goku.glb@@</script>
 <script type="text/plain" id="batal-glbd-vegeta">@@RAW:assets/models/vegeta.glb@@</script>
-<script id="batal-r3d">@@INCLUDE:js/100-r3d-engine.js@@</script>
-<script id="batal-fx-phase3">@@INCLUDE:js/110-fx-quality.js@@</script>
+<!--DEFER:js/100-r3d-engine.js-->
+<!--DEFER:js/110-fx-quality.js-->
 <script type="text/plain" id="batal-map-stadium">@@RAW:assets/maps/stadium.glb@@</script>
 <script type="text/plain" id="batal-map-geonosis">@@RAW:assets/maps/geonosis.glb@@</script>
 <script type="text/plain" id="batal-map-arena">@@RAW:assets/maps/arena.glb@@</script>
-<script id="ph4-a">@@INCLUDE:js/120-ph4-clips.js@@</script>
-<script id="ph4-b">@@INCLUDE:js/121-ph4-world.js@@</script>
-<script id="ph4-c">@@INCLUDE:js/122-ph4-session.js@@</script>
-<script id="ph4-d">@@INCLUDE:js/123-ph4-menu-bridge.js@@</script>
-<script id="ph4-e">@@INCLUDE:js/124-ph4-arena.js@@</script>
-<script id="v5-net">@@INCLUDE:js/130-net.js@@</script>
-<script id="v5-upgrades">@@INCLUDE:js/140-upgrades.js@@</script>
-<script id="v5-online">@@INCLUDE:js/150-online.js@@</script>
+<!--DEFER:js/120-ph4-clips.js-->
+<!--DEFER:js/121-ph4-world.js-->
+<!--DEFER:js/122-ph4-session.js-->
+<!--DEFER:js/123-ph4-menu-bridge.js-->
+<!--DEFER:js/124-ph4-arena.js-->
+<!--DEFER:js/130-net.js-->
+<!--DEFER:js/140-upgrades.js-->
+<!--DEFER:js/150-online.js-->
 <style id="v7-final-css">@@INCLUDE:css/050-final.css@@</style>
-<script id="v7-final">@@INCLUDE:js/160-final.js@@</script>
+<!--DEFER:js/160-final.js-->
+<script id="defer-loader">
+(function(){
+  'use strict';
+  var list=[].slice.call(document.querySelectorAll('script[data-defer]'));
+  var resolveReady; window.__deferredReady=new Promise(function(r){resolveReady=r;});
+  if(!list.length){ resolveReady(true); return; }
+  var chip=null,started=false,total=list.length;
+  function ui(msg){ if(!chip){ chip=document.createElement('div'); chip.id='defer-chip';
+      chip.style.cssText='position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:99999;background:rgba(12,18,36,.93);color:#e8eeff;border:1px solid rgba(150,185,255,.35);border-radius:99px;padding:7px 15px;font:13px/1.5 system-ui,-apple-system,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.45);pointer-events:none';
+      document.body.appendChild(chip); }
+    chip.textContent=msg; chip.style.display='block'; }
+  function load(){
+    if(started) return; started=true; ui('بجهّز الألعاب… 0%');
+    var i=0,done=0;
+    (function next(){
+      if(i>=total){ ui('جاهز ✓'); setTimeout(function(){ if(chip) chip.style.display='none'; },1100);
+        resolveReady(true); window.__deferredReadyDone=true;
+        window.dispatchEvent(new Event('deferred-ready')); return; }
+      var el=list[i++], src=el.getAttribute('data-defer');
+      var s=document.createElement('script'); s.src=src; s.async=false;
+      s.onload=function(){ done++; ui('بجهّز الألعاب… '+Math.round(done/total*100)+'%'); if(src.indexOf('questions')>=0&&window.__onQuestionBank){try{window.__onQuestionBank();}catch(e){console.warn(e);}} next(); };
+      s.onerror=function(){ console.warn('defer failed',src); done++; next(); };
+      document.body.appendChild(s);
+    })();
+  }
+  window.__ensureDeferred=function(){ load(); return window.__deferredReady; };
+  function kick(){ setTimeout(load,40); }
+  if(document.readyState==='complete') kick(); else window.addEventListener('load',kick);
+})();
+</script>
 </body>
 </html>
 

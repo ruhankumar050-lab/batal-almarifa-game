@@ -1,13 +1,14 @@
 
 /* Audio dialogue/music layer for Batal Almaarifa.
    Core combat rendering, questions, art and inherited sound effects remain untouched. */
-(function () {
+function __batalAudioBoot() {
   'use strict';
   const bank = window.BATAL_AUDIO_BANK || {};
   const embeddedAudio = window.BATAL_AUDIO_ASSETS || {};
   const audioSrc = path => embeddedAudio[path] || path;
   const hasSfx = typeof Sfx !== 'undefined' && Sfx;
-  if (!hasSfx) { console.error('Batal audio integration: original Sfx engine not found.'); return; }
+  if (!hasSfx) { if (window.__deferredReadyDone) { console.error('Batal audio integration: original Sfx engine not found.'); return; }
+    window.addEventListener('deferred-ready', function () { try { __batalAudioBoot(); } catch (e) { console.warn('audio boot', e); } }, { once: true }); return; }
 
   let dialogueVolume = 0.88;
   let musicVolume = 0.34;
@@ -439,5 +440,5 @@
   }
   window.addEventListener('pagehide', function () { stopIronWalk(); song.pause(); stopDialogue(); stopHulkLayer(); activeEffects.forEach(a => { try { a.pause(); } catch (_) {} }); activeEffects.clear(); });
   syncControls();
-})();
-
+}
+try{__batalAudioBoot();}catch(e){console.warn('audio integration',e);}
