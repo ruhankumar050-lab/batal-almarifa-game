@@ -75,9 +75,16 @@
       if (map.id === 'stadium') { PH4._buildCrowd(S, S.mapObj, tier <= 0 ? 700 : (tier >= 2 ? 2600 : 1500)); PH4._buildMatch(S); }
       await buildStory(S); try { buildCover(S); } catch (e) { console.warn('cover', e); } PH4._optimize(S);
     } catch (e) { console.warn('PH4 start failed', e); S.root.querySelector('#ph4cap').textContent = 'تعذر تشغيل وضع 3D على هذا الجهاز: ' + (e && e.message || e); S.state = 'failed'; setTimeout(() => PH4.stop(), 3500); return S; }
-    bind(S); resize(S); S.state = 'intro'; S.introT = 0; S.root.querySelector('#ph4cap').classList.remove('on'); updateHudStatic(S);
-    try { if (/^(salah|qutuz|baybars|mehmed|osman|alparslan|tariq|tashfin)$/.test(opts.hero || '') && opts.entrance !== false && window.WFX && WFX.horse3dPrewarm) { WFX.horse3dPrewarm(); S._entWait = performance.now(); S.state = 'entrWait'; } } catch (e) { }
-    $('#ph4skip', S.root).style.display = 'block'; AU.on && (PH4._auInit(), PH4._auCrowd('cheer'));
+    bind(S); resize(S); S.state = S.duelOn ? 'play' : 'intro'; S.introT = 0; S.root.querySelector('#ph4cap').classList.remove('on'); updateHudStatic(S);
+    try { if (!S.duelOn && /^(salah|qutuz|baybars|mehmed|osman|alparslan|tariq|tashfin)$/.test(opts.hero || '') && opts.entrance !== false && window.WFX && WFX.horse3dPrewarm) { WFX.horse3dPrewarm(); S._entWait = performance.now(); S.state = 'entrWait'; } } catch (e) { }
+    if (S.duelOn) {
+      const H = S.hero, e = S.enemies[0];
+      H.yaw = Math.atan2(e.pos.x - H.pos.x, e.pos.z - H.pos.z);
+      S.cam.yaw = PI + H.yaw;
+      H.A.holder.rotation.y = H.yaw;
+      cameraUpdate(S, 1);
+    }
+    $('#ph4skip', S.root).style.display = S.duelOn ? 'none' : 'block'; AU.on && (PH4._auInit(), PH4._auCrowd('cheer'));
     if (opts.manual) return S;
     S.last = performance.now(); S._minDt = 15.2; /* سقف 60 فريم: شاشات 90/120Hz لا تضاعف الحمل والحرارة */
     S.raf = requestAnimationFrame(function loop(now) { if (PH4.session() !== S || S.ended) return;
@@ -1783,6 +1790,7 @@ bool _bvhIntersectFirstHit(
     S.Q.keep = true; S.Q.done = true; S.hold = 2.2;
   }
   function checkBoss(S) {
+    if (S.duelOn) { if (S.enemies.every(e => e.hp <= 0)) endGame(S, true); return; }
     if (S.bossOn) return; if (S.clusters.every(c => c.enemies.every(x => x.hp <= 0))) {
       S.bossOn = true; const b = S.boss; b.A.holder.visible = true; b.active = true; const M = S.map, ezb = M.entry ? M.entry[1] : -44; b.A.holder.position.set(0, S.ground, ezb); b.pos = b.A.holder.position; b.walkTo = new V3(0, S.ground, ezb + (M.walk || 25) * .8); flashMsg(S, S.map.story.bossIn); S.bossWalk = true; AU.on && PH4._auBurst('boom'); hudObj(S);
     }
@@ -1795,13 +1803,18 @@ bool _bvhIntersectFirstHit(
   function endGame(S, win) {
     if (S.state === 'end') return; S.state = 'end'; S.Q = null; try { const hh = S.hero; if (win && hh && hh.hp > 0 && /^(salah|qutuz|baybars|mehmed|osman|alparslan|tariq|tashfin)$/.test(heroKey(S))) { S.sheath = 0; hh.A.p.act = 'sheath'; hh.A.p.actT = 0; hh.A.p.spd = 0; } } catch (e) { } $('#ph4q', S.root).style.display = 'none'; AU.on && PH4._auCrowd(win ? 'cheer' : 'off'); try { win && heroVoice(S, 'victory', 1); } catch (e) { }
     const sc = S.score, tot = sc.c + sc.w, acc = tot ? Math.round(sc.c / tot * 100) : 0;
-    let xp = 0; try { const P = window.PH3_PROG; if (P && P.addXP) { xp = sc.c * 10 + (win ? 120 : 15); P.addXP(xp, 'مغامرة 3D'); P.mode && P.mode('story3d'); } } catch (e) { }
+    let xp = 0; try { const P = window.PH3_PROG; if (!S.duelOn && P && P.addXP) { xp = sc.c * 10 + (win ? 120 : 15); P.addXP(xp, 'مغامرة 3D'); P.mode && P.mode('story3d'); } } catch (e) { }
     const weak = Object.entries(sc.byLesson).filter(([k, v]) => v.w > 0).sort((a, b) => b[1].w - a[1].w).slice(0, 4);
     const el = $('#ph4endc', S.root);
     el.innerHTML = `<h2>${win ? '🏆 انتصرت! ' + esc(S.map.story.vname) + ' هُزم' : '💔 سقط البطل'}</h2><p>${win ? esc(S.map.story.win) : 'الأعداء تغلّبوا هذه المرة، جرّب مرة أخرى بعد مراجعة الدروس.'}</p>
 <p>إجابات صحيحة: <b>${sc.c}</b> · خاطئة: <b>${sc.w}</b> · الدقة: <b>${acc}%</b> · أعداء هُزموا: <b>${sc.def}</b></p>${xp ? `<p>خبرة مكتسبة: <b>+${xp}</b></p>` : ''}
 ${weak.length ? '<p>دروس تحتاج مراجعة: ' + weak.map(([k, v]) => esc(k) + ' (' + v.w + ')').join('، ') + '</p>' : ''}
 <div class="ph4-row"><button class="ph4-gbtn" id="ph4re">إعادة المغامرة</button><button class="ph4-gbtn" id="ph4bk" style="background:#2a3a6a;color:#fff">رجوع</button></div>`;
+    if (S.duelOn) {
+      $('h2', el).textContent = win ? '🏆 كسبت النزال!' : '💔 خسرت النزال';
+      $('p', el).textContent = win ? 'هزمت خصمك في الحلبة.' : 'جرّب تاني.';
+      $('#ph4re', el).textContent = 'إعادة النزال';
+    }
     $('#ph4end', S.root).style.display = 'flex'; $('#ph4re', S.root).onclick = () => { const o = S.opts; PH4.stop(true); PH4.start(o); }; $('#ph4bk', S.root).onclick = () => PH4.stop();
     if (win) { PH4._crowdMode(S, 'cheer'); if (S.crowd) S.crowd.P.forEach(p => { p.st = 0; p.k = 1; }); }
     S.result = { win, c: sc.c, w: sc.w, acc, def: sc.def, xp };
@@ -1857,6 +1870,7 @@ ${weak.length ? '<p>دروس تحتاج مراجعة: ' + weak.map(([k, v]) => e
     $('#ph4snd', S.root).textContent = AU.on ? '🔊' : '🔇'; hudObj(S); }
   function hudObj(S) {
     const left = S.enemies.filter(e => e.hp > 0 && !e.boss).length; const o = $('#ph4obj', S.root);
+    if (S.duelOn) { o.textContent = '🏛 المصارعة الرومانية'; return; }
     if (S.state === 'intro') o.innerHTML = '<b>' + esc(S.map.story.title) + '</b>'; else if (S.bossOn) o.innerHTML = '<b>⚔ واجه ' + esc(S.map.story.vname) + '!</b><small>قلّص طاقته بالضربات والقدرات — القاضية تُحدث 30% كحد أقصى</small>'; else o.innerHTML = '<b>حرّر ' + esc(S.map.story.place) + ': ' + left + ' من أتباع ' + esc(S.map.story.vname) + '</b><small>تحرّك نحو الأعداء الحمر في الخريطة الصغيرة</small>';
   }
   function updateKitBtn(S, btn, k, H, which) {
