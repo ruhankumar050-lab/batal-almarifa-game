@@ -939,36 +939,35 @@ bool _bvhIntersectFirstHit(
   function impactFx(S, pos, col, power) {
     power = clamp(power || 1, .5, 3);
     const P = pos.clone(), C = col || '#ffcf8a';
-    spawnFx(S, 'flash', P, .07, '#ffffff', .34 * power);              /* إطار الاصطدام: نواة بيضاء قصيرة جدًا */
-    spawnFx(S, 'flash', P, .20, C, .62 * power);                      /* هالة بلون الضربة */
-    /* شقّ ضوء (slash) قصير في مستوى الضربة: يعطي إطار الاصطدام اللي في مرجع GTA V */
+    /* مفيش أي شكل كروي في أثر الضربة: شقّ ضوء مسطّح + شرارات خطية + شظايا + حلقة أرضية */
     const sl = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: '#fffdf5', transparent: true, opacity: .9, depthWrite: false, fog: false, blending: T.AdditiveBlending, side: T.DoubleSide }));
     sl.renderOrder = 9;
-    addObj(S, { m: sl, t: 0, life: .11, kind: 'slashfx', update(dt) {
+    addObj(S, { m: sl, t: 0, life: .16, kind: 'slashfx', update(dt) {
       const k = this.t / this.life; const ang = Math.random() * PI;
       sl.position.copy(P); sl.rotation.set(ang * .3, ang, ang * .7);
-      sl.scale.setScalar((.55 + k * .75) * power);
+      sl.scale.setScalar((1.0 + k * 1.35) * power);
       sl.material.opacity = .95 * (1 - k);
     } });
     const n = Math.round(7 + 5 * power);
     for (let i = 0; i < n; i++) {
-      const a = Math.random() * PI * 2, el = rnd(-.35, 1.15), sp = rnd(6, 15) * (.6 + power * .4);
+      const a = Math.random() * PI * 2, el = rnd(-.35, 1.15), sp = rnd(8, 18) * (.6 + power * .4);
       const v = new V3(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el)).multiplyScalar(sp);
       const m = new T.Mesh(_cylGeo, new T.MeshBasicMaterial({ color: Math.random() < .55 ? '#fff6d8' : C, transparent: true, opacity: 1, depthWrite: false, fog: false, blending: T.AdditiveBlending }));
       m.renderOrder = 8;
-      addObj(S, { m, t: 0, life: rnd(.15, .32), kind: 'spark', v, update(dt) {
+      addObj(S, { m, t: 0, life: rnd(.22, .42), kind: 'spark', v, update(dt) {
         this.v.y -= 20 * dt;
         m.position.copy(P).addScaledVector(this.v, this.t);
         const len = Math.max(.08, this.v.length() * .055);
-        m.scale.set(.026, len, .026);
+        m.scale.set(.038, len, .038);
         m.quaternion.setFromUnitVectors(_UPV, this.v.clone().normalize());
         m.material.opacity = clamp(1 - this.t / this.life, 0, 1);
       } });
     }
     /* شظايا صغيرة تقع على الأرض */
     for (let i = 0; i < Math.round(2 + power); i++) {
-      const m = new T.Mesh(_sphGeo, mat('#6b6257', false, .95));
-      m.scale.setScalar(rnd(.03, .07) * power);
+      const m = new T.Mesh(new T.BoxGeometry(1, 1, 1), mat('#6b6257', false, .95));
+      m.scale.set(rnd(.05, .12) * power, rnd(.04, .09) * power, rnd(.05, .12) * power);
+      m.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
       const v = new V3(rnd(-4, 4), rnd(2.5, 7), rnd(-4, 4));
       addObj(S, { m, t: 0, life: rnd(.45, .8), kind: 'debris', v, update(dt) {
         this.v.y -= 22 * dt; m.position.copy(P).addScaledVector(this.v, this.t);
@@ -1002,9 +1001,8 @@ bool _bvhIntersectFirstHit(
     /* المؤثر يُثبَّت على عظم الجسم (صدر/رأس) فيتحرك معه، لا ملصقًا في الهواء */
     const hitBone = bodyBone(e.A, opts.hitPart || 'chest');
     /* بند 11: وميض صغير على العظم + شرارات قصيرة بدل كرة بيضاء كبيرة */
-    const hcol = opts.col || '#ffe9a8', hsz = (opts.size || .6);
+    const hcol = opts.col || '#ffe9a8';
     const hip = hitBone ? boneWorld(hitBone).clone() : new V3(e.pos.x, e.pos.y + 1.25, e.pos.z);
-    spawnFxBone(S, 'flash', hitBone, .14, '#ffffff', hsz * .45);
     impactFx(S, hip, hcol, clamp((opts.size || .6) / .6, .7, 2.2) * (opts.tier === 'ult' ? 1.35 : 1));
     /* بند 12: وضعية العدو تعرف من أي جهة جاءت الضربة */
     if (e.A && e.A.p && e.hitDir) { const wy = e.yaw || 0; e.A.p.hitDir = Math.atan2(e.hitDir.x, e.hitDir.z) - wy; }
@@ -1901,10 +1899,10 @@ function bolt(S, a, b, color, life, r, segs) {
   /* ===== برق أزرق متفرّع (كهربا) =====
      قناة رئيسية بانحرافات متكررة (midpoint displacement) + 3-5 فروع جانبية + هالة،
      يتغيّر شكله كل 45 مللي ثانية فيبان كأنه كهربا حيّة مش خط ثابت. */
-  const glowCol = color || '#1a3cff', coreCol = '#8ec2ff';
+  const glowCol = color || '#0a2bff', coreCol = '#5b9dff';
   const MAXS = 72, grp = new T.Group(), pool = [];
   const mk = (col, op, add) => { const m = new T.Mesh(_cylGeo, new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false, fog: false, blending: add ? T.AdditiveBlending : T.NormalBlending })); m.renderOrder = 7; m.visible = false; grp.add(m); return m; };
-  for (let i = 0; i < MAXS; i++) pool.push({ core: mk(coreCol, .5, false), glow: mk(glowCol, .5, true) });
+  for (let i = 0; i < MAXS; i++) pool.push({ core: mk(coreCol, .38, false), glow: mk(glowCol, .62, true) });
   const light = new T.PointLight(glowCol, 1.1, 13, 2); light.position.copy(b); grp.add(light);
   const A = a.clone(), B = b.clone();
   const UP = new V3(0, 1, 0);
@@ -1952,7 +1950,7 @@ function bolt(S, a, b, color, life, r, segs) {
       light.intensity = .9 + Math.random() * 1.1;
     }
     const k = clamp(1 - o.t / o.life, 0, 1);
-    for (const it of pool) { it.core.material.opacity = .5 * k; it.glow.material.opacity = .5 * k; }
+    for (const it of pool) { it.core.material.opacity = .38 * k; it.glow.material.opacity = .62 * k; }
     light.intensity *= (1 - dt * 6);
   } };
   return addObj(S, o);
@@ -2339,9 +2337,37 @@ PH4.cycleMid = () => { const S = PH4.session(); S && cycleMid(S); };
 const HAM_S = .055, HAM_PIV = new V3(0, -5.0, 0);
 let HAM_K = 0;   /* معامل تحجيم المطرقة المحسوب من حجم المجسّم نفسه (٠.٥٢ م) — يُستخدم للمحمولة والمُرمية معًا */
 let _hamP = null;
+/* ===== Mjolnir: رأس بلوك ضخم بزوايا حادة + مقبض قصير سميك بلفّ جلد + حلقة وشنطة جلد ===== */
+function mjolnirMesh() {
+  const g = new T.Group();
+  const steel = new T.MeshStandardMaterial({ color: '#cfd6de', metalness: .38, roughness: .34 });
+  const edge = new T.MeshStandardMaterial({ color: '#9aa4ae', metalness: .45, roughness: .42 });
+  const leather = new T.MeshStandardMaterial({ color: '#3b2517', roughness: .92, metalness: .05 });
+  const glow = new T.MeshBasicMaterial({ color: '#8fc4ff' });
+  /* الرأس: بلوك مستطيل + حواف بارزة */
+  const HX = .46, HY = .30, HZ = .27;
+  const head = new T.Mesh(new T.BoxGeometry(HX, HY, HZ), steel); head.position.y = .20; g.add(head);
+  for (const [ax, w, h, d, x, y, z] of [
+    ['x', HX * 1.02, .022, HZ * 1.02, 0, HY / 2, 0],
+    ['x', HX * 1.02, .022, HZ * 1.02, 0, -HY / 2, 0],
+    ['z', .022, HY * 1.02, HZ * 1.02, HX / 2, 0, 0],
+    ['z', .022, HY * 1.02, HZ * 1.02, -HX / 2, 0, 0]
+  ]) { const e = new T.Mesh(new T.BoxGeometry(w, h, d), edge); e.position.set(x, .20 + y, z); g.add(e); }
+  /* نقوش على وش الرأس */
+  for (let i = 0; i < 3; i++) { const r = new T.Mesh(new T.BoxGeometry(.02, .11, .012), glow); r.position.set(-.06 + i * .06, .20, HZ / 2 + .004); g.add(r); }
+  /* المقبض: قصير وسميك */
+  const handle = new T.Mesh(new T.CylinderGeometry(.034, .040, .30, 12), edge); handle.position.y = -.04; g.add(handle);
+  /* لفّ جلد على المقبض */
+  for (let i = 0; i < 6; i++) { const w = new T.Mesh(new T.TorusGeometry(.036, .009, 6, 14), leather); w.rotation.x = PI / 2; w.position.y = -.19 + i * .052; g.add(w); }
+  /* حلقة التعليق + شنطة جلد */
+  const ring = new T.Mesh(new T.TorusGeometry(.032, .009, 6, 14), edge); ring.position.y = -.235; g.add(ring);
+  const strap = new T.Mesh(new T.BoxGeometry(.035, .26, .012), leather); strap.position.set(0, -.34, .01); strap.rotation.x = .18; g.add(strap);
+  return g;
+}
+PH4.mjolnirMesh = mjolnirMesh;
 function hammerLoad() {
   if (_hamP) return _hamP;
-  _hamP = new Promise(res => { try { const G = window.__GLB_B64, b64 = G && G.hammer; if (!b64 || !PH4.parseGLB) return res(null);
+  _hamP = new Promise(res => { try { return res(mjolnirMesh()); } catch (e) { } try { const G = window.__GLB_B64, b64 = G && G.hammer; if (!b64 || !PH4.parseGLB) return res(null);
     PH4.parseGLB(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer).then(g => { const sc = g.scene; sc.traverse(o => { if (o.isMesh && o.material) { o.frustumCulled = false; const m = o.material; if (m.metalness != null) { m.metalness = Math.min(m.metalness, .55); m.roughness = Math.max(m.roughness == null ? .5 : m.roughness, .38); } m.needsUpdate = true; } }); res(sc); }, () => res(null)); } catch (e) { res(null); } });
   return _hamP;
 }

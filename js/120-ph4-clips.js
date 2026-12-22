@@ -27,7 +27,7 @@
   };
   /* أسلوب مشي/جري خاص بكل بطل (لا يوجد جري واحد مشترك): stride طول الخطوة، lean ميل الجذع، arm/armL/armR تأرجح الذراعين، bob ارتجاج الجسم، elb ثني المرفق */
   const GAIT_STYLE = {
-    mehmed: { stride: 1.35, lean: .5, arm: .95, armR: .55, armL: .95, bob: .9, elb: .8, lat: .34 },   /* قائد مهيب: خطوة طويلة حقيقية وتأرجح ذراعين واضح */
+    mehmed: { stride: 1.08, lean: .14, arm: 1.0, armR: .95, armL: 1.0, bob: .75, elb: .85, lat: .42 },   /* خطوة واسعة طبيعية بعمود فقري مستقيم */
     salah:  { stride: 1.06, lean: .6, arm: .85, armR: .4, armL: .55, bob: .7, elb: .8 },     /* محارب بسيف ودرع: كتفان ثابتان */
     hulk:   { stride: .92, lean: .9, arm: 1.15, bob: 2.4, elb: .9 },                         /* خطى ثقيلة وارتجاج واضح */
     flash:  { stride: 1.18, lean: 1.7, arm: 1.5, bob: .8, elb: 1.15 },                       /* وضعية انطلاق منحنية */
@@ -175,7 +175,7 @@
     const gs = (hero && hero.gs) || {}; const A = gait.A(sp, gs.stride);
     const air = p.air, fly = p.flyK, cl = p.climbK;
     /* الساقان: قدم مزروعة + IK */
-    const l1 = p.leg1 || ((hero && hero.h) || 1.8) * .25, l2 = p.leg2 || ((hero && hero.h) || 1.8) * .25, Lh = l1 + l2, S = Math.min(Lh * A, Lh * .96), duty = gait.duty(sp), h0 = Math.sqrt(Math.max(4e-4, Math.pow(.995 * Lh, 2) - S * S)), lift = (0.05 + 0.11 * Math.min(1, sp)) * (Lh / .9);
+    const l1 = p.leg1 || ((hero && hero.h) || 1.8) * .25, l2 = p.leg2 || ((hero && hero.h) || 1.8) * .25, Lh = l1 + l2, duty = gait.duty(sp), h0 = Lh * .90, S = Math.min(Lh * Math.min(A, .62), Math.sqrt(Math.max(4e-4, Math.pow(.98 * Lh, 2) - h0 * h0))), lift = (0.05 + 0.11 * Math.min(1, sp)) * (Lh / .9);
     const u0 = ph / (2 * PI), fL = gait.foot(u0, S, h0, lift, duty), fR = gait.foot(u0 + .5, S, h0, lift, duty);
     const kL = gait.ik(fL.z, fL.h, l1, l2), kR = gait.ik(fR.z, fR.h, l1, l2);
     let aL = kL.a, aR = kR.a, bL = kL.a - kL.c, bR = kR.a - kR.c;
@@ -465,6 +465,14 @@
     scene.traverse(n => { if (n.isMesh) { /* إصلاح الصبغة الخضراء: ألوان الرؤوس COLOR_0 في بعض النماذج (باتمان Object_288 = 0,.575,0) تُضرب في الخامة فتُخضّر الجسم؛ الألوان الحقيقية في الخامة، فنزيل المصدر */ try { if (n.geometry && n.geometry.attributes && n.geometry.attributes.color) { n.geometry.deleteAttribute('color'); } [].concat(n.material).forEach(m => { if (m && m.vertexColors) { m.vertexColors = false; m.needsUpdate = true; } }); } catch (e) { } n.frustumCulled = false; if (n.material && n.material.isMeshStandardMaterial) { n.material.envMapIntensity = .6; if (n.material.metalness > .4) { n.material.metalness = .4; n.material.needsUpdate = true; } /* لا بيئة عاكسة في المشهد: المعدن الكامل يظهر أسود */ } } });
     holder.updateMatrixWorld(true);
     const A = { kind: 'glb', key, cfg, holder, tilt, scene, B, s, pivY, base: -pivY - minY * s, p: newPose(), vis: true };
+    /* طول الساق الحقيقي من العظام: الـIK كان بيفترض ساق = نص الطول فكان يثني الركبة عشان يوصل الأرض */
+    try {
+      const wq = b => new V3().setFromMatrixPosition(b.matrixWorld);
+      const hipW = wq(B.L.thigh), kneeW = wq(B.L.calf), footW = wq(B.L.foot);
+      A.p.leg1 = Math.max(.18, hipW.distanceTo(kneeW));
+      A.p.leg2 = Math.max(.18, kneeW.distanceTo(footW));
+      A.legL = A.p.leg1 + A.p.leg2;
+    } catch (e) { }
     /* وضعية الراحة */
     const drive = []; const add = b => { if (b) drive.push(b); };
     add(B.pelvis); B.spine.forEach(add); B.neck.forEach(add); add(B.head);
