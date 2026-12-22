@@ -139,11 +139,11 @@ body:has(#ph4q[style*="block"]) #ph4mini{display:none}
 @keyframes ph4deny{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 .ph4-ab.ult{width:74px;height:74px;border-color:#ffd166;background:radial-gradient(circle at 40% 35%,rgba(140,70,10,.92),rgba(22,16,32,.9))}
 .ph4-bpx,.ph4-bkx,.ph4-bdg{position:absolute;pointer-events:auto;width:60px;height:60px;border-radius:50%;border:2px solid rgba(160,190,255,.5);background:rgba(14,20,40,.7);color:#fff;font:inherit;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.2}
-.ph4-bpx{bottom:20px;inset-inline-start:92px}.ph4-bkx{bottom:98px;inset-inline-start:92px}.ph4-bdg{bottom:176px;inset-inline-start:92px}.ph4-bmd{bottom:20px;inset-inline-start:168px;border-color:#ffd166}.ph4-bult{bottom:104px;inset-inline-start:166px}
+.ph4-bpx{bottom:20px;inset-inline-start:92px}.ph4-bkx{bottom:98px;inset-inline-start:92px}.ph4-bdg{bottom:176px;inset-inline-start:92px}.ph4-bmd{bottom:20px;inset-inline-start:168px;border-color:#ffd166}.ph4-bult{bottom:104px;inset-inline-start:166px}.ph4-bhv{bottom:176px;inset-inline-start:168px;border-color:#ff8a5b;background:rgba(52,22,14,.72)}
 .ph4-bs2{bottom:20px;inset-inline-start:244px;border-color:#7fe3ff}.ph4-bs3{bottom:98px;inset-inline-start:244px;border-color:#7fe3ff}.ph4-bs2.locked,.ph4-bs3.locked{opacity:.38;filter:grayscale(.9)}.ph4-bs2 .cdov,.ph4-bs3 .cdov{position:absolute;bottom:2px;font-size:10px;color:#ffd166;font-weight:900}.ph4-bs2.cd,.ph4-bs3.cd{opacity:.55}
 @media (max-width:520px) and (orientation:portrait){.ph4-bs2{bottom:176px}.ph4-bs3{bottom:252px}}
 @media (max-width:380px){.ph4-bs2{width:52px;height:52px;inset-inline-start:216px}.ph4-bs3{width:52px;height:52px;inset-inline-start:216px;bottom:92px}}
-@media (max-width:380px){.ph4-bpx{width:52px;height:52px;inset-inline-start:84px}.ph4-bkx{width:52px;height:52px;inset-inline-start:84px;bottom:92px}.ph4-bdg{width:52px;height:52px;inset-inline-start:84px;bottom:164px}.ph4-bmd{width:52px;height:52px;inset-inline-start:150px}.ph4-bult{width:62px;height:62px;inset-inline-start:148px;bottom:96px}}
+@media (max-width:380px){.ph4-bpx{width:52px;height:52px;inset-inline-start:84px}.ph4-bkx{width:52px;height:52px;inset-inline-start:84px;bottom:92px}.ph4-bdg{width:52px;height:52px;inset-inline-start:84px;bottom:164px}.ph4-bmd{width:52px;height:52px;inset-inline-start:150px}.ph4-bult{width:62px;height:62px;inset-inline-start:148px;bottom:96px}.ph4-bhv{width:52px;height:52px;inset-inline-start:150px;bottom:176px}}
 /* ===== v8: شريط الطاقة المستقل + زر الشحن + حالات الأزرار ===== */
 #ph4energy{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);width:min(460px,72vw);pointer-events:none;z-index:4}
 @media (max-width:1200px){#ph4energy{width:max(180px,min(300px,calc(100vw - 640px)))}}
@@ -203,6 +203,7 @@ body:has(#ph4q[style*="block"]) #ph4mini{display:none}
   .ph4-bdg{bottom:130px!important;inset-inline-start:64px!important}
   .ph4-bmd{bottom:14px!important;inset-inline-start:120px!important}
   .ph4-bult{bottom:72px!important;inset-inline-start:120px!important}
+  .ph4-bhv{bottom:130px!important;inset-inline-start:120px!important}
   #ph4guard{bottom:130px!important;inset-inline-start:120px!important}
   .ph4-bs2{bottom:14px!important;inset-inline-start:176px!important}
   .ph4-bs3{bottom:72px!important;inset-inline-start:176px!important}

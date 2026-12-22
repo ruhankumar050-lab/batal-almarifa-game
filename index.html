@@ -24730,11 +24730,11 @@ body:has(#ph4q[style*="block"]) #ph4mini{display:none}
 @keyframes ph4deny{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 .ph4-ab.ult{width:74px;height:74px;border-color:#ffd166;background:radial-gradient(circle at 40% 35%,rgba(140,70,10,.92),rgba(22,16,32,.9))}
 .ph4-bpx,.ph4-bkx,.ph4-bdg{position:absolute;pointer-events:auto;width:60px;height:60px;border-radius:50%;border:2px solid rgba(160,190,255,.5);background:rgba(14,20,40,.7);color:#fff;font:inherit;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.2}
-.ph4-bpx{bottom:20px;inset-inline-start:92px}.ph4-bkx{bottom:98px;inset-inline-start:92px}.ph4-bdg{bottom:176px;inset-inline-start:92px}.ph4-bmd{bottom:20px;inset-inline-start:168px;border-color:#ffd166}.ph4-bult{bottom:104px;inset-inline-start:166px}
+.ph4-bpx{bottom:20px;inset-inline-start:92px}.ph4-bkx{bottom:98px;inset-inline-start:92px}.ph4-bdg{bottom:176px;inset-inline-start:92px}.ph4-bmd{bottom:20px;inset-inline-start:168px;border-color:#ffd166}.ph4-bult{bottom:104px;inset-inline-start:166px}.ph4-bhv{bottom:176px;inset-inline-start:168px;border-color:#ff8a5b;background:rgba(52,22,14,.72)}
 .ph4-bs2{bottom:20px;inset-inline-start:244px;border-color:#7fe3ff}.ph4-bs3{bottom:98px;inset-inline-start:244px;border-color:#7fe3ff}.ph4-bs2.locked,.ph4-bs3.locked{opacity:.38;filter:grayscale(.9)}.ph4-bs2 .cdov,.ph4-bs3 .cdov{position:absolute;bottom:2px;font-size:10px;color:#ffd166;font-weight:900}.ph4-bs2.cd,.ph4-bs3.cd{opacity:.55}
 @media (max-width:520px) and (orientation:portrait){.ph4-bs2{bottom:176px}.ph4-bs3{bottom:252px}}
 @media (max-width:380px){.ph4-bs2{width:52px;height:52px;inset-inline-start:216px}.ph4-bs3{width:52px;height:52px;inset-inline-start:216px;bottom:92px}}
-@media (max-width:380px){.ph4-bpx{width:52px;height:52px;inset-inline-start:84px}.ph4-bkx{width:52px;height:52px;inset-inline-start:84px;bottom:92px}.ph4-bdg{width:52px;height:52px;inset-inline-start:84px;bottom:164px}.ph4-bmd{width:52px;height:52px;inset-inline-start:150px}.ph4-bult{width:62px;height:62px;inset-inline-start:148px;bottom:96px}}
+@media (max-width:380px){.ph4-bpx{width:52px;height:52px;inset-inline-start:84px}.ph4-bkx{width:52px;height:52px;inset-inline-start:84px;bottom:92px}.ph4-bdg{width:52px;height:52px;inset-inline-start:84px;bottom:164px}.ph4-bmd{width:52px;height:52px;inset-inline-start:150px}.ph4-bult{width:62px;height:62px;inset-inline-start:148px;bottom:96px}.ph4-bhv{width:52px;height:52px;inset-inline-start:150px;bottom:176px}}
 /* ===== v8: شريط الطاقة المستقل + زر الشحن + حالات الأزرار ===== */
 #ph4energy{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);width:min(460px,72vw);pointer-events:none;z-index:4}
 @media (max-width:1200px){#ph4energy{width:max(180px,min(300px,calc(100vw - 640px)))}}
@@ -24794,6 +24794,7 @@ body:has(#ph4q[style*="block"]) #ph4mini{display:none}
   .ph4-bdg{bottom:130px!important;inset-inline-start:64px!important}
   .ph4-bmd{bottom:14px!important;inset-inline-start:120px!important}
   .ph4-bult{bottom:72px!important;inset-inline-start:120px!important}
+  .ph4-bhv{bottom:130px!important;inset-inline-start:120px!important}
   #ph4guard{bottom:130px!important;inset-inline-start:120px!important}
   .ph4-bs2{bottom:14px!important;inset-inline-start:176px!important}
   .ph4-bs3{bottom:72px!important;inset-inline-start:176px!important}
@@ -25004,11 +25005,11 @@ body.ph4-on{overflow:hidden}
  <div id="ph4energy"><div class="en-card"><div class="en-row"><span class="en-lab">⚡ الطاقة</span><div class="en-track"><i id="ph4en"></i><span class="en-tick" style="inset-inline-start:10%"></span><span class="en-tick" style="inset-inline-start:30%"></span><span class="en-tick" style="inset-inline-start:70%"></span><span class="en-pct" id="ph4enT">0%</span></div></div><div class="en-marks"><span style="inset-inline-start:10%">👊10</span><span style="inset-inline-start:30%">⭐30</span><span style="inset-inline-start:70%">💥70</span></div><button class="en-charge" id="ph4charge" type="button">⚡ اشحن طاقة (سؤال +33%)</button><button class="en-charge" id="ph4heal" type="button" style="margin-inline-start:6px;background:linear-gradient(#ff6b81,#c0392b)">❤ ارفع صحتك (سؤال +30%)</button></div></div>
  <div id="ph4boss"><b id="ph4bn">الزعيم</b><div class="ph4-bar enemy"><i id="ph4bb"></i></div></div>
  <canvas id="ph4mini" width="240" height="168"></canvas>
- <div id="ph4keys">WASD حركة · J ضربة · K ركلة · V صدّ · L مراوغة · Space قفز · F حركة · E قدرة · R قاضية · 1–4 إجابة</div>
+ <div id="ph4keys">WASD حركة · J ضربة (وسلسلة على أكتر من عدو) · U لكمة قوية · K ركلة · V صدّ (وبعد الصدّ اضرب J للردّ) · L مراوغة · Space قفز · F حركة · E قدرة · R قاضية · 1–4 إجابة</div>
  <div id="ph4floats"></div>
  <div id="ph4foehp"><b>100</b><small>الهدف</small><div class="bar"><i></i></div></div>
  <button class="ph4-b" id="ph4skip">تخطي المشهد ⏭</button>
- <div class="ph4-tc" id="ph4tc"><div class="ph4-js" id="ph4js"><i></i></div><button class="ph4-ab" id="ph4tj" style="bottom:160px;inset-inline-start:14px">⬆<span>قفز</span></button><button class="ph4-ab" id="ph4ta" style="bottom:90px;inset-inline-start:14px"></button><button class="ph4-ab" id="ph4td" style="bottom:20px;inset-inline-start:14px;display:none">⬇<span>هبوط</span></button><button class="ph4-bpx" id="ph4punch">👊<span>ضربة</span></button><button class="ph4-bkx" id="ph4kick">🦵<span>ركلة</span></button><button class="ph4-bdg" id="ph4dodge">💨<span>مراوغة</span></button><button class="ph4-bpx ph4-bmd" id="ph4mid">⭐<span>قدرة 30%</span></button><button class="ph4-bpx ph4-bs2" id="ph4s2" style="display:none"></button><button class="ph4-bpx ph4-bs3" id="ph4s3" style="display:none"></button><button class="ph4-bpx ph4-bult ult" id="ph4ult">💥<span>قاضية 70%</span></button><button id="ph4guard" style="display:none">🛡<span>صدّ</span></button></div>
+ <div class="ph4-tc" id="ph4tc"><div class="ph4-js" id="ph4js"><i></i></div><button class="ph4-ab" id="ph4tj" style="bottom:160px;inset-inline-start:14px">⬆<span>قفز</span></button><button class="ph4-ab" id="ph4ta" style="bottom:90px;inset-inline-start:14px"></button><button class="ph4-ab" id="ph4td" style="bottom:20px;inset-inline-start:14px;display:none">⬇<span>هبوط</span></button><button class="ph4-bpx ph4-bhv" id="ph4heavy">🥊<span>قوية</span></button><button class="ph4-bpx" id="ph4punch">👊<span>ضربة</span></button><button class="ph4-bkx" id="ph4kick">🦵<span>ركلة</span></button><button class="ph4-bdg" id="ph4dodge">💨<span>مراوغة</span></button><button class="ph4-bpx ph4-bmd" id="ph4mid">⭐<span>قدرة 30%</span></button><button class="ph4-bpx ph4-bs2" id="ph4s2" style="display:none"></button><button class="ph4-bpx ph4-bs3" id="ph4s3" style="display:none"></button><button class="ph4-bpx ph4-bult ult" id="ph4ult">💥<span>قاضية 70%</span></button><button id="ph4guard" style="display:none">🛡<span>صدّ</span></button></div>
 </div>
 <div id="ph4end"><div class="ph4-card" id="ph4endc"></div></div>`;
 
@@ -25141,7 +25142,7 @@ body.ph4-on{overflow:hidden}
     { const gb = $('#ph4guard', root); if (gb) { const down = ev => { ev.preventDefault(); ev.stopPropagation(); startGuard(S); }; const up = ev => { if (ev) { ev.stopPropagation(); } endGuard(S); }; gb.addEventListener('pointerdown', down); gb.addEventListener('pointerup', up); gb.addEventListener('pointercancel', up); gb.addEventListener('pointerleave', up); } }
     if (!TOUCH()) { const js0 = $('#ph4js', root); if (js0) js0.style.display = 'none'; }
     { const __b = (id, fn) => { const el = $(id, root); if (el) el.addEventListener('pointerdown', ev => { fn(); ev.stopPropagation(); ev.preventDefault(); }); };
-      if (!TOUCH()) { __b('#ph4tj', () => { S.keys.jump = 1; setTimeout(() => { S.keys.jump = 0; }, 140); }); __b('#ph4ta', () => heroAbility(S)); __b('#ph4punch', () => heroStrike(S, 'punch')); __b('#ph4kick', () => heroStrike(S, 'kick')); __b('#ph4dodge', () => heroDodge(S)); __b('#ph4mid', () => heroAbilityKit(S, 'mid')); __b('#ph4ult', () => heroAbilityKit(S, 'ult')); __b('#ph4s2', () => useSkill(S, 's2')); __b('#ph4s3', () => useSkill(S, 's3')); } }
+      if (!TOUCH()) { __b('#ph4tj', () => { S.keys.jump = 1; setTimeout(() => { S.keys.jump = 0; }, 140); }); __b('#ph4ta', () => heroAbility(S)); __b('#ph4punch', () => heroStrike(S, 'punch')); __b('#ph4heavy', () => heroStrike(S, 'heavy')); __b('#ph4kick', () => heroStrike(S, 'kick')); __b('#ph4dodge', () => heroDodge(S)); __b('#ph4mid', () => heroAbilityKit(S, 'mid')); __b('#ph4ult', () => heroAbilityKit(S, 'ult')); __b('#ph4s2', () => useSkill(S, 's2')); __b('#ph4s3', () => useSkill(S, 's3')); } }
     if (TOUCH()) {
       const js = $('#ph4js', root), knob = $('i', js); S.joy = { x: 0, y: 0, id: null };
       const set = ev => { const r = js.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = (ev.clientX - cx) / (r.width / 2), dy = (ev.clientY - cy) / (r.height / 2); const L2 = Math.hypot(dx, dy); if (L2 > 1) { dx /= L2; dy /= L2; } S.joy.x = dx; S.joy.y = dy; knob.style.transform = `translate(${dx * 36}px,${dy * 36}px)`; };
@@ -25151,7 +25152,7 @@ body.ph4-on{overflow:hidden}
       $('#ph4td', root).addEventListener('pointerdown', ev => { S.keys.down = 1; ev.stopPropagation(); }); $('#ph4td', root).addEventListener('pointerup', () => { S.keys.down = 0; });
       $('#ph4ta', root).addEventListener('pointerdown', ev => { heroAbility(S); ev.stopPropagation(); });
       const __v6bind = (id, fn) => { const el = $(id, root); if (el) el.addEventListener('pointerdown', ev => { fn(); ev.stopPropagation(); }); };
-      __v6bind('#ph4punch', () => heroStrike(S, 'punch')); __v6bind('#ph4kick', () => heroStrike(S, 'kick')); __v6bind('#ph4dodge', () => heroDodge(S)); __v6bind('#ph4mid', () => heroAbilityKit(S, 'mid')); __v6bind('#ph4ult', () => heroAbilityKit(S, 'ult')); __v6bind('#ph4s2', () => useSkill(S, 's2')); __v6bind('#ph4s3', () => useSkill(S, 's3'));
+      __v6bind('#ph4punch', () => heroStrike(S, 'punch')); __v6bind('#ph4heavy', () => heroStrike(S, 'heavy')); __v6bind('#ph4kick', () => heroStrike(S, 'kick')); __v6bind('#ph4dodge', () => heroDodge(S)); __v6bind('#ph4mid', () => heroAbilityKit(S, 'mid')); __v6bind('#ph4ult', () => heroAbilityKit(S, 'ult')); __v6bind('#ph4s2', () => useSkill(S, 's2')); __v6bind('#ph4s3', () => useSkill(S, 's3'));
       S.touch = true;
     }
   }
@@ -25159,7 +25160,7 @@ body.ph4-on{overflow:hidden}
   function resize(S) { const w = S.root.clientWidth || innerWidth, h = S.root.clientHeight || innerHeight; S.renderer.setSize(w, h, false); S.camera.aspect = w / h; S.camera.fov = w / h < 1 ? 74 : 62; S.camera.updateProjectionMatrix(); }
   function keyPress(S, c) {
     if (c === 'KeyB') { PH4.debug = !PH4.debug; flashMsg(S, PH4.debug ? 'Debug: مناطق الإصابة ظاهرة' : 'Debug: مخفي'); } else if (c === 'KeyC') cycleCam(S); else if (c === 'KeyT') toggleLock(S); else if (c === 'KeyM') toggleSound(S); else if (c === 'KeyF') heroAbility(S); else if (c === 'Escape') confirmExit(S);
-    else if (c === 'KeyJ') heroStrike(S, 'punch'); else if (c === 'KeyK') heroStrike(S, 'kick'); else if (c === 'KeyL') heroDodge(S); else if (c === 'KeyV') startGuard(S); else if (c === 'KeyQ') useSkill(S, 's2'); else if (c === 'KeyG') useSkill(S, 's3'); else if (c === 'KeyE') heroAbilityKit(S, 'mid'); else if (c === 'KeyR') heroAbilityKit(S, 'ult');
+    else if (c === 'KeyJ') heroStrike(S, 'punch'); else if (c === 'KeyK') heroStrike(S, 'kick'); else if (c === 'KeyU') heroStrike(S, 'heavy'); else if (c === 'KeyL') heroDodge(S); else if (c === 'KeyV') startGuard(S); else if (c === 'KeyQ') useSkill(S, 's2'); else if (c === 'KeyG') useSkill(S, 's3'); else if (c === 'KeyE') heroAbilityKit(S, 'mid'); else if (c === 'KeyR') heroAbilityKit(S, 'ult');
     else if (/^Digit[1-4]$/.test(c)) PH4.answer(+c.slice(5) - 1); else if (c === 'Enter' && (S.state === 'intro' || S.state === 'entr')) skipIntro(S);
   }
   function toggleLock(S) { if (S.cam.lock) { S.cam.lock = null; flashMsg(S, 'تحرير الهدف'); return; } const H = S.hero; let best = null, bd = 1e9; for (const e of S.enemies) { if (!e.active || e.hp <= 0 || !e.A.holder.visible || e.dead > .3 || (e.boss && !S.bossOn)) continue; const d = Math.hypot(e.pos.x - H.pos.x, e.pos.z - H.pos.z); if (d < bd && d < 40) { bd = d; best = e; } } if (best) { S.cam.lock = best; flashMsg(S, '🎯 تثبيت الهدف'); } else flashMsg(S, 'لا هدف قريب'); }
@@ -26059,8 +26060,8 @@ bool _bvhIntersectFirstHit(
     let dmg = Math.round((e.D.dmg || 10) * (BAL.enemyDmgK || 1));
     if (H.guard) {
       if (H.parryT > 0) {                                               /* صدّ مثالي: المهاجم يترنّح */
-        H.parryT = 0; H.guardFlash = .3; S._hs = Math.max(S._hs || 0, .09);
-        floatText(S, 'صدّ مثالي!', 'miss'); AU.on && PH4._auBurst('metal', heroKey(S));
+        H.parryT = 0; H.guardFlash = .3; H.counterT = S.t + CNT.win; S._hs = Math.max(S._hs || 0, .09);
+        floatText(S, 'صدّ مثالي! اضرب للردّ', 'miss'); AU.on && PH4._auBurst('metal', heroKey(S));
         S.cam.shake = Math.max(S.cam.shake, .3);
         const bp = new V3(H.pos.x + Math.sin(H.yaw) * .85, H.pos.y + H.cfg.h * .62, H.pos.z + Math.cos(H.yaw) * .85);
         spawnFx(S, 'flash', bp, .26, '#cfefff', 1.0);
@@ -26087,10 +26088,11 @@ bool _bvhIntersectFirstHit(
      v8: نظام القتال المركزي — كل أرقام التوازن هنا فقط (PH4.BALANCE)
      ===================================================================== */
   const BAL = PH4.BALANCE = PH4.BALANCE || {
-    cost: { punch: 10, kick: 10, mid: 30, ult: 70 },                 /* نسبة الطاقة؛ تتجاوزها قيم البطل إن وُجدت */
+    cost: { punch: 10, kick: 10, heavy: 18, mid: 30, ult: 70 },      /* نسبة الطاقة؛ تتجاوزها قيم البطل إن وُجدت */
     strike: {
       punch: { base: 100, reach: 2.35, hitAt: .20, cd: .45, dur: .42 },   /* ملاحظة: يقتل الجندي (100) ويعطي ≈ 6–7% من الزعيم بعد المضاعف */
-      kick: { base: 130, reach: 2.6, hitAt: .17, cd: .65, dur: .46 }
+      kick: { base: 130, reach: 2.6, hitAt: .17, cd: .65, dur: .46 },
+      heavy: { base: 210, reach: 2.75, hitAt: .34, cd: .95, dur: .78 }    /* اللكمة القوية: أبطأ وأثقل، بترفع الخصم في الهوا */
     },
     bossMult: { strike: .6, mid: .6, ult: 1 },                       /* مضاعف الضرر على الزعيم لكل طبقة */
     bossCapPct: .3,                                                  /* حد أقصى 30% من صحة الزعيم في الاستخدام الواحد */
@@ -26162,6 +26164,36 @@ bool _bvhIntersectFirstHit(
     m.rotation.x = kind === 2 ? 0 : .1; m.rotation.z = kind === 2 ? PI / 2 - .2 : -.6; m.scale.setScalar(kind === 2 ? 1.05 : .85); S.scene.add(m);
     S.fx.push({ m, t: 0, life: kind === 2 ? .3 : .22, size: kind === 2 ? 1.05 : .85, kind: 'arc' });
   }
+  /* ===== المرحلة 1 من مرجع الحركات: الردّ المضاد وسلسلة اللكمات على أكتر من عدو ===== */
+  const CNT = { win: 1.2, dmgK: 1.7 };   /* نافذة الردّ بعد الصدّ المثالي، ومضاعف ضرره */
+  /* سلسلة لكمات بتتنقل بين الأعداء: الضربة الأولى على الهدف الأساسي، وبعدها البطل بيلف
+     على أقرب عدو تاني في نفس المدى ويضرب ضربتين متابعتين (0.85× ثم 1.45×).
+     توقف 40 مللي ث عند كل اصطدام، والكاميرا تلف ناحية العدو الجديد. */
+  function chainStrike(S, first, dd, base) {
+    const H = S.hero; if (!H) return;
+    const used = new Set([first]);
+    const steps = [{ k: .85, d: .14, act: 'fjab' }, { k: 1.45, d: .30, act: 'fcross' }];
+    for (const st of steps) {
+      later(S, st.d, () => {
+        if (S.state !== 'play' || !H || H.hp <= 0) return;
+        let best = null, bd = 1e9;
+        for (const e of (S.enemies || [])) {
+          if (!e || used.has(e) || e.hp <= 0 || !e.active || !e.A.holder.visible || (e.boss && !S.bossOn)) continue;
+          const dx = e.pos.x - H.pos.x, dz = e.pos.z - H.pos.z, d = Math.hypot(dx, dz);
+          if (d > 2.9 || Math.abs(e.pos.y - H.pos.y) > 2.2) continue;
+          if (d < bd) { bd = d; best = e; }
+        }
+        if (!best) return;
+        used.add(best);
+        H.yaw = Math.atan2(best.pos.x - H.pos.x, best.pos.z - H.pos.z);
+        try { S.cam.yaw = ang(S.cam.yaw, Math.atan2(-(best.pos.x - H.pos.x), -(best.pos.z - H.pos.z)), .55); } catch (e2) { }
+        const pp = H.A.p; pp.act = st.act; pp.actT = 0; H.strikeT = 0; H.strikeDur = .3;
+        H.pos.x += Math.sin(H.yaw) * .16; H.pos.z += Math.cos(H.yaw) * .16;
+        damageEnemy(S, best, calcDmg(best, base * st.k, 'strike'), { knock: .7, shake: .35, size: .55, hitstop: .04, hitPart: 'chest', sound: 'punch', tier: 'strike' });
+        floatText(S, 'سلسلة ×' + used.size, 'info');
+      });
+    }
+  }
   function heroStrike(S, kind) {
     if (S.state !== 'play' || S.res || S.paused || S.Q) return false; const H = S.hero; if (!H || H.hp <= 0) return false; const c = H.cfg;
     if (heroBusy(S) || S.t < (H.atkLockT || 0)) return false;        /* منع التكرار + فترة الانتظار */
@@ -26170,10 +26202,12 @@ bool _bvhIntersectFirstHit(
     const def = BAL.strike[kind], cost = costOf(c, kind);
     if (H.en <= 0) { flashMsg(S, 'الطاقة خلصت — اهرب أو اشحن ⚡ أو ارفع صحتك ❤'); denyBtn(S, cost, kind); if (S.t - (S._autoQLast || -99) > 6) S._autoQ = S.t + .3; return false; }   /* أي طاقة متبقية تكفي للضرب */
     pickTarget(S, def.reach, true);                                  /* مساعدة التصويب فقط — الحركة تبدأ فورًا بوجود عدو أو بدونه */
+    const isCounter = !!(kind === 'punch' && H.counterT && S.t <= H.counterT);   /* ردّ مضاد بعد صدّ مثالي */
+    if (isCounter) H.counterT = 0;
     let fv = null;                                                   /* ضربات اليد الأربع بالتتابع (ما عدا هالك وسوبرمان) */
-    if (kind === 'punch' && !FIST_SKIP[heroKey(S)]) { if (S.t - (H.fistLast || -9) > 1.6) H.fistN = 0; fv = (SWORD_SEQ[heroKey(S)] || (PH4.clipsOn && window.__PH4_CLIPS && PH4.clipInfo && PH4.clipInfo.SETS[PH4.clipInfo.HEROSET[heroKey(S)]] && PH4.clipInfo.SETS[PH4.clipInfo.HEROSET[heroKey(S)]].fjab ? CLIP_FIST_SEQ : FIST_SEQ))[(H.fistN || 0) % 4]; H.fistN = ((H.fistN || 0) + 1) % 4; H.fistLast = S.t; try { flashMsg(S, fv.nm); } catch (e) { } }
+    if (kind === 'punch' && !isCounter && !FIST_SKIP[heroKey(S)]) { if (S.t - (H.fistLast || -9) > 1.6) H.fistN = 0; fv = (SWORD_SEQ[heroKey(S)] || (PH4.clipsOn && window.__PH4_CLIPS && PH4.clipInfo && PH4.clipInfo.SETS[PH4.clipInfo.HEROSET[heroKey(S)]] && PH4.clipInfo.SETS[PH4.clipInfo.HEROSET[heroKey(S)]].fjab ? CLIP_FIST_SEQ : FIST_SEQ))[(H.fistN || 0) % 4]; H.fistN = ((H.fistN || 0) + 1) % 4; H.fistLast = S.t; try { flashMsg(S, fv.nm); } catch (e) { } }
     const dd = fv ? { base: fv.base, reach: fv.reach, hitAt: fv.hitAt, cd: fv.cd, dur: fv.dur } : def;
-    const p = H.A.p; p.act = kind === 'kick' ? 'kick' : (fv ? fv.act : 'punch'); p.hand = (kind === 'punch' && BAL.punchHand[heroKey(S)]) || null; H.strikeT = 0; H.strikeDur = dd.dur; H.atkLockT = S.t + dd.cd;
+    const p = H.A.p; p.act = kind === 'kick' ? 'kick' : (kind === 'heavy' ? 'fheavy' : (fv ? fv.act : (isCounter ? 'fcross' : 'punch'))); p.hand = (kind === 'punch' && BAL.punchHand[heroKey(S)]) || null; H.strikeT = 0; H.strikeDur = dd.dur; H.atkLockT = S.t + dd.cd;
     /* خطوة داخول على الهدف بدل الاندفاع: البطل يقرب لحدّ مدى الضربة ويضرب من مكانه، فما يعدّيش الهدف ويضرب هوا */
     { const tg0 = nearestEnemy(S, dd.reach + 1.5, true);
       if (tg0) { const ddx = tg0.pos.x - H.pos.x, ddz = tg0.pos.z - H.pos.z, d0 = Math.hypot(ddx, ddz) || 1;
@@ -26184,13 +26218,16 @@ bool _bvhIntersectFirstHit(
     H.vel.x += Math.sin(H.yaw) * push; H.vel.z += Math.cos(H.yaw) * push;
     AU.on && PH4._auBurst('whoosh'); heroVoice(S, 'effort', .8);
     if (fv && fv.lunge) { H.vel.x += Math.sin(H.yaw) * fv.lunge; H.vel.z += Math.cos(H.yaw) * fv.lunge; }   /* اندفاعة خطوة مع الضربة تعطي وزنًا */
-    startPending(S, dd.hitAt, () => {                                /* لحظة التلامس: أعد فحص الهدف */
+    startPending(S, isCounter ? .06 : dd.hitAt, () => {              /* لحظة التلامس: أعد فحص الهدف */
       const tg = nearestEnemy(S, dd.reach + BAL.hitTolerance, true);
       if (!tg) { H.airSwing = (H.airSwing || 0) + 1; return; }         /* ضربة في الهواء: لا ضرر ولا خصم طاقة */
       if (H.en <= 0 || !consumeEnergy(S, Math.min(cost, H.en))) return;
-      const heavy = !!(fv && fv.act === 'fheavy');
+      const heavy = kind === 'heavy' || !!(fv && fv.act === 'fheavy');
       const hs = heroKey(S) === 'hulk' && kind === 'punch';
-      damageEnemy(S, tg, calcDmg(tg, dd.base * (H.dmgK || 1), 'strike'), { knock: hs ? .6 : (fv ? fv.knock : .7), shake: hs ? .9 : (heavy ? .8 : .45), size: hs ? .85 : (heavy ? .9 : .62), hitstop: hs ? .12 : (heavy ? .10 : (kind === 'kick' ? .07 : .05)), launch: hs ? 0 : (heavy ? 1.05 : 0), knockdown: false, killLaunch: hs ? 1.15 : (heavy ? 1.1 : 1.0), hitPart: hs ? 'chest' : (heavy ? 'chest' : 'head'), sound: kind === 'kick' ? 'kick' : 'punch', tier: 'strike' });
+      const base = dd.base * (H.dmgK || 1) * (isCounter ? CNT.dmgK : 1);
+      damageEnemy(S, tg, calcDmg(tg, base, 'strike'), { knock: isCounter ? 1.1 : (kind === 'heavy' ? 1.5 : (hs ? .6 : (fv ? fv.knock : .7))), shake: isCounter ? .8 : (kind === 'heavy' ? .85 : (hs ? .9 : (heavy ? .8 : .45))), size: kind === 'heavy' ? 1 : (hs ? .85 : (heavy ? .9 : .62)), hitstop: isCounter ? .12 : (kind === 'heavy' ? .12 : (hs ? .12 : (heavy ? .10 : (kind === 'kick' ? .07 : .05)))), launch: kind === 'heavy' ? 1.15 : (hs ? 0 : (heavy ? 1.05 : 0)), knockdown: false, killLaunch: kind === 'heavy' ? 1.2 : (hs ? 1.15 : (heavy ? 1.1 : 1.0)), hitPart: hs ? 'chest' : (heavy ? 'chest' : 'head'), sound: kind === 'kick' ? 'kick' : 'punch', tier: 'strike' });
+      if (isCounter) { floatText(S, 'ردّ مضاد!', 'dmg'); spawnFx(S, 'flash', eCenter(tg), .26, '#dff4ff', 1); S.cam.shake = Math.max(S.cam.shake, .55); AU.on && PH4._auBurst('metal', heroKey(S)); }
+      else if (kind === 'punch') chainStrike(S, tg, dd, dd.base * (H.dmgK || 1));   /* سلسلة على أكتر من عدو */
     });
     return true;
   }
