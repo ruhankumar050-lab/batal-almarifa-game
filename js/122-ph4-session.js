@@ -689,11 +689,18 @@ bool _bvhIntersectFirstHit(
 
   /* ---------------- مؤثرات ---------------- */
   const _flashGeo = new T.SphereGeometry(1, 10, 8), _beamGeo = new T.CylinderGeometry(1, 1, 1, 6, 1, true);
-  function spawnFx(S, kind, pos, life, color, size) { const m = new T.Mesh(_flashGeo, new T.MeshBasicMaterial({ color, transparent: true, opacity: .95, depthWrite: false, fog: false, blending: T.AdditiveBlending })); m.position.copy(pos); m.scale.setScalar(size || .5); S.scene.add(m); S.fx.push({ m, t: 0, life, size: size || .5, kind }); }
+  function spawnFx(S, kind, pos, life, color, size) {
+    /* بند 11: وميض محدود — لا يتراكم إلى شاشة بيضاء، وسقف لعدد الومضات الحية */
+    const dim = kind === 'flash';
+    if (dim) { let n = 0; for (let i = 0; i < S.fx.length; i++) if (S.fx[i].kind === 'flash') n++; if (n >= 8) return null; }
+    const sz = dim ? Math.min(size || .5, .7) : (size || .5);
+    const m = new T.Mesh(_flashGeo, new T.MeshBasicMaterial({ color, transparent: true, opacity: dim ? .5 : .95, depthWrite: false, fog: false, blending: T.AdditiveBlending }));
+    m.position.copy(pos); m.scale.setScalar(sz); S.scene.add(m); const o = { m, t: 0, life, size: sz, kind }; S.fx.push(o); return o;
+  }
   /* أثر الاصطدام على العظم نفسه: يُربط بالعظم فيتحرك مع الطرف بدل أن يبقى ملصقًا في نقطة ثابتة */
   function spawnFxBone(S, kind, bone, life, color, size, off) {
     if (!bone) return null;
-    const m = new T.Mesh(_flashGeo, new T.MeshBasicMaterial({ color, transparent: true, opacity: .95, depthWrite: false, fog: false, blending: T.AdditiveBlending }));
+    const m = new T.Mesh(_flashGeo, new T.MeshBasicMaterial({ color, transparent: true, opacity: .5, depthWrite: false, fog: false, blending: T.AdditiveBlending }));
     m.scale.setScalar(size || .5); if (off) m.position.copy(off);
     bone.add(m); S.fx.push({ m, t: 0, life, size: size || .5, kind, bone });
     return m;
@@ -708,7 +715,7 @@ bool _bvhIntersectFirstHit(
   }
   function boneWorld(bone, out) { if (!bone) return null; bone.updateWorldMatrix(true, false); return (out || new V3()).setFromMatrixPosition(bone.matrixWorld); }
   function spawnBeam(S, a, b, color, life, r) { const m = new T.Mesh(_beamGeo, new T.MeshBasicMaterial({ color, transparent: true, opacity: .9, depthWrite: false, fog: false, blending: T.AdditiveBlending })); const L = a.distanceTo(b); m.position.copy(a).lerp(b, .5); m.scale.set(r || .08, L, r || .08); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), b.clone().sub(a).normalize()); S.scene.add(m); S.fx.push({ m, t: 0, life, kind: 'beam', size: r || .08 }); }
-  function updateFx(S, dt) { for (let i = S.fx.length - 1; i >= 0; i--) { const f = S.fx[i]; f.t += dt; const k = f.t / f.life; if (k >= 1) { if (f.bone) { try { f.bone.remove(f.m); } catch (e) { } } else S.scene.remove(f.m); f.m.material.dispose(); S.fx.splice(i, 1); continue; } f.m.material.opacity = (1 - k) * .9; if (f.kind === 'flash') f.m.scale.setScalar(f.size * (1 + k * 1.6)); else if (f.kind === 'arc') { f.m.scale.setScalar(f.size * (1 + k * .35)); f.m.rotation.z -= .35; }
+  function updateFx(S, dt) { for (let i = S.fx.length - 1; i >= 0; i--) { const f = S.fx[i]; f.t += dt; const k = f.t / f.life; if (k >= 1) { if (f.bone) { try { f.bone.remove(f.m); } catch (e) { } } else S.scene.remove(f.m); f.m.material.dispose(); S.fx.splice(i, 1); continue; } f.m.material.opacity = (1 - k) * (f.kind === 'flash' ? .55 : .9); if (f.kind === 'flash') f.m.scale.setScalar(f.size * (1 + k * .8)); else if (f.kind === 'arc') { f.m.scale.setScalar(f.size * (1 + k * .35)); f.m.rotation.z -= .35; }
       else if (f.kind === 'slam') { const g = f.size + (f.grow - f.size) * k; f.m.scale.set(g, g, 1); }
       else f.m.scale.x = f.m.scale.z = f.size * (1 - k * .6); } }
 
@@ -895,6 +902,10 @@ bool _bvhIntersectFirstHit(
       p.act = H.guardT < .16 ? 'guard' : 'guardHold';
       p.actT = H.guardT < .16 ? clamp(H.guardT / .16, 0, 1) : clamp((H.guardT - .16) / .3, 0, 1);
       if (H.en <= 0) { endGuard(S); flashMsg(S, 'نفدت الطاقة — انتهى الصدّ'); }
+    } else if (H.hitT > 0) {           /* بند 12: نافذة رد فعل الإصابة — تُبقي وضعية الضربة الحية بدل مسحها في الإطار التالي */
+      H.hitT = Math.max(0, H.hitT - dt);
+      p.act = 'hit'; p.actT = clamp(1 - H.hitT / H.hitTN, 0, 1);
+      if (H.hitT <= 0) p.act = null;
     } else if ((S.res && S.res.kind === 'heroAtk') || (H.strikeT != null && H.strikeT >= 0) || H.followT > 0) { /* الضربة/القدرة تدير الوضعية */ } else { p.act = null; }
     PH4.applyPose(A);
     /* تنفّس خفيف في الوقوف: يكسر جمود الوقفة بلا حركة إضافية */
@@ -943,7 +954,12 @@ bool _bvhIntersectFirstHit(
     const B = S.B; e.pos.x = clamp(e.pos.x, B.x0, B.x1); e.pos.z = clamp(e.pos.z, B.z0, B.z1); pushCover(S, e.pos, .5, true, e);
     /* المؤثر يُثبَّت على عظم الجسم (صدر/رأس) فيتحرك معه، لا ملصقًا في الهواء */
     const hitBone = bodyBone(e.A, opts.hitPart || 'chest');
-    if (!spawnFxBone(S, 'flash', hitBone, .22, opts.col || '#ffe9a8', opts.size || .6)) spawnFx(S, 'flash', new V3(e.pos.x, e.pos.y + 1.25, e.pos.z), .25, opts.col || '#ffe9a8', opts.size || .6);
+    /* بند 11: وميض صغير على العظم + شرارات قصيرة بدل كرة بيضاء كبيرة */
+    const hcol = opts.col || '#ffe9a8', hsz = (opts.size || .6) * .6;
+    if (!spawnFxBone(S, 'flash', hitBone, .18, hcol, hsz)) spawnFx(S, 'flash', new V3(e.pos.x, e.pos.y + 1.25, e.pos.z), .2, hcol, hsz);
+    for (let i = 0; i < 3; i++) spawnFx(S, 'flash', new V3(e.pos.x + rnd(-.35, .35), e.pos.y + 1.1 + rnd(-.3, .45), e.pos.z + rnd(-.35, .35)), .13, hcol, .16 + Math.random() * .1);
+    /* بند 12: وضعية العدو تعرف من أي جهة جاءت الضربة */
+    if (e.A && e.A.p && e.hitDir) { const wy = e.yaw || 0; e.A.p.hitDir = Math.atan2(e.hitDir.x, e.hitDir.z) - wy; }
     floatText(S, '-' + Math.round(dmg), 'dmg'); S.cam.shake = Math.max(S.cam.shake, opts.shake || .4); AU.on && PH4._auBurst(opts.sound || 'hit', heroKey(S));
     if (PH4._auVoice && S.t - (e.vT || -9) > .6) { e.vT = S.t; PH4._auVoice(foeVoice(S, e), e.hp <= 0 ? 'painHeavy' : (dmg >= 150 ? 'painHeavy' : 'pain'), .8); }
     if (e.boss) maybeBossPhase(S, e);
@@ -1020,7 +1036,10 @@ bool _bvhIntersectFirstHit(
       floatText(S, 'صدّ -' + Math.round((1 - GUARD.reduce) * 100) + '%', 'info');
       S.cam.shake = Math.max(S.cam.shake, .28);
     }
-    H.hp = Math.max(0, H.hp - dmg * (H.webShieldT > S.t ? .35 : 1)); H.A.p.act = 'hit'; H.A.p.actT = 0; H.pend = null; H.strikeT = -1; H.guard = false; H.guardT = 0; S.flashT = 1; S.cam.shake = .8; S.cam.dmgT = .22; AU.on && PH4._auBurst('hit'); PH4._auVoice && S.t - (H.pvT || -9) > .7 && (H.pvT = S.t, PH4._auVoice(heroKey(S), dmg >= 18 ? 'painHeavy' : 'pain', .9)); updateHudLive(S);
+    H.hp = Math.max(0, H.hp - dmg * (H.webShieldT > S.t ? .35 : 1)); H.A.p.act = 'hit'; H.A.p.actT = 0;
+    /* بند 12: البطل يتفاعل مع اتجاه الضربة (أمام/خلف/جانب) بدل نفس الميلان دائمًا */
+    { const src = e && e.pos ? e.pos : null; if (src) { let a = Math.atan2(src.x - H.pos.x, src.z - H.pos.z) - (H.yaw || 0); a = Math.atan2(Math.sin(a), Math.cos(a)); H.A.p.hitDir = a; } }
+    H.hitTN = dmg >= 17 ? .40 : .28; H.hitT = H.hitTN; H.pend = null; H.strikeT = -1; H.guard = false; H.guardT = 0; S.flashT = 1; S.cam.shake = .8; S.cam.dmgT = .22; AU.on && PH4._auBurst('hit'); PH4._auVoice && S.t - (H.pvT || -9) > .7 && (H.pvT = S.t, PH4._auVoice(heroKey(S), dmg >= 18 ? 'painHeavy' : 'pain', .9)); updateHudLive(S);
     /* أثر الإصابة على جسم البطل (على العظم، لا ملصقًا في الشاشة) */
     if (!spawnFxBone(S, 'flash', bodyBone(H.A, 'chest'), .2, '#ffb3b3', .5)) spawnFx(S, 'flash', new V3(H.pos.x, H.pos.y + H.cfg.h * .6, H.pos.z), .2, '#ffb3b3', .5);
     goreOnHeroHit(S, e);
@@ -2095,7 +2114,7 @@ SKL.venom = {
 };
 /* =========================== الشرير الأخضر =========================== */
 SKL.goblin = {
-  mid: { key: 'gb_glide', n: 'شفرة الشراع', ico: '🎃', cost: 30, cd: 6, pose: 'slash', hit: .2, dur: .7, reach: 7, run(S) { const t = skTarget(S, 9); if (t) faceTo(S, t.pos); sfx(S, 'whoosh'); const H = S.hero; dashHero(S, t ? clamp(Math.hypot(t.pos.x - H.pos.x, t.pos.z - H.pos.z) - .8, 2, 7) : 5, .32, { act: 'slash', actT: .5, lift: .8, rad: 1.7, tick: () => spawnFx(S, 'flash', H.pos.clone().add(new V3(0, 1, 0)), .2, '#ff9f3c', .5), onHit: e => { dmgTo(S, e, 140, 'mid', { knock: 2.4, col: '#ff9f3c', size: .8 }); sfx(S, 'hit'); } }); } },
+  mid: { key: 'gb_dive', n: 'انقضاض المزلجة', ico: '🎃', cost: 30, cd: 6, pose: 'slash', hit: .2, dur: .95, reach: 7, run(S) { const H = S.hero, t = skTarget(S, 12); if (t) faceTo(S, t.pos); sfx(S, 'whoosh'); const f = fwdOf(S), st = H.pos.clone(); const dist = t ? clamp(Math.hypot(t.pos.x - st.x, t.pos.z - st.z) - .8, 2, 8) : 5; const RISE = .30, DIVE = .55, TOP = 3.4, TR = RISE / (RISE + DIVE); const hit = new Set(); driveHero(S, RISE + DIVE, (dt, k) => { const A = H.A.p; H.vel.set(0, 0, 0); H.onGround = false; H.strikeT = 0; H.strikeDur = RISE + DIVE + .3; if (k < TR) { const u = k / TR; H.pos.y = S.ground + TOP * Math.sin(u * PI / 2); A.act = 'raise'; A.actT = .4; A.flyK = .85; if (Math.random() < .5) speedLines(S, H.pos, new V3(0, 1, 0), '#8affc0', 2); } else { const u = (k - TR) / (1 - TR), e = u * u; H.pos.x = st.x + f.x * dist * u; H.pos.z = st.z + f.z * dist * u; H.pos.y = S.ground + TOP * (1 - e); A.act = 'slash'; A.actT = .55; A.flyK = .8; H.vel.y = -2 * TOP * u / DIVE; speedLines(S, H.pos, new V3(f.x * .35, -1, f.z * .35), '#8affc0', 3); for (const en of aliveEnemies(S)) { if (hit.has(en)) continue; if (Math.hypot(en.pos.x - H.pos.x, en.pos.z - H.pos.z) < 2.1 && Math.abs(en.pos.y - H.pos.y) < 3.4) { hit.add(en); dmgTo(S, en, 140, 'mid', { knock: 2.4, col: '#ff9f3c', size: .6, shake: .45 }); spawnFx(S, 'flash', eCenter(en), .2, '#ff9f3c', .5); sfx(S, 'hit'); } } } }, () => { H.pos.y = S.ground; H.onGround = true; H.A.p.act = null; H.A.p.flyK = 0; H.strikeT = -1; shockwave(S, H.pos.clone().setY(S.ground), 3.6, '#8affc0', .5, { dust: 9 }); sfx(S, 'boom'); S.cam.shake = Math.max(S.cam.shake, .5); }); } },
   s2: { key: 'gb_bomb', n: 'قنبلة القرع', ico: '🎃', cost: 30, cd: 6, pose: 'shoot', hit: .3, dur: .6, run(S) { const t = skTarget(S, 18); if (t) faceTo(S, t.pos); sfx(S, 'whoosh'); const from = boneW(S, 'R', 'hand'); const pk = pumpkinMesh(); pk.scale.setScalar(1.05); const aim = t ? eCenter(t) : from.clone().addScaledVector(fwdOf(S), 10).setY(S.ground); const T0 = clamp(Math.hypot(aim.x - from.x, aim.z - from.z) / 16, .4, 1); const G = 20; const boom = p => blast(S, p.pos.clone(), 3.3, '#ff7a1a', 150, 'mid', { knock: 3, shake: .5 }); proj(S, { pos: from, vel: new V3((aim.x - from.x) / T0, (aim.y - from.y + .5 * G * T0 * T0) / T0, (aim.z - from.z) / T0), grav: G, r: .8, life: 3, mesh: pk, spin: 8, trailCol: '#ff9f3c', trailSize: .2, onHit: (e, p) => boom(p), onGround: p => boom(p) }); } },
   s3: { key: 'gb_trail', n: 'قنابل متتابعة', ico: '💣', cost: 30, cd: 8, pose: 'shoot', hit: .25, dur: 1.0, run(S) { const H = S.hero; const f = fwdOf(S); for (let i = 0; i < 3; i++) later(S, i * .22, () => { if (S.state !== 'play') return; sfx(S, 'whoosh'); const from = boneW(S, 'R', 'hand'); const at = H.pos.clone().addScaledVector(f, 3 + i * 2.6); const pk = new T.Mesh(_sphGeo, new T.MeshStandardMaterial({ color: '#ff7a1a', emissive: '#aa3300', emissiveIntensity: .6 })); pk.scale.set(.24, .2, .24); const T0 = .5, G = 20; proj(S, { pos: from, vel: new V3((at.x - from.x) / T0, (S.ground - from.y + .5 * G * T0 * T0) / T0, (at.z - from.z) / T0), grav: G, r: .6, life: 1.4, mesh: pk, spin: 9, trailCol: '#ff9f3c', trailSize: .15, onHit: (e, p) => blast(S, p.pos.clone(), 2.6, '#ff7a1a', 70, 'mid', { knock: 2, shake: .35, dust: 4 }), onGround: p => blast(S, p.pos.clone(), 2.6, '#ff7a1a', 70, 'mid', { knock: 2, shake: .35, dust: 4 }) }); }); } },
   ult: { key: 'gb_storm', n: 'عاصفة القرع', ico: '🎃', cost: 70, cd: 13, pose: 'smash', hit: .4, dur: 1.8, run(S) { const H = S.hero; const c = H.pos.clone().addScaledVector(fwdOf(S), 5); sfx(S, 'boom'); for (let i = 0; i < 8; i++) later(S, i * .16, () => { const en = aliveEnemies(S); const p = (i % 2 && en.length) ? en[i % en.length].pos.clone().add(new V3(rnd(-1.5, 1.5), 0, rnd(-1.5, 1.5))) : c.clone().add(new V3(rnd(-4, 4), 0, rnd(-4, 4))); const pk = pumpkinMesh(); pk.scale.setScalar(1.15); pk.position.set(p.x, S.ground + 12, p.z); S.scene.add(pk); const mk = new T.Mesh(_ringGeo, mat('#ff7a1a', true, .5)); mk.rotation.x = -PI / 2; mk.position.set(p.x, S.ground + .06, p.z); mk.scale.setScalar(1.6); addObj(S, { m: mk, t: 0, life: .7, update() { } }); proj(S, { pos: new V3(p.x, S.ground + 12, p.z), vel: new V3(0, -26, 0), r: .6, life: 1.2, mesh: pk, spin: 6, trailCol: '#ff9f3c', trailSize: .25, groundY: .15, onHit: (e, q) => blast(S, q.pos.clone(), 3.0, '#ff7a1a', 270 / 8 * 1.4, 'ult', { knock: 2.2, shake: .4, dust: 4 }), onGround: q => blast(S, q.pos.clone(), 3.0, '#ff7a1a', 270 / 8 * 1.4, 'ult', { knock: 2.2, shake: .4, dust: 4 }) }); }); } }
