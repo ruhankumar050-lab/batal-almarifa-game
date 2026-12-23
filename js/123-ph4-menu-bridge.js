@@ -148,10 +148,10 @@ ${sum}</div></main>`);
     const c = C(), app = c.app, cfg = duelCfg();
     if (!cfg.diff || !cfg.hero || !cfg.team || !cfg.count || (cfg.team === 'team' && !cfg.mates.length)) return false;
     const pool = DUEL_FOES.filter(k => hasGLB(k) && k !== cfg.hero);
-    const n = cfg.count === 'seq' ? 5 : cfg.count;
-    const enemies = []; for (let i = 0; i < n; i++) enemies.push(pool[i % pool.length]);
+    const enemies = pool.slice();
+    let rows = []; try { const V = (window.__core && window.__core.V3) || window.V3_QUESTION_GRADE || null; const qs = (V && V.questions) || []; rows = qs.filter(q => q && Array.isArray(q.options) && q.options.length >= 2).map(q => ({ prompt: q.prompt, options: q.options, answerKey: q.answerKey, explanation: q.explanation, lesson: q.lesson, lessonId: q.lessonId, unit: q.unit, id: q.id, subject: q.subject, grade: q.grade })); } catch (e) { rows = []; }
     const root = document.getElementById('v3-app'); root && root.classList.add('v3-hidden');
-    PH4.start({ map: 'arena', hero: cfg.hero, cam: 'shoulder', rows: [], duel: { enemies, difficulty: cfg.diff, sequential: cfg.count === 'seq', mates: cfg.team === 'team' ? cfg.mates.slice() : [] }, onExit: res => { root && root.classList.remove('v3-hidden'); app.screen = 'duel-setup'; app.notice = res ? (res.win ? 'كسبت النزال!' : 'خسرت النزال — جرّب تاني.') : ''; try { c.render(); } catch (e) { } window.scrollTo(0, 0); } });
+    PH4.start({ map: 'arena', hero: cfg.hero, cam: 'shoulder', rows: rows, duel: { enemies, difficulty: cfg.diff, sequential: true, mates: cfg.team === 'team' ? cfg.mates.slice() : [] }, onExit: res => { root && root.classList.remove('v3-hidden'); app.screen = 'duel-setup'; app.notice = res ? (res.win ? 'كسبت النزال!' : 'خسرت النزال — جرّب تاني.') : ''; try { c.render(); } catch (e) { } window.scrollTo(0, 0); } });
     return true;
   }
   const oR = UI.render; UI.render = function (screen) { if (screen === 'duel-setup') { renderDuelSetup(); return true; } if (screen === 'adv-hub') { renderAdv(); return true; } return oR ? oR.apply(this, arguments) : false; };

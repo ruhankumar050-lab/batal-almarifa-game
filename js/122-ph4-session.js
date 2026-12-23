@@ -142,6 +142,17 @@
       }
       if (S.hero) { S.hero.enMax = TUNE.en || 100; S.hero.en = S.hero.enMax; S.hero.hpMax = TUNE.php || S.hero.hpMax; S.hero.hp = S.hero.hpMax; }
       S.duelOn = true;
+      /* سؤال مستمر داخل النزال: سؤال كل ~2.6 ثانية طالما فيه خصم واقف */
+      try {
+        if (S.duelTimer) clearInterval(S.duelTimer);
+        S.duelTimer = setInterval(function () {
+          try {
+            if (!S.duelOn || S.state !== 'play' || S.Q || S.ended) return;
+            const foe = S.enemies.filter(function (x) { return x.active && x.hp > 0 && x.A && x.A.holder.visible; })[0];
+            if (foe) startQuestion(S, foe, false);
+          } catch (e) { }
+        }, 2600);
+      } catch (e) { }
       return;
     }
     const cl = CLUSTERS[S.map.id] || CLUSTERS.stadium; S.clusters = cl.map(c => ({ ...c, done: false, enemies: [] }));
@@ -1106,7 +1117,7 @@ bool _bvhIntersectFirstHit(
   }
   function killEnemy(S, e) {
     S.score.def++;
-    if (S.duelOn && S.duelQueue && S.duelQueue.length) { const nx = S.duelQueue.shift(); try { flashMsg(S, 'خصم جديد داخل الحلبة!'); } catch (er) { } later(S, 1.1, () => { if (S.state === 'play' || S.state === 'end') { try { spawnDuelEnemy(S, nx, 0, S.duelTune); } catch (er) { } } }); }   /* واحد واحد: الخصم اللي بعده */
+    if (S.duelOn && S.duelQueue && S.duelQueue.length) { const nx = S.duelQueue.shift(); S.duelPending = (S.duelPending || 0) + 1; try { flashMsg(S, 'خصم جديد داخل الحلبة!'); } catch (er) { } later(S, 1.1, () => { if (S.state === 'play' || S.state === 'end') { try { spawnDuelEnemy(S, nx, 0, S.duelTune); } catch (er) { } } S.duelPending = Math.max(0, (S.duelPending || 1) - 1); }); }   /* واحد واحد: الخصم اللي بعده */
     const c = e.cluster; if (c && c.enemies.every(x => x.hp <= 0)) { c.done = true; flashMsg(S, '✔ تم تأمين: ' + c.name); }
     if (e.boss) { if (e._fin) return; e._fin = 1; let d = 0; try { d = (PH4.gore && PH4.gore.finisher(S, e)) || 0; } catch (er) { } if (d > 0) { S.finishing = true; later(S, d + .3, () => endGame(S, true)); } else endGame(S, true); return; }
     checkBoss(S);
@@ -1779,6 +1790,10 @@ bool _bvhIntersectFirstHit(
     if (S.Q && S.Q.keep) { S.hold -= dt; if (S.hold <= 0) { S.Q = null; S.face = null; $('#ph4q', S.root).style.display = 'none'; } return; }
     if (S.Q) { runQ(S, dt); return; }
     if (S.hold > 0) { S.hold -= dt; return; }
+    if (S.duelOn) {
+      const foe = S.enemies.filter(x => x.active && x.hp > 0 && x.A && x.A.holder.visible)[0];
+      if (foe) { S.duelQcd = (S.duelQcd || 0) - dt; if (S.duelQcd <= 0) { startQuestion(S, foe, false); S.duelQcd = 2.2; } }
+    }
     const H = S.hero;
     /* أول سؤال عند بدء الاشتباك الفعلي */
     let best = null, bd = 1e9;
@@ -1799,7 +1814,7 @@ bool _bvhIntersectFirstHit(
     if (best) startQuestion(S, best);
   }
   function startQuestion(S, e, charge) {
-    const row = nextRow(S), D = e ? e.D : { time: 20, kind: 'melee' }; const total = charge ? 30 : D.time;
+    const row = nextRow(S), D = e ? e.D : { time: 20, kind: 'melee' }; const total = charge ? 30 : (D && D.time ? D.time : 22);
     S.Q = { e: e || null, row, tLeft: total, total, done: false, picked: -1, charge: !!charge }; S.face = e ? e.pos.clone() : null;
     const pq = $('#ph4q', S.root); pq.style.display = 'block'; $('#ph4qt', S.root).textContent = row.prompt; $('#ph4qx', S.root).textContent = '';
     const idx = row.options.map((_, i) => i); /* ترتيب الخيارات كما هي */
@@ -1823,7 +1838,15 @@ bool _bvhIntersectFirstHit(
   function grantEnergy(S, n) { const H = S.hero; const before = H.en; H.en = clamp(H.en + n, 0, H.enMax || 100); const gain = Math.round(H.en - before); floatText(S, (gain >= 0 ? '+' : '') + gain + ' ⚡', 'energy'); AU.on && PH4._auBurst('en'); updateHudLive(S); }
   function floatText(S, txt, kind) { const host = S.root.querySelector('#ph4floats') || S.root; const f = document.createElement('div'); f.className = 'ph4-float ' + (kind || ''); f.textContent = txt; host.appendChild(f); setTimeout(() => { try { f.remove(); } catch (e) { } }, 1150); }
   function resolveCorrect(S) {
-    const Q = S.Q, e = Q.e; showExplain(S, true); if (Q.reward === 'hp') { const H = S.hero, b = H.hp; H.hp = Math.min(H.hpMax, H.hp + H.hpMax * .3); floatText(S, '+' + Math.round(H.hp - b) + ' ❤', 'energy'); updateHudLive(S); } else grantEnergy(S, BAL.chargeGain); if (e && !e.qDone) e.qDone = true;
+    const Q = S.Q, e = Q.e; showExplain(S, true);
+    if (S.duelOn && e && e.hp > 0) {
+      try {
+        const dmg = (typeof calcDmg === 'function') ? calcDmg(e, 130, 'strike') : 130;
+        damageEnemy(S, e, dmg, { tier: 'strike' });
+        try { S.hero.A.p.act = 'punch'; S.hero.A.p.actT = .55; S.hero.strikeT = 0; } catch (_) { }
+        floatText(S, 'duel strike', 'hit');
+      } catch (err) { console.warn('duel strike', err); }
+    } if (Q.reward === 'hp') { const H = S.hero, b = H.hp; H.hp = Math.min(H.hpMax, H.hp + H.hpMax * .3); floatText(S, '+' + Math.round(H.hp - b) + ' ❤', 'energy'); updateHudLive(S); } else grantEnergy(S, BAL.chargeGain); if (e && !e.qDone) e.qDone = true;
     Q.keep = true; Q.done = true; S.hold = 1.7;
   }
   function resolveWrong(S, timeout) {
@@ -1888,7 +1911,7 @@ bool _bvhIntersectFirstHit(
     S.Q.keep = true; S.Q.done = true; S.hold = 2.2;
   }
   function checkBoss(S) {
-    if (S.duelOn) { if (S.enemies.every(e => e.hp <= 0) && !(S.duelQueue && S.duelQueue.length)) endGame(S, true); return; }
+    if (S.duelOn) { if (S.enemies.every(e => e.hp <= 0) && !(S.duelQueue && S.duelQueue.length) && !S.duelPending) endGame(S, true); return; }
     if (S.bossOn) return; if (S.clusters.every(c => c.enemies.every(x => x.hp <= 0))) {
       S.bossOn = true; const b = S.boss; b.A.holder.visible = true; b.active = true; const M = S.map, ezb = M.entry ? M.entry[1] : -44; b.A.holder.position.set(0, S.ground, ezb); b.pos = b.A.holder.position; b.walkTo = new V3(0, S.ground, ezb + (M.walk || 25) * .8); flashMsg(S, S.map.story.bossIn); S.bossWalk = true; AU.on && PH4._auBurst('boom'); hudObj(S);
     }
@@ -1899,7 +1922,7 @@ bool _bvhIntersectFirstHit(
 
   /* ---------------- نهاية اللعبة ---------------- */
   function endGame(S, win) {
-    if (S.state === 'end') return; S.state = 'end'; S.Q = null; try { const hh = S.hero; if (win && hh && hh.hp > 0 && /^(salah|qutuz|baybars|mehmed|osman|alparslan|tariq|tashfin)$/.test(heroKey(S))) { S.sheath = 0; hh.A.p.act = 'sheath'; hh.A.p.actT = 0; hh.A.p.spd = 0; } } catch (e) { } $('#ph4q', S.root).style.display = 'none'; AU.on && PH4._auCrowd(win ? 'cheer' : 'off'); try { win && heroVoice(S, 'victory', 1); } catch (e) { }
+    if (S.state === 'end') return; S.state = 'end'; try { if (S.duelTimer) { clearInterval(S.duelTimer); S.duelTimer = null; } } catch (e) { } S.Q = null; try { const hh = S.hero; if (win && hh && hh.hp > 0 && /^(salah|qutuz|baybars|mehmed|osman|alparslan|tariq|tashfin)$/.test(heroKey(S))) { S.sheath = 0; hh.A.p.act = 'sheath'; hh.A.p.actT = 0; hh.A.p.spd = 0; } } catch (e) { } $('#ph4q', S.root).style.display = 'none'; AU.on && PH4._auCrowd(win ? 'cheer' : 'off'); try { win && heroVoice(S, 'victory', 1); } catch (e) { }
     const sc = S.score, tot = sc.c + sc.w, acc = tot ? Math.round(sc.c / tot * 100) : 0;
     let xp = 0; try { const P = window.PH3_PROG; if (!S.duelOn && P && P.addXP) { xp = sc.c * 10 + (win ? 120 : 15); P.addXP(xp, 'مغامرة 3D'); P.mode && P.mode('story3d'); } } catch (e) { }
     const weak = Object.entries(sc.byLesson).filter(([k, v]) => v.w > 0).sort((a, b) => b[1].w - a[1].w).slice(0, 4);
