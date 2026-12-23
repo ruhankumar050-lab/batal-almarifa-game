@@ -142,17 +142,8 @@
       }
       if (S.hero) { S.hero.enMax = TUNE.en || 100; S.hero.en = S.hero.enMax; S.hero.hpMax = TUNE.php || S.hero.hpMax; S.hero.hp = S.hero.hpMax; }
       S.duelOn = true;
-      /* سؤال مستمر داخل النزال: سؤال كل ~2.6 ثانية طالما فيه خصم واقف */
-      try {
-        if (S.duelTimer) clearInterval(S.duelTimer);
-        S.duelTimer = setInterval(function () {
-          try {
-            if (!S.duelOn || S.state !== 'play' || S.Q || S.ended) return;
-            const foe = S.enemies.filter(function (x) { return x.active && x.hp > 0 && x.A && x.A.holder.visible; })[0];
-            if (foe) startQuestion(S, foe, false);
-          } catch (e) { }
-        }, 2600);
-      } catch (e) { }
+      /* لا أسئلة تلقائية في النزال: السؤال يفتح بزر الشحن فقط، أو إجباريًا لما الطاقة تخلص */
+      try { if (S.duelTimer) { clearInterval(S.duelTimer); S.duelTimer = null; } } catch (e) { }
       return;
     }
     const cl = CLUSTERS[S.map.id] || CLUSTERS.stadium; S.clusters = cl.map(c => ({ ...c, done: false, enemies: [] }));
@@ -852,7 +843,9 @@ bool _bvhIntersectFirstHit(
     const H = S.hero;
     /* السؤال لا يجمّد اللعبة: الزمن يتباطأ (نفس أسلوب البطء الموجود) لكن مؤقّت السؤال يبقى بالزمن الحقيقي */
     const wdt = S.Q ? dt * .32 : dt;
-    if (S._autoQ && S.t >= S._autoQ && !S.res && S.hero.en < 10) { S._autoQ = 0; S._autoQLast = S.t; startQuestion(S, null, true); updateHudLive(S); return; }
+    if (S.duelOn) {   /* نزال: السؤال إجباري فقط لما الطاقة تخلص فعلًا — غير قابل للتخطي */
+      if (S.hero && S.hero.hp > 0 && !S.ended && S.state === 'play' && !S.Q && !S.res && S.hero.en <= 0) { startQuestion(S, nearestEnemy(S, 80, false), true); updateHudLive(S); return; }
+    } else if (S._autoQ && S.t >= S._autoQ && !S.res && S.hero.en < 10) { S._autoQ = 0; S._autoQLast = S.t; startQuestion(S, null, true); updateHudLive(S); return; }
     updateHero(S, wdt); updateEnemies(S, wdt); updateBolts(S, wdt); if (!window.__NOOPT) enemyLOD(S); updateEncounter(S, dt); updateHudLive(S);
     updatePending(S, wdt); try { PH4._skDrive(S, wdt); PH4._skUpdate(S, wdt); } catch (e) { console.warn('skills', e); } try { updateDebug(S); } catch (e) { }
     if (H.strikeT != null && H.strikeT >= 0) {
@@ -1541,8 +1534,7 @@ bool _bvhIntersectFirstHit(
   /* شحن الطاقة بسؤال: زر «اشحن رصيدك» */
   PH4.charge = function (kind) {
     const S = PH4.session(); if (!S || S.state !== 'play' || S.Q || S.res || !S.hero || S.hero.hp <= 0) return false;
-    if (kind === 'hp') { if (S.hero.hp >= S.hero.hpMax) { flashMsg(S, 'الصحة ممتلئة'); return false; } startQuestion(S, nearestEnemy(S, 80, false), true); S.Q.reward = 'hp'; return true; }
-    if (S.hero.en >= S.hero.enMax) { flashMsg(S, 'الطاقة ممتلئة'); return false; }
+    if (kind === 'hp') { startQuestion(S, nearestEnemy(S, 80, false), true); if (S.Q) S.Q.reward = 'hp'; return true; }
     startQuestion(S, nearestEnemy(S, 80, false), true); return true;
   };
   /* ---------------- الأعداء ---------------- */
@@ -1790,10 +1782,6 @@ bool _bvhIntersectFirstHit(
     if (S.Q && S.Q.keep) { S.hold -= dt; if (S.hold <= 0) { S.Q = null; S.face = null; $('#ph4q', S.root).style.display = 'none'; } return; }
     if (S.Q) { runQ(S, dt); return; }
     if (S.hold > 0) { S.hold -= dt; return; }
-    if (S.duelOn) {
-      const foe = S.enemies.filter(x => x.active && x.hp > 0 && x.A && x.A.holder.visible)[0];
-      if (foe) { S.duelQcd = (S.duelQcd || 0) - dt; if (S.duelQcd <= 0) { startQuestion(S, foe, false); S.duelQcd = 2.2; } }
-    }
     const H = S.hero;
     /* أول سؤال عند بدء الاشتباك الفعلي */
     let best = null, bd = 1e9;
@@ -1801,7 +1789,7 @@ bool _bvhIntersectFirstHit(
     if (best) { best.qDone = true; }   /* لا سؤال عند الاشتباك: الضرب مباشرة بالطاقة المشحونة مسبقًا */
     /* v8: الشحن بزر «اشحن رصيدك» — لا أسئلة إجبارية متكررة؛ تنبيه فقط عند نفاد الطاقة أثناء القتال */
     const anyCombat = S.enemies.some(e => e.active && e.hp > 0 && e.state === 'combat' && (!e.boss || S.bossOn));
-    if (anyCombat && H.en < 10) { S.nudgeT = (S.nudgeT || 0) + dt; if (S.nudgeT >= BAL.nudgeAfter) { S.nudgeT = 0; flashMsg(S, '⚡ طاقتك منخفضة — اضغط «اشحن رصيدك» وأجب سؤالًا'); } } else S.nudgeT = 0;
+    if (!S.duelOn && anyCombat && H.en < 10) { S.nudgeT = (S.nudgeT || 0) + dt; if (S.nudgeT >= BAL.nudgeAfter) { S.nudgeT = 0; flashMsg(S, '⚡ طاقتك منخفضة — اضغط «اشحن رصيدك» وأجب سؤالًا'); } } else S.nudgeT = 0;
   }
   function __v6_unused_encounter(S, dt) {
     if (S.hero.hp <= 0) return;
