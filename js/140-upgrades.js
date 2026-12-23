@@ -109,36 +109,7 @@
               : ((!mats[0].map && mats[0].color && mats[0].color.getHexString() === 'ddbca4') ? (() => { const m = mats[0].clone(); m.color.set('#b9825c'); return m; })() : mats[0]);
           });
         }
-        if (key === 'hulk') {
-          let idx = 0;
-          A.scene.traverse((n) => {
-            if (!n.isMesh || !n.material) return;
-            const mats = Array.isArray(n.material) ? n.material : [n.material];
-            const cloned = mats.map((m) => {
-              const cm = m.clone();
-              const nm = ((n.name || '') + ' ' + (m.name || '')).toLowerCase();
-              /* نموذج هالك بلا خامات: الأجزاء الأربعة بأسماء S09_01..04 — نلوّنها بحسب موضعها */
-              if (/_04$/.test(m.name || '')) {            /* الحوض والفخذان: بنطلون أرجواني */
-                cm.color = new T.Color('#6d3eb8');
-              } else if (/_03$/.test(m.name || '')) {     /* أعلى الرأس: شعر داكن */
-                cm.color = new T.Color('#182218');
-              } else if (/pant|short|cloth|jean|trouser|leg_cloth/.test(nm)) {
-                cm.color = new T.Color('#6d3eb8');
-              } else if (/hair|brow/.test(nm)) {
-                cm.color = new T.Color('#182218');
-              } else if (/eye|teeth|tooth/.test(nm)) {
-                cm.color = new T.Color('#f4f8f0');
-              } else {
-                cm.color = new T.Color(/_02$/.test(m.name || '') ? '#5fb04a' : '#468a34');
-              }
-              cm.roughness = 0.62;
-              cm.metalness = 0.08;
-              idx++;
-              return cm;
-            });
-            n.material = Array.isArray(n.material) ? cloned : cloned[0];
-          });
-        } else if (ALIAS_GLB[key] && ALIAS_GLB[key].tint) {
+        if (ALIAS_GLB[key] && ALIAS_GLB[key].tint) {
           const { main, sub } = ALIAS_GLB[key].tint;
           let mIdx = 0;
           A.scene.traverse((n) => {
