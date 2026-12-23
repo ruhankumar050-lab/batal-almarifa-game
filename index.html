@@ -612,6 +612,33 @@ body.arena-mode #toast{bottom:92px}
 #boot-pct{font-variant-numeric:tabular-nums;font-size:.95rem;opacity:.85}
 @keyframes bootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 </style>
+<div id="boot-error" role="alert" aria-live="assertive" style="display:none">
+  <div id="boot-error-text"></div>
+  <button type="button" id="boot-error-close" aria-label="close">X</button>
+</div>
+<style id="boot-error-css">
+#boot-error{position:fixed;top:0;left:0;right:0;z-index:2147483600;display:none;gap:8px;align-items:flex-start;background:#5b0f14;color:#fff;border-bottom:2px solid #ff6b6b;padding:10px 12px;font:13px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+#boot-error-text{flex:1;white-space:pre-wrap;word-break:break-word;direction:ltr;text-align:left}
+#boot-error-close{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;padding:2px 9px;font-size:14px;cursor:pointer}
+</style>
+<script id="boot-error-js">
+(function(){
+  'use strict';
+  window.__showError=function(msg,file,line,col){
+    try{
+      var el=document.getElementById('boot-error'), tx=document.getElementById('boot-error-text');
+      if(!el||!tx) return;
+      var s=String(msg||'error');
+      if(file) s+='\n'+String(file).split('/').slice(-2).join('/')+(line?':'+line:'')+(col?':'+col:'');
+      tx.textContent=s; el.style.display='flex';
+    }catch(e){}
+  };
+  var c=document.getElementById('boot-error-close');
+  if(c) c.onclick=function(){ document.getElementById('boot-error').style.display='none'; };
+  window.addEventListener('error',function(e){ try{ window.__showError((e&&(e.message||(e.error&&e.error.message)))||'error', e&&(e.filename||''), e&&e.lineno, e&&e.colno); }catch(_){} });
+  window.addEventListener('unhandledrejection',function(e){ try{ var r=e.reason; window.__showError('Promise: '+((r&&(r.message||r))||'rejected'), (r&&r.fileName)||'', (r&&r.lineNumber)||0); }catch(_){} });
+})();
+</script>
 <style id="v3-style">
 :root{--v3-ink:#09111d;--v3-card:#101d2e;--v3-card2:#13253a;--v3-line:rgba(218,187,112,.22);--v3-gold:#d9b86e;--v3-gold2:#f4d894;--v3-muted:#a9b4c3;--v3-text:#f8f3e8;--v3-teal:#49c9ba;--v3-red:#ed6a75;--v3-shadow:0 24px 70px rgba(0,0,0,.35);}
 #v3-app{position:fixed;inset:0;z-index:10000;overflow:auto;direction:rtl;color:var(--v3-text);font-family:Tahoma,"Arial",sans-serif;background:radial-gradient(900px 480px at 88% -8%,rgba(37,106,111,.24),transparent 68%),radial-gradient(600px 450px at -8% 55%,rgba(172,126,54,.12),transparent 70%),linear-gradient(140deg,#07101b,#0c1725 55%,#09111d);}
@@ -2338,7 +2365,7 @@ try{
   window.addEventListener('resize',function(){placeTeamBar();},{passive:true});
   window.addEventListener('orientationchange',function(){setTimeout(placeTeamBar,120);},{passive:true});
 }catch(e){}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;e.preventDefault();handleAction(b.dataset.action,b);});document.addEventListener('change',e=>handleChange(e.target));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;e.preventDefault();try{handleAction(b.dataset.action,b);}catch(err){window.__showError&&window.__showError('['+b.dataset.action+'] '+(err&&err.message||err),err&&err.fileName||'',err&&err.lineNumber||0);}});document.addEventListener('touchend',e=>{const t=e.target&&e.target.closest?e.target.closest('[data-action]'):null;if(!t)return;const now=Date.now();if(t.__tapT&&now-t.__tapT<800)return;t.__tapT=now;e.preventDefault();try{handleAction(t.dataset.action,t);}catch(err){window.__showError&&window.__showError('['+t.dataset.action+'] '+(err&&err.message||err),err&&err.fileName||'',err&&err.lineNumber||0);}},{passive:false});document.addEventListener('change',e=>handleChange(e.target));
 window.addEventListener('load',()=>{app.profileStore=safeRead();const wrap=document.getElementById('wrap');if(wrap)wrap.style.display='none';render();});
 window.__core={V3,app,content,backBar,btn,esc,render,go,saveProfile,requireProfile,makeScope,scopedRows,getLessons,installCoreScope,activateCoreSave,restoreCoreBank,loadCoreGame,returnFromCore,scopeTree,actors,handleAction};
 })();

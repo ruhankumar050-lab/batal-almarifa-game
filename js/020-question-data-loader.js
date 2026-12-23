@@ -433,7 +433,7 @@ try{
   window.addEventListener('resize',function(){placeTeamBar();},{passive:true});
   window.addEventListener('orientationchange',function(){setTimeout(placeTeamBar,120);},{passive:true});
 }catch(e){}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;e.preventDefault();handleAction(b.dataset.action,b);});document.addEventListener('change',e=>handleChange(e.target));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;e.preventDefault();try{handleAction(b.dataset.action,b);}catch(err){window.__showError&&window.__showError('['+b.dataset.action+'] '+(err&&err.message||err),err&&err.fileName||'',err&&err.lineNumber||0);}});document.addEventListener('touchend',e=>{const t=e.target&&e.target.closest?e.target.closest('[data-action]'):null;if(!t)return;const now=Date.now();if(t.__tapT&&now-t.__tapT<800)return;t.__tapT=now;e.preventDefault();try{handleAction(t.dataset.action,t);}catch(err){window.__showError&&window.__showError('['+t.dataset.action+'] '+(err&&err.message||err),err&&err.fileName||'',err&&err.lineNumber||0);}},{passive:false});document.addEventListener('change',e=>handleChange(e.target));
 window.addEventListener('load',()=>{app.profileStore=safeRead();const wrap=document.getElementById('wrap');if(wrap)wrap.style.display='none';render();});
 window.__core={V3,app,content,backBar,btn,esc,render,go,saveProfile,requireProfile,makeScope,scopedRows,getLessons,installCoreScope,activateCoreSave,restoreCoreBank,loadCoreGame,returnFromCore,scopeTree,actors,handleAction};
 })();
