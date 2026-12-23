@@ -1549,8 +1549,8 @@ bool _bvhIntersectFirstHit(
   function redEye(e) {
     try {
       const B = e.A && e.A.B; const head = B && B.head; if (!head) return;
-      const g = new T.Mesh(new T.SphereGeometry(.06, 8, 8), new T.MeshBasicMaterial({ color: '#ff2020', fog: false }));
-      g.position.set(0, .1, .14); g.renderOrder = 12; head.add(g); e.redEye = g;
+      /* النقطة الحمراء اللي كانت بتتحط قدام وش الخصم اتشالت — كانت بتتحسب مؤثر عالق */
+      e.redEye = null;
     } catch (er) { }
   }
   /* خصم مصارعة واحد بإعدادات الصعوبة (يستخدم كمان للخصوم اللي بيتوالوا) */

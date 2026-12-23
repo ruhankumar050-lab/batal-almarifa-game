@@ -444,6 +444,11 @@
     const cfg = HERO[key]; if (!cfg) throw new Error('hero?' + key);
     const buf = bytesOf(key); if (!buf) throw new Error('no glb ' + key);
     const g = await parseGLB(buf), scene = g.scene;
+    if (/^hulk/i.test(String(key || ''))) {
+      try {
+        scene.traverse(n => { if (n.isMesh) { [].concat(n.material || []).forEach(m => { if (m && !m.map) { if (m.color) m.color.set('#6fbf44'); m.roughness = .78; m.metalness = .05; m.needsUpdate = true; } }); } });
+      } catch (e) { }
+    }
     if (cfg.dropMat) { const rm = []; scene.traverse(n => { if (n.isMesh && n.material && cfg.dropMat.test([].concat(n.material).map(m => m && m.name).join('|'))) rm.push(n); }); rm.forEach(n => n.parent && n.parent.remove(n)); }
     bindPose(scene);
     const B = getBones(scene, cfg.fam); if (!okBones(B)) throw new Error('bones missing ' + key);
