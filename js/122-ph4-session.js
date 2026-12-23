@@ -125,8 +125,11 @@
       if (HPX) TUNE.hp = HPX;
       S.duelDiff = diff; S.duelTune = TUNE;
       const seq = !!DU.sequential;
-      S.duelQueue = seq ? keys.slice(1) : [];
-      const now = seq ? keys.slice(0, 1) : keys;
+      /* عدد الخصوم المختار = عدد اللي واقفين في الحلبة في نفس الوقت */
+      const want = seq ? Math.max(1, Math.min((+DU.count || 1), keys.length)) : keys.length;
+      S.duelWant = want;
+      S.duelQueue = seq ? keys.slice(want) : [];
+      const now = seq ? keys.slice(0, want) : keys;
       for (let i = 0; i < now.length; i++) await spawnDuelEnemy(S, now[i], i, TUNE);
       /* زملاء الفريق: أبطال بيقاتلوا معاك */
       S.mates = [];
@@ -1110,7 +1113,7 @@ bool _bvhIntersectFirstHit(
   }
   function killEnemy(S, e) {
     S.score.def++;
-    if (S.duelOn && S.duelQueue && S.duelQueue.length) { const nx = S.duelQueue.shift(); S.duelPending = (S.duelPending || 0) + 1; try { flashMsg(S, 'خصم جديد داخل الحلبة!'); } catch (er) { } later(S, 1.1, () => { if (S.state === 'play' || S.state === 'end') { try { spawnDuelEnemy(S, nx, 0, S.duelTune); } catch (er) { } } S.duelPending = Math.max(0, (S.duelPending || 1) - 1); }); }   /* واحد واحد: الخصم اللي بعده */
+    if (S.duelOn && S.duelQueue && S.duelQueue.length) { const nx = S.duelQueue.shift(); S.duelPending = (S.duelPending || 0) + 1; try { flashMsg(S, 'خصم جديد داخل الحلبة!'); } catch (er) { } later(S, 0.6, () => { if (S.state === 'play' || S.state === 'end') { try { spawnDuelEnemy(S, nx, e.duelSlot || 0, S.duelTune); } catch (er) { } } S.duelPending = Math.max(0, (S.duelPending || 1) - 1); }); }   /* واحد واحد: الخصم اللي بعده */
     const c = e.cluster; if (c && c.enemies.every(x => x.hp <= 0)) { c.done = true; flashMsg(S, '✔ تم تأمين: ' + c.name); }
     if (e.boss) { if (e._fin) return; e._fin = 1; let d = 0; try { d = (PH4.gore && PH4.gore.finisher(S, e)) || 0; } catch (er) { } if (d > 0) { S.finishing = true; later(S, d + .3, () => endGame(S, true)); } else endGame(S, true); return; }
     checkBoss(S);
@@ -1550,7 +1553,10 @@ bool _bvhIntersectFirstHit(
     TUNE = TUNE || S.duelTune || {};
     let A = null; try { A = await PH4.loadHero(k); } catch (er) { A = null; }
     if (!A) { try { A = PH4.makePuppet({ h: 1.9, shirt: '#2b2b3a', pants: '#1c1c26', skin: '#d8b08a' }); } catch (er) { } }
-    const e = makeEnemy(S, 'duelist', 0, 4.4 - (i || 0) * 2.2, null, A);
+    const slot = Math.abs(i || 0) % 6;
+    const sx = slot === 0 ? 0 : (slot % 2 ? 2.2 : -2.2), sz = 4.4 - Math.floor(slot / 2) * 1.6;
+    const e = makeEnemy(S, 'duelist', sx, sz, null, A);
+    e.duelSlot = slot;
     e.duel = { key: k, difficulty: S.duelDiff || 'medium', useMid: true, useUlt: TUNE.ult !== false, abilityPct: TUNE.abil == null ? 1 : TUNE.abil, col: '#ff5a4a' };
     e.boss = false; e.state = 'combat'; e.active = true; e.detect = 60; e.aggro = 60;
     e.D = Object.assign({}, e.D, { hp: TUNE.hp || 480, dmg: TUNE.dmg || 14, kind: 'melee', range: 2.3, atkCd: .7, windup: .32, detect: 60 });
@@ -1827,26 +1833,16 @@ bool _bvhIntersectFirstHit(
   function floatText(S, txt, kind) { const host = S.root.querySelector('#ph4floats') || S.root; const f = document.createElement('div'); f.className = 'ph4-float ' + (kind || ''); f.textContent = txt; host.appendChild(f); setTimeout(() => { try { f.remove(); } catch (e) { } }, 1150); }
   function resolveCorrect(S) {
     const Q = S.Q, e = Q.e; showExplain(S, true);
-    if (S.duelOn && e && e.hp > 0) {
-      try {
-        const dmg = (typeof calcDmg === 'function') ? calcDmg(e, 130, 'strike') : 130;
-        damageEnemy(S, e, dmg, { tier: 'strike' });
-        try { S.hero.A.p.act = 'punch'; S.hero.A.p.actT = .55; S.hero.strikeT = 0; } catch (_) { }
-        floatText(S, 'duel strike', 'hit');
-      } catch (err) { console.warn('duel strike', err); }
-    } if (Q.reward === 'hp') { const H = S.hero, b = H.hp; H.hp = Math.min(H.hpMax, H.hp + H.hpMax * .3); floatText(S, '+' + Math.round(H.hp - b) + ' ❤', 'energy'); updateHudLive(S); } else grantEnergy(S, BAL.chargeGain); if (e && !e.qDone) e.qDone = true;
+    /* الإجابة الصحيحة تشحن المورد فقط: لا ضرر ولا ضربة ولا أي هجوم على الخصم */
+    if (Q.reward === 'hp') { const H = S.hero, b = H.hp; H.hp = Math.min(H.hpMax, H.hp + H.hpMax * .3); floatText(S, '+' + Math.round(H.hp - b) + ' ❤', 'energy'); updateHudLive(S); } else grantEnergy(S, BAL.chargeGain); if (e && !e.qDone) e.qDone = true;
     Q.keep = true; Q.done = true; S.hold = 1.7;
   }
   function resolveWrong(S, timeout) {
     const Q = S.Q; Q.timeout = timeout;
     try{const _r=(Q&&Q.row)||{};window.__bmRecordWrong&&window.__bmRecordWrong({q:_r.prompt||'',wrong:(_r.options&&Q.picked!=null)?_r.options[Q.picked]:'',correct:(_r.options&&_r.answerKey!=null)?_r.options[_r.answerKey]:'',e:_r.explanation||'',u:_r.unit||'مغامرة 3D',unit:_r.unit||'',subject:_r.subject||'',grade:_r.grade||window.__bmGrade||'',lesson:_r.lesson||'',lessonId:_r.lessonId||'',qid:_r.id||'',opts:_r.options,mode:window.__bmMode||'solo',at:Date.now()})}catch(_){}
-    floatText(S, timeout ? 'انتهى الوقت — بدون طاقة' : '✕ إجابة خاطئة — بدون طاقة', 'info');
-    if (Q.charge) { showExplain(S, false); Q.keep = true; Q.done = true; S.hold = 1.6; return; }   /* سؤال شحن: لا عقاب بضربة */
-    let e = Q.e; if (!e || e.hp <= 0 || !e.active) { e = S.enemies.filter(x => x.active && x.hp > 0 && x.state === 'combat')[0] || null; }
-    if (!e) { showExplain(S, false); Q.keep = true; Q.done = true; S.hold = 1.6; return; }
-    Q.e = e;
-    S.res = { kind: 'enemyAtk', e, t: 0, dur: e.D.kind === 'melee' ? .9 : 1.0, hitAt: e.D.kind === 'melee' ? .45 : .5, hit: false, lock: false, ok: false, start: e.pos.clone() };
-    e.A.p.act = null; showExplain(S, false);
+    floatText(S, timeout ? 'انتهى الوقت — بدون شحن' : '✕ إجابة خاطئة — بدون شحن', 'info');
+    /* الإجابة الخاطئة: المورد ما يتشحنش. مفيش ضربة ولا هجوم على البطل ولا عقاب */
+    showExplain(S, false); Q.keep = true; Q.done = true; S.hold = 1.6;
   }
   function runRes(S, dt) {
     const R = S.res, e = R.e, H = S.hero, hp = H.A.p, ep = e.A.p; R.t += dt; const k = clamp(R.t / R.dur, 0, 1);

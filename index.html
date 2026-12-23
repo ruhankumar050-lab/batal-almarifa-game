@@ -2890,13 +2890,13 @@ body.core-duel-active #ultbtn{display:none!important}
 <script type="text/plain" id="batal-map-stadium" data-src="assets/maps/stadium.glb"></script>
 <script type="text/plain" id="batal-map-geonosis" data-src="assets/maps/geonosis.glb"></script>
 <script type="text/plain" id="batal-map-arena" data-src="assets/maps/arena.glb"></script>
-<script data-defer="js/120-ph4-clips.js" data-defer-size="242567"></script>
+<script data-defer="js/120-ph4-clips.js" data-defer-size="242266"></script>
 <script data-defer="js/121-ph4-world.js" data-defer-size="40385"></script>
-<script data-defer="js/122-ph4-session.js" data-defer-size="731011"></script>
-<script data-defer="js/123-ph4-menu-bridge.js" data-defer-size="25909"></script>
+<script data-defer="js/122-ph4-session.js" data-defer-size="730377"></script>
+<script data-defer="js/123-ph4-menu-bridge.js" data-defer-size="25961"></script>
 <script data-defer="js/124-ph4-arena.js" data-defer-size="28535"></script>
 <script data-defer="js/130-net.js" data-defer-size="17632"></script>
-<script data-defer="js/140-upgrades.js" data-defer-size="69980"></script>
+<script data-defer="js/140-upgrades.js" data-defer-size="68430"></script>
 <script data-defer="js/150-online.js" data-defer-size="108491"></script>
 <style id="v7-final-css">
 .v5-lanes{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))!important}
@@ -2948,6 +2948,7 @@ body.core-duel-active #ultbtn{display:none!important}
   var all=[].slice.call(document.querySelectorAll('script[data-defer]'));
   var resolveReady; window.__deferredReady=new Promise(function(r){resolveReady=r;});
   var PRE=[['assets/maps/stadium.glb',745164],['assets/maps/arena.glb',602368],['assets/models/spider_lo.glb',334640],['assets/models/superman_lo.glb',327088]];
+  var ROSTER=[['assets/models/spider.glb',1024072],['assets/models/superman.glb',837292],['assets/models/venom.glb',192676],['assets/models/hulk.glb',142980],['assets/models/thanos.glb',1598212],['assets/models/goblin.glb',95080],['assets/models/ironman.glb',1461516],['assets/models/flash.glb',350364],['assets/models/batman.glb',688944]];
   var SILENT=['assets/models/spider.glb','assets/models/superman.glb','assets/models/goblin.glb','assets/models/hulk_lo.glb','assets/models/venom_lo.glb','assets/models/flash_lo.glb','assets/models/batman_lo.glb','assets/models/thanos_lo.glb'];
   function tierOf(src){
     if(/data\/q\/p4\.js$|010-question-bank|030-phase3|040-phase3/.test(src)) return 1;
@@ -2957,7 +2958,7 @@ body.core-duel-active #ultbtn{display:none!important}
   var t1=[],t2=[],t3=[];
   all.forEach(function(el){ var k=tierOf(el.getAttribute('data-defer')); (k===1?t1:k===2?t2:t3).push(el); });
   var bytes=function(arr){return arr.reduce(function(a,el){return a+(+(el.getAttribute('data-defer-size')||0));},0);};
-  var total=bytes(t1)+bytes(t2)+PRE.reduce(function(a,x){return a+x[1];},0);
+  var total=bytes(t1)+bytes(t2)+PRE.reduce(function(a,x){return a+x[1];},0)+ROSTER.reduce(function(a,x){return a+x[1];},0);
   var got=0,lastPct=-1,lifted=false,ready=false,started=false,fightReady=false,t2texts=null;
   function concat(cs){var n=0,k;for(k=0;k<cs.length;k++)n+=cs[k].length;var o=new Uint8Array(n),p=0;for(k=0;k<cs.length;k++){o.set(cs[k],p);p+=cs[k].length;}return o;}
   function paint(){var p=total?Math.min(99,Math.round(got/total*100)):99;if(p!==lastPct){lastPct=p;if(fill)fill.style.width=p+'%';if(pct)pct.textContent=p+'%';}}
@@ -2987,6 +2988,15 @@ body.core-duel-active #ultbtn{display:none!important}
       catch(err){ console.warn('fight script failed', err); }
       return new Promise(function(r){setTimeout(r,16);});
     }); }, Promise.resolve());
+  }
+  /* كل مجسمات النزال تتحمّل وقت السبلاش: مفيش تحميل في نص القتال */
+  function warmRoster(){
+    if(!window.__warmGLB) return Promise.resolve(false);
+    var cap=new Promise(function(r){ setTimeout(function(){ r('cap'); }, 6000); });
+    var all=Promise.all(ROSTER.map(function(x){
+      return window.__warmGLB(x[0]).then(function(ok){ add(x[1]); return ok; });
+    }));
+    return Promise.race([all,cap]);
   }
   function lift(){
     if(lifted) return; lifted=true;
@@ -3021,6 +3031,7 @@ body.core-duel-active #ultbtn{display:none!important}
         t2texts=texts;
         return Promise.all(PRE.map(function(x){return fetchBin(x[0],x[1]);}));
       })
+      .then(function(){ return warmRoster(); })
       .then(function(){ lift(); })
       .catch(function(e){ console.warn('boot',e); lift(); });
   }
@@ -3048,6 +3059,15 @@ body.core-duel-active #ultbtn{display:none!important}
     var src=el.getAttribute('data-src'); if(!src)return; el.__linked=1;
     try{Object.defineProperty(el,'textContent',{configurable:true,get:function(){if(!(src in cache))cache[src]=fetchB64(src);return cache[src];}});}catch(e){}
   }
+  window.__warmGLB=function(url){
+    if(url in cache) return Promise.resolve(true);
+    return fetch(url).then(function(r){ if(!r.ok) throw new Error(r.status+' '+url); return r.arrayBuffer(); })
+      .then(function(b){ var u8=new Uint8Array(b), out='', chunk=[];
+        for(var i=0;i<u8.length;i++){ chunk.push(u8[i]); if(chunk.length===8192){ out+=String.fromCharCode.apply(null,chunk); chunk=[]; } }
+        if(chunk.length) out+=String.fromCharCode.apply(null,chunk);
+        cache[url]=btoa(out); return true; })
+      .catch(function(e){ console.warn('warm failed',url,e); return false; });
+  };
   function scan(){var l=document.querySelectorAll('script[data-src]');for(var i=0;i<l.length;i++)attach(l[i]);}
   scan(); if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);
 })();

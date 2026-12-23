@@ -101,6 +101,15 @@ if (LINKED) {
     var src=el.getAttribute('data-src'); if(!src)return; el.__linked=1;
     try{Object.defineProperty(el,'textContent',{configurable:true,get:function(){if(!(src in cache))cache[src]=fetchB64(src);return cache[src];}});}catch(e){}
   }
+  window.__warmGLB=function(url){
+    if(url in cache) return Promise.resolve(true);
+    return fetch(url).then(function(r){ if(!r.ok) throw new Error(r.status+' '+url); return r.arrayBuffer(); })
+      .then(function(b){ var u8=new Uint8Array(b), out='', chunk=[];
+        for(var i=0;i<u8.length;i++){ chunk.push(u8[i]); if(chunk.length===8192){ out+=String.fromCharCode.apply(null,chunk); chunk=[]; } }
+        if(chunk.length) out+=String.fromCharCode.apply(null,chunk);
+        cache[url]=btoa(out); return true; })
+      .catch(function(e){ console.warn('warm failed',url,e); return false; });
+  };
   function scan(){var l=document.querySelectorAll('script[data-src]');for(var i=0;i<l.length;i++)attach(l[i]);}
   scan(); if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);
 })();
