@@ -263,6 +263,8 @@
     setTimeout(function(){ if(window.__fs!=='done') console.warn('fight stage stuck at', window.__fs); }, 4000);
     return (t2texts?Promise.resolve(t2texts):window.__deferredReady.then(function(){return t2texts||[];}))
       .then(function(texts){ window.__fs='have-texts:'+(texts?texts.length:'null'); return execAll(texts); })
+      // الدفعة التالتة (أصوات الأبطال + الأونلاين + الأبطال الإضافيين) لازم تتنفذ بعد محرك 3D
+      .then(function(){ return Promise.all(t3.map(function(el){return fetchText(el.getAttribute('data-defer'),+(el.getAttribute('data-defer-size')||0));})).then(execAll); })
       .then(function(){ window.__fs='done'; markReady(); return true; })
       .catch(function(e){ window.__fs='error:'+(e&&e.message||e); console.warn('fight tier', e); markReady(); return true; });
   };

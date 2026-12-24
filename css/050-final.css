@@ -39,3 +39,24 @@
 @keyframes bmFadeUp{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:none}}
 @keyframes bmCtaIn{0%{opacity:0;transform:translateY(26px) scale(.8)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#bmWelcome *{animation:none!important;transition:none!important}}
+
+/* أزرار أقسام اللعب في الرئيسية: كانت من غير تنسيق (أبيض على أبيض) */
+.v5-lanes{display:grid;gap:14px;width:100%}
+.v5-lane{border:1px solid var(--v5-border);border-radius:20px;background:var(--v5-surface);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.v5-lane-head{display:flex;align-items:center;gap:12px}
+.v5-lane-head b{display:block;font-size:19px}
+.v5-lane-head small,.v5-lane-btn small{display:block;font-size:13px;opacity:.85;line-height:1.7}
+.v5-lane-ico{font-size:28px}
+.v5-lane-body{display:flex;flex-direction:column;gap:10px;margin-top:auto}
+.v5-lane-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer;background:var(--v5-glass);border:1.5px solid var(--v5-border);border-radius:16px;padding:12px 14px;min-height:64px}
+.v5-lane-btn div{flex:1;min-width:0}
+.v5-lane-btn b{display:block;font-size:16px}
+.v5-lane-btn span,.v5-lane-btn i{font-style:normal;font-size:20px}
+.v5-lane-btn:hover{filter:brightness(1.15)}
+/* الموبايل: كان المحتوى بيتقص من الجنب */
+@media (max-width:960px){
+  .v5-hero-banner{grid-template-columns:minmax(0,1fr)!important}
+  .v5-hero-banner>*,.v5-join-inline>*{min-width:0}
+  .v5-join-inline input{width:100%}
+  .v5-join-inline button{flex:0 0 auto}
+}
