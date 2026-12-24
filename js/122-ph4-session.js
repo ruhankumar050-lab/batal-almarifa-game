@@ -754,8 +754,9 @@ bool _bvhIntersectFirstHit(
   function spawnFxBone(S, kind, bone, life, color, size, off) {
     if (!bone) return null;
     const m = new T.Mesh(_flashGeo, new T.MeshBasicMaterial({ color, transparent: true, opacity: .5, depthWrite: false, fog: false, blending: T.AdditiveBlending }));
-    m.scale.setScalar(size || .5); if (off) m.position.copy(off);
-    bone.add(m); S.fx.push({ m, t: 0, life, size: size || .5, kind, bone });
+    bone.updateWorldMatrix(true, false); const ws = bone.getWorldScale(new V3()).x || 1;   /* مقياس العظمة يختلف من مجسم لمجسم: من غير القسمة عليه الوميض بيبقى كرة بيضاء كبيرة */
+    const sz = (size || .5) * .6 / ws; m.scale.setScalar(sz); if (off) m.position.copy(off).divideScalar(ws);
+    bone.add(m); S.fx.push({ m, t: 0, life, size: sz, kind, bone });
     return m;
   }
   /* عظم الصدر/الرأس/اليد للعدو أو البطل — لتثبيت المؤثرات على الجسم */
@@ -1144,7 +1145,7 @@ bool _bvhIntersectFirstHit(
     { const src = e && e.pos ? e.pos : null; if (src) { let a = Math.atan2(src.x - H.pos.x, src.z - H.pos.z) - (H.yaw || 0); a = Math.atan2(Math.sin(a), Math.cos(a)); H.A.p.hitDir = a; } }
     H.hitTN = dmg >= 17 ? .40 : .28; H.hitT = H.hitTN; H.pend = null; H.strikeT = -1; H.guard = false; H.guardT = 0; S.flashT = 1; S.cam.shake = .8; S.cam.dmgT = .22; AU.on && PH4._auBurst('hit'); PH4._auVoice && S.t - (H.pvT || -9) > .7 && (H.pvT = S.t, PH4._auVoice(heroKey(S), dmg >= 18 ? 'painHeavy' : 'pain', .9)); updateHudLive(S);
     /* أثر الإصابة على جسم البطل (على العظم، لا ملصقًا في الشاشة) */
-    if (!spawnFxBone(S, 'flash', bodyBone(H.A, 'chest'), .2, '#ffb3b3', .5)) spawnFx(S, 'flash', new V3(H.pos.x, H.pos.y + H.cfg.h * .6, H.pos.z), .2, '#ffb3b3', .5);
+    if (!spawnFxBone(S, 'flash', bodyBone(H.A, 'chest'), .16, '#ff8a8a', .28)) spawnFx(S, 'flash', new V3(H.pos.x, H.pos.y + H.cfg.h * .6, H.pos.z), .2, '#ffb3b3', .5);
     goreOnHeroHit(S, e);
     if (H.hp <= 0) { S.hero.A.p.dead = 0; S.dying = 0; }
     else if (dmg >= 17 && !H.downT) knockdownHero(S);                   /* ضربة ثقيلة تُسقط البطل */
@@ -1678,12 +1679,13 @@ bool _bvhIntersectFirstHit(
       if (e.hitT > 0) {   /* رد فعل الإصابة: ميل بحسب اتجاه الضربة، ويقطع استعداد العدو */
         e.hitT -= dt;
         p.spd = 0; p.act = 'hit'; p.actT = clamp(1 - e.hitT / (e.hitTN || .34), 0, 1);
+        A.holder.position.lerp(e.pos, 1 - Math.exp(-20 * dt));   /* الارتداد يظهر وقت الإصابة كانزلاق، بدل ما الخصم يقف مكانه وبعدين يقفز */
         A.holder.rotation.y = e.yaw; PH4.applyPose(A);
         const hd = e.hitDir || { x: 0, z: 1 }, fwx = Math.sin(e.yaw), fwz = Math.cos(e.yaw);
         const fwd = hd.x * fwx + hd.z * fwz;               /* +1 من الأمام · -1 من الخلف */
         const side = hd.x * fwz - hd.z * fwx;
-        const k = clamp(e.hitT / (e.hitTN || .34), 0, 1);
-        if (A.tilt) { A.tilt.rotation.x += fwd * .30 * k; A.tilt.rotation.z += -side * .26 * k; }
+        const u = 1 - clamp(e.hitT / (e.hitTN || .34), 0, 1), k = u < .18 ? u / .18 : Math.pow(1 - (u - .18) / .82, 1.6);   /* صدمة سريعة ثم رجوع */
+        if (A.tilt) { A.tilt.rotation.x += -fwd * .55 * k; A.tilt.rotation.z += -side * .36 * k; }
         else if (A.body) { A.body.rotation.x = -fwd * .26 * k; A.body.rotation.z = side * .22 * k; }
         continue;
       } else if (A.body && (A.body.rotation.x || A.body.rotation.z)) { A.body.rotation.x *= .75; A.body.rotation.z *= .75; if (Math.abs(A.body.rotation.x) < .003) { A.body.rotation.x = 0; A.body.rotation.z = 0; } }
@@ -1692,7 +1694,7 @@ bool _bvhIntersectFirstHit(
       if (e.downT > 0) {   /* ساقط ← ثبات ← نهوض: لا هجوم ولا حركة، ومناعة أثناء النهوض */
         e.downT -= dt; e.invT = Math.max(0, e.invT - dt); p.spd = 0; p.act = null;
         A.holder.rotation.y = e.yaw; if (A.shadow) A.shadow.position.y = .03;
-        PH4.applyPose(A); continue;
+        A.holder.position.lerp(e.pos, 1 - Math.exp(-20 * dt)); PH4.applyPose(A); continue;
       }
       e.t += dt; const dx = H.pos.x - e.pos.x, dz = H.pos.z - e.pos.z, dist = Math.hypot(dx, dz);
       /* v6-3d: حالات العدو — خامل ← تنبيه ← قتال */
