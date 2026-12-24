@@ -28,7 +28,7 @@
   /* أسلوب مشي/جري خاص بكل بطل (لا يوجد جري واحد مشترك): stride طول الخطوة، lean ميل الجذع، arm/armL/armR تأرجح الذراعين، bob ارتجاج الجسم، elb ثني المرفق */
   const GAIT_STYLE = {
     mehmed: { stride: .78, lean: .14, arm: 1.0, armR: .95, armL: 1.0, bob: .75, elb: .85, lat: .42 },   /* خطوة واسعة طبيعية بعمود فقري مستقيم */
-    salah:  { stride: 1.06, lean: .6, arm: .85, armR: .4, armL: .55, bob: .7, elb: .8 },     /* محارب بسيف ودرع: كتفان ثابتان */
+    salah:  { stride: 1.06, lean: .22, arm: 1.0, armR: .75, armL: .85, bob: .7, elb: .85 },     /* محارب بسيف ودرع: كتفان ثابتان */
     hulk:   { stride: .92, lean: .9, arm: 1.15, bob: 2.4, elb: .9 },                         /* خطى ثقيلة وارتجاج واضح */
     flash:  { stride: 1.18, lean: 1.7, arm: 1.5, bob: .8, elb: 1.15 },                       /* وضعية انطلاق منحنية */
     spider: { stride: 1.05, lean: 1.25, arm: 1.25, bob: 1.35, elb: 1.35, lat: .5 },                     /* رشيق ومنخفض */
@@ -175,7 +175,8 @@
     const gs = (hero && hero.gs) || {}; const A = gait.A(sp, gs.stride);
     const air = p.air, fly = p.flyK, cl = p.climbK;
     /* الساقان: قدم مزروعة + IK */
-    const l1 = p.leg1 || ((hero && hero.h) || 1.8) * .25, l2 = p.leg2 || ((hero && hero.h) || 1.8) * .25, Lh = l1 + l2, duty = gait.duty(sp), h0 = Lh * .90, S = Math.min(Lh * Math.min(A, .62), Math.sqrt(Math.max(4e-4, Math.pow(.98 * Lh, 2) - h0 * h0))), lift = (0.05 + 0.11 * Math.min(1, sp)) * (Lh / .9);
+    const l1 = p.leg1 || ((hero && hero.h) || 1.8) * .25, l2 = p.leg2 || ((hero && hero.h) || 1.8) * .25, Lh = l1 + l2, duty = gait.duty(sp), h0 = Lh * lerp(.99, .93, clamp(sp / .3, 0, 1)),  /* واقف مفرود الركبة، وتنثني الركبة بس مع الحركة */
+       S = Math.min(Lh * Math.min(A, .62), Math.sqrt(Math.max(4e-4, Math.pow(.98 * Lh, 2) - h0 * h0))), lift = (0.05 + 0.11 * Math.min(1, sp)) * (Lh / .9);
     const u0 = ph / (2 * PI), fL = gait.foot(u0, S, h0, lift, duty), fR = gait.foot(u0 + .5, S, h0, lift, duty);
     const kL = gait.ik(fL.z, fL.h, l1, l2), kR = gait.ik(fR.z, fR.h, l1, l2);
     let aL = kL.a, aR = kR.a, bL = kL.a - kL.c, bR = kR.a - kR.c;
@@ -365,11 +366,11 @@
   const SETS = {
     martial: { smash: ['punchD', 'punchC'], slash: ['punchB'], claw: ['punchA'], fjab: ['punchA'], fcross: ['punchC'], fheavy: ['punchD'], flong: ['punchB'], legsRun: 1, punch: PUNCH, strike: PUNCH, jab: PUNCH, kick: ['kick'], jumpkick: ['fkick'], guard: ['blk'], guardHold: ['blk'] },
     flash: { smash: ['punchC', 'knee'], slash: ['punchB'], claw: ['punchA'], fjab: ['punchA'], fcross: ['knee'], fheavy: ['punchC'], flong: ['punchB'], punch: ['punchA', 'knee', 'punchC'], strike: ['punchA', 'knee'], jab: PUNCH, kick: ['kick'], jumpkick: ['fkick'], guard: ['blk'], guardHold: ['blk'] },
-    salah: { smash: ['sA3', 'sA2'], claw: ['sA4'], fjab: ['sA4'], fcross: ['sA2'], fheavy: ['sA3'], flong: ['gkick'], draw: ['draw'], shoot: ['arrow'], punch: ['sA4', 'sA2', 'sA3'], strike: ['sA4', 'sA2'], slash: ['sA4', 'sA2', 'sA3'], kick: ['gkick'], raise: ['shBlkI'], block: ['shBlk', 'shBlk2'], sheath: ['sheath'], strafe: ['strL', 'strR'], guard: ['shBlk', 'shBlk2'], guardHold: ['shBlkI'] },
+    salah: { smash: ['gslash'], claw: ['sA4'], fjab: ['sA4'], fcross: ['punchC'], fheavy: ['gslash'], legW: .3, runClip: 'lt_sword_and_shield_run_2', runK: .9, runLean: .22, flong: ['kick'], draw: ['draw'], shoot: ['arrow'], punch: ['sA4', 'punchC'], strike: ['sA4', 'punchC'], slash: ['sA4', 'gslash'], kick: ['kick'], legsRun: 1, raise: ['shBlkI'], block: ['shBlk', 'shBlk2'], sheath: ['sheath'], strafe: ['strL', 'strR'], guard: ['shBlk', 'shBlk2'], guardHold: ['shBlkI'] },
     brute: { smash: ['punchC', 'punchD'], slash: ['punchB'], claw: ['punchA'], fjab: ['punchB'], fcross: ['punchD'], fheavy: ['punchC'], flong: ['punchA'], punch: PUNCH, strike: PUNCH, jab: PUNCH, kick: ['kick'], jumpkick: ['fkick'], guard: ['blk'], guardHold: ['blk'] },
-    mehmed: { smash: ['gslash'], claw: ['sA4'], fjab: ['punchA', 'punchC'], fcross: ['sA4', 'sA2'], fheavy: ['gslash'], flong: ['gkick', 'kick'], draw: ['draw'], punch: ['gslash'], strike: ['gslash'], slash: ['gslash'], kick: ['gkick'], raise: ['blk'], sheath: ['sheath'], guard: ['blk'], guardHold: ['blk'] }
+    mehmed: { smash: ['gslash'], claw: ['sA4'], fjab: ['punchA', 'punchC'], fcross: ['sA4', 'sA2'], fheavy: ['gslash'], flong: ['kick'], legW: .4, draw: ['draw'], punch: ['gslash'], strike: ['gslash'], slash: ['gslash'], kick: ['kick'], raise: ['blk'], sheath: ['sheath'], guard: ['blk'], guardHold: ['blk'] }
   };
-  const HEROSET = { flash: 'flash', batman: 'martial', spider: 'martial', joker: 'martial', venom: 'martial', goblin: 'martial', superman: 'martial', ironman: 'martial', salah: 'salah', mehmed: 'mehmed', hulk: 'brute', thanos: 'brute' };
+  const HEROSET = { flash: 'flash', batman: 'martial', spider: 'martial', joker: 'martial', venom: 'martial', goblin: 'martial', superman: 'martial', ironman: 'martial', salah: 'salah', mehmed: 'mehmed', hulk: 'brute', thanos: 'brute', black: 'martial', thor: 'martial', goku: 'martial', vegeta: 'martial', captain: 'martial', qutuz: 'salah', baybars: 'salah', tariq: 'salah', tashfin: 'salah', osman: 'mehmed', alparslan: 'mehmed' };
   const DEATH_FRONT = ['lt_sword_and_shield_death', 'death_from_the_front', 'sword_and_shield_death', 'dying'], DEATH_BACK = ['standing_death_forward_01', 'sword_and_shield_death', 'dying'];
   PH4.clipInfo = { SEG, SETS, HEROSET, DEATH_FRONT, DEATH_BACK };
   PH4.clipsOn = true;
@@ -409,8 +410,8 @@
       } else if (!a && set && p.air < .3 && p.flyK < .3 && p.climbK < .3 && !p.cheer) {
         p._ca = null;
         if (set.strafe && Math.abs(p.strafe || 0) > .35 && sp > .12) { const sg2 = SEG[set.strafe[p.strafe > 0 ? 0 : 1]], c = clipGet(sg2[0]); if (c) { id = sg2[0]; loop = true; t = ((p.ph / (2 * PI)) % 1) * c.dur; wt = sstep((sp - .12) / .2); } }
-        else if (set.legsRun && sp > .08 && !p.cheer && !(hero && hero.key === 'mehmed')) {
-          const wk = sp <= .5, c = clipGet(wk ? 'start_walking' : 'lt_sword_and_shield_run');
+        else if (set.legsRun && sp > .38 && !p.cheer && !(hero && hero.key === 'mehmed')) {   /* المشي بالمعادلات (وقفة مفرودة)، وتسجيل الجري للجري بس */
+          const wk = sp <= .5, c = clipGet(wk ? 'start_walking' : (set.runClip || 'lt_sword_and_shield_run'));
           if (c) { id = c.id; loop = true; legs = wk ? 1 : 2; t = wk ? 1.3 + ((p.ph / (2 * PI)) % 1) * 1.4 : (p.ph / (2 * PI)) * c.dur; wt = wk ? sstep((sp - .08) / .12) * (1 - sstep((sp - .38) / .14)) : sstep((sp - .38) / .14); }
         }
         else if (set.run && sp > .42) { const c = clipGet(set.run); if (c) { id = set.run; loop = true; t = (p.ph / (2 * PI)) * c.dur; wt = sstep((sp - .42) / .3); } }
@@ -423,12 +424,13 @@
     if (p._cinst) p._cw = wt;
     if (!id || p._cw < .004) { if (!id) p._cw = 0; return D; }
     const c = clipGet(id), S = clipSample(c, t, loop), w = clamp(p._cw, 0, 1);
-    if (legs) { const LK = legs === 2 ? (PH4.legK || .85) : 1; for (let m = 4; m < 8; m++) { const dm = [D.tL, D.cL, D.tR, D.cR][m - 4]; dm.lerp(S.dirs[m], w * LK).normalize(); } p._cq = null; return D; }
+    if (legs) { const LK = legs === 2 ? (set.runK || PH4.legK || .85) : 1; for (let m = 4; m < 8; m++) { const dm = [D.tL, D.cL, D.tR, D.cR][m - 4]; dm.lerp(S.dirs[m], w * LK).normalize(); } if (legs === 2 && set.runLean) D.lean += set.runLean * w; p._cq = null; return D; }
     const sc = ((p.leg1 || .45) + (p.leg2 || .45)) / .888;
     const dd = [D.uL, D.fL, D.uR, D.fR, D.tL, D.cL, D.tR, D.cR];
-    for (let m = 0; m < 8; m++) dd[m].lerp(S.dirs[m], w).normalize();
+    const lw = (a && set && set.legW != null && !dead && !p.ko) ? set.legW : 1;   /* وزن الرجلين في الضربات: أقل من 1 = وقفة أضيق وما يقعدش */
+    for (let m = 0; m < 8; m++) dd[m].lerp(S.dirs[m], m < 4 ? w : w * lw).normalize();
     D.lean = lerp(D.lean, S.lean, w); D.twist = lerp(D.twist, S.twist, w); D.side = S.side * w; D.head = lerp(D.head, S.head, w);
-    D.bob = lerp(D.bob, dead ? (S.hipY - 104.3) / 100 * sc : clamp((S.hipY - 104.3) / 100 * sc, -.45, .4), w);
+    D.bob = lerp(D.bob, dead ? (S.hipY - 104.3) / 100 * sc : clamp((S.hipY - 104.3) / 100 * sc, -.45, .4), w * lw);
     p._cq = S.q.clone(); p._cg = S.flag >= .5 && !dead; p._cdead = dead;
     if (dead) p._crm = [S.rx / 100 * sc * w, S.rz / 100 * sc * w];
     return D;

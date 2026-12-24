@@ -60,7 +60,7 @@
 
     for (const [k, cfg] of Object.entries(ALIAS_GLB)) {
       if (!PH4.HERO[k]) {
-        PH4.HERO[k] = Object.assign({}, cfg);
+        PH4.HERO[k] = Object.assign({ key: k, gs: PH4.HERO[cfg.src] && PH4.HERO[cfg.src].gs }, cfg);   /* من غير key كانت الحركة المسجلة والمشي الخاص ما بيشتغلوش للأبطال المضافين */
       }
       if (cfg.own) continue;   /* مجسم GLB خاص به (ثور) */
       if (!Object.getOwnPropertyDescriptor(G, k)) {

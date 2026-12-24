@@ -2760,8 +2760,8 @@ function attachSword(A) {
   const pel = A.B.pelvis, tl = A.B.L && A.B.L.thigh, tr = A.B.R.thigh, cl = A.B.R.calf; const sc = mkScabbard(); const pp = swWorld(pel, new V3()), pq = new T.Quaternion(); pel.getWorldQuaternion(pq); const pqi = pq.clone().invert();
   let side = new V3(1, 0, 0); if (tl && tr) side = swWorld(tl, new V3()).sub(swWorld(tr, new V3())).normalize(); const down = swWorld(cl || tr, new V3()).sub(swWorld(tr, new V3())).normalize();
   const sideL = side.clone().applyQuaternion(pqi), downL = down.clone().applyQuaternion(pqi); const fwdL = new V3().crossVectors(sideL, downL).normalize();
-  const dir = downL.clone().multiplyScalar(-1).multiplyScalar(0).add(downL).normalize();     /* الغمد يتدلّى للأسفل */
-  const qs = new T.Quaternion().setFromUnitVectors(Y, dir); sc.quaternion.copy(qs); sc.position.copy(sideL).multiplyScalar(.2).addScaledVector(downL, .05).addScaledVector(fwdL, -.03); pel.add(sc);
+  const dir = downL.clone().multiplyScalar(.6).addScaledVector(fwdL, -.8).normalize();     /* الغمد مايل لورا زي غمد السيف العربي، مش عمود تحت الرجل */
+  const qs = new T.Quaternion().setFromUnitVectors(Y, dir); sc.quaternion.copy(qs); sc.position.copy(sideL).multiplyScalar(.2).addScaledVector(downL, .05).addScaledVector(fwdL, -.03); sc.scale.setScalar(.85); pel.add(sc);
   A.__sw = { sword: sw, sheath: sc, hand };
 }
 PH4.attachSword = attachSword;
