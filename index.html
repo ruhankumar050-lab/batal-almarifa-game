@@ -1926,7 +1926,7 @@ body.v5-spectating-turn #dopts button {
 
   </div>
 </div>
-<script data-defer="js/010-question-bank.js" data-defer-size="931087"></script>
+<script data-defer="js/010-question-bank.js" data-defer-size="931411"></script>
 
 
 <script>window.__ONLY_GRADE="p4";</script>
@@ -3062,6 +3062,7 @@ body.core-duel-active #ultbtn{display:none!important}
     Promise.all(t1.map(function(el){return fetchText(el.getAttribute('data-defer'),+(el.getAttribute('data-defer-size')||0));}))
       .then(function(texts){
         return execAll(texts).then(function(){
+          try{ if(window.__classicBoot&&document.readyState==='complete') window.__classicBoot(); else if(window.__classicBoot) window.addEventListener('load',window.__classicBoot); }catch(e){ console.warn('classic boot',e); }
           return Promise.all(t2.map(function(el){return fetchText(el.getAttribute('data-defer'),+(el.getAttribute('data-defer-size')||0));}));
         });
       })

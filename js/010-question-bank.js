@@ -13204,7 +13204,9 @@ window.KnowledgeGame={Arena,Pro,Settings,SafeStore,Portable,QuestionCatalog,Ques
   if (window.console) console.info('[3.4] Historical redesign installed for', KEYS.join(','));
 })();
 
-window.addEventListener('load', function () {
+/* في النسخة المربوطة (linked) الملف ده بيتنفذ بعد حدث load، فالمحرك الكلاسيكي ما كانش بيبدأ أبدًا */
+window.__classicBoot = function () {
+  if (window.__classicBooted) return; window.__classicBooted = true;
   Game.init();
   p10Install();
   Render.init();
@@ -13214,6 +13216,7 @@ window.addEventListener('load', function () {
   const unlock = function () { Sfx.init(); document.removeEventListener('pointerdown', unlock); document.removeEventListener('keydown', unlock); };
   document.addEventListener('pointerdown', unlock);
   document.addEventListener('keydown', unlock);
-});
+};
+if (document.readyState !== 'complete') window.addEventListener('load', window.__classicBoot);
 
 
