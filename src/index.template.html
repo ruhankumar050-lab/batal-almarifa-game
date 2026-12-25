@@ -257,17 +257,28 @@
   }
   function markReady(){ if(ready) return; ready=true; resolveReady(true); window.__deferredReadyDone=true; window.dispatchEvent(new Event('deferred-ready')); }
   // the 3D stack is downloaded during the splash but only executed when a fight is asked for
+  var fightP=null;
   window.__ensureFight=function(){
-    if(fightReady) return Promise.resolve(true);
+    if(fightP) return fightP;
     fightReady=true; window.__fs='begin';
     setTimeout(function(){ if(window.__fs!=='done') console.warn('fight stage stuck at', window.__fs); }, 4000);
-    return (t2texts?Promise.resolve(t2texts):window.__deferredReady.then(function(){return t2texts||[];}))
+    return fightP=(t2texts?Promise.resolve(t2texts):window.__deferredReady.then(function(){return t2texts||[];}))
       .then(function(texts){ window.__fs='have-texts:'+(texts?texts.length:'null'); return execAll(texts); })
       // الدفعة التالتة (أصوات الأبطال + الأونلاين + الأبطال الإضافيين) لازم تتنفذ بعد محرك 3D
       .then(function(){ return Promise.all(t3.map(function(el){return fetchText(el.getAttribute('data-defer'),+(el.getAttribute('data-defer-size')||0));})).then(execAll); })
       .then(function(){ window.__fs='done'; markReady(); return true; })
       .catch(function(e){ window.__fs='error:'+(e&&e.message||e); console.warn('fight tier', e); markReady(); return true; });
   };
+  // أزرار الأونلاين (إنشاء/دخول غرفة) كودها في الدفعة التالتة: حمّلها الأول وبعدين أعد الضغطة
+  document.addEventListener('click',function(ev){
+    var t=ev.target&&ev.target.closest?ev.target.closest('[data-v5="open-create"],[data-v5="quick-join"],[data-v5="open-join"]'):null;
+    if(!t||window.BatalOnline) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    if(t.getAttribute('data-busy')) return; t.setAttribute('data-busy','1');
+    window.__ensureDeferred(); window.__ensureFight().then(function(){ t.removeAttribute('data-busy'); if(window.BatalOnline) t.click(); });
+  },true);
+  // رابط الدعوة (?room=CODE) لازم يحمّل الأونلاين من غير ما المستخدم يدوس حاجة
+  if(/[?&]room=/.test(location.search)||/\/room\//.test(location.pathname)) window.addEventListener('menu-ready',function(){ window.__ensureFight(); });
   function start(){
     if(started) return; started=true;
     loadTier1();

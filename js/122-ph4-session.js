@@ -1995,7 +1995,7 @@ ${weak.length ? '<p>دروس تحتاج مراجعة: ' + weak.map(([k, v]) => e
       t = null; let bd = 9.5;
       for (const e of S.enemies) { if (!e.active || e.hp <= 0 || !e.A.holder.visible || e.dead > .3 || (e.boss && !S.bossOn)) continue; const d = Math.hypot(e.pos.x - H.pos.x, e.pos.z - H.pos.z); if (d < bd) { bd = d; t = e; } }
     }
-    if (!t || S.state !== 'play') { el.style.display = 'none'; return; }
+    if (!t || S.state !== 'play' || S.res || S.Q) { el.style.display = 'none'; return; }   /* ما يغطيش شاشة النتيجة أو السؤال */
     const p = new V3(t.pos.x, t.pos.y + (t.cfgH || 1.8) + .5, t.pos.z).project(S.camera);
     const w = S.root.clientWidth || innerWidth, h = S.root.clientHeight || innerHeight;
     if (p.z > 1 || p.z < -1 || p.x < -1.3 || p.x > 1.3) { el.style.display = 'none'; return; }
