@@ -81,7 +81,7 @@
       await PH4.layoutMap(S); setCap(45, 'بجهّز الحلبة…');
       const hk = opts.hero || 'spider'; setCap(62, 'بحمّل بطلّك…'); S.hero = makeHero(S, await PH4.loadHero(hk)); S.scene.add(S.hero.A.holder); applyMidSel(S, opts.mid || 0); setCap(85, 'بحمّل الخصوم…');
       if (map.id === 'stadium') { PH4._buildCrowd(S, S.mapObj, tier <= 0 ? 700 : (tier >= 2 ? 2600 : 1500)); PH4._buildMatch(S); }
-      await buildStory(S); try { buildCover(S); } catch (e) { console.warn('cover', e); } PH4._optimize(S);
+      await buildStory(S); try { buildCover(S); } catch (e) { console.warn('cover', e); } PH4._optimize(S); PH4.gfx && PH4.gfx.setup(S);
     } catch (e) { console.warn('PH4 start failed', e); S.root.querySelector('#ph4cap').textContent = 'تعذر تشغيل وضع 3D على هذا الجهاز: ' + (e && e.message || e); S.state = 'failed'; setTimeout(() => PH4.stop(), 3500); return S; }
     setCap(100, 'جاهز!'); bind(S); resize(S); S.state = S.duelOn ? 'play' : 'intro'; S.introT = 0; setTimeout(() => { try { _capEl.classList.remove('on'); } catch (e) { } }, 260); updateHudStatic(S);
     try { if (!S.duelOn && /^(salah|qutuz|baybars|mehmed|osman|alparslan|tariq|tashfin)$/.test(opts.hero || '') && opts.entrance !== false && window.WFX && WFX.horse3dPrewarm) { WFX.horse3dPrewarm(); S._entWait = performance.now(); S.state = 'entrWait'; } } catch (e) { }
@@ -798,7 +798,7 @@ bool _bvhIntersectFirstHit(
   function renderFrame(S, dt, intro) {
     if (S.state === 'intro') { /* الكاميرا مُدارة من الإخراج */ }
     if (S.cam.shake > 0) { S.camera.position.x += (Math.random() - .5) * S.cam.shake * .25; S.camera.position.y += (Math.random() - .5) * S.cam.shake * .25; }
-    if (!S.noRender) S.renderer.render(S.scene, S.camera);
+    if (!S.noRender) { if (PH4.gfx) PH4.gfx.render(S, dt); else S.renderer.render(S.scene, S.camera); }
     S.acc += dt; if (S.acc > .1) { S.acc = 0; drawMini(S); }
   }
 
@@ -2039,7 +2039,7 @@ ${weak.length ? '<p>دروس تحتاج مراجعة: ' + weak.map(([k, v]) => e
 
   /* ---------------- الإيقاف ---------------- */
   PH4.stop = function (silent) {
-    const S = PH4.session(); if (!S) return; S.ended = true; cancelAnimationFrame(S.raf); unbind(S); AU.crowd && PH4._auCrowd('off');
+    const S = PH4.session(); if (!S) return; S.ended = true; cancelAnimationFrame(S.raf); unbind(S); AU.crowd && PH4._auCrowd('off'); PH4.gfx && PH4.gfx.dispose(S);
     try { S.scene.traverse(o => { if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose && o.geometry.dispose(); }); S.renderer.dispose(); S.renderer.forceContextLoss && S.renderer.forceContextLoss(); } catch (e) { }
     S.root.remove(); document.body.classList.remove('ph4-on'); PH4._setS(null);
     if (!silent && S.opts.onExit) { try { S.opts.onExit(S.result || null); } catch (e) { } }
