@@ -9,12 +9,12 @@
 
   /* ---------------- أوضاع اللعب ---------------- */
   const MODES = [
-    { id: 'solo', ic: '⚔', n: 'اللعب الفردي', d: 'رحلة القتال الأصلية: جنود ثم زعيم في كل فصل، وكل إجابة صحيحة ضربة.', who: 'لاعب واحد', how: 'اختر الدروس ثم بطلك وابدأ.', st: 'ready', act: 'solo' },
-    { id: 'boss', ic: '👑', n: 'تحديات الزعماء', d: 'واجه زعيمًا مباشرة بثلاث مراحل: درع المعرفة وهجمات أقوى كلما قلّت صحته.', who: 'لاعب واحد', how: 'اختر الزعيم والبطل ثم الدروس.', st: 'ready', act: 'hub-boss' },
-    { id: 'teams2', ic: '✦', n: 'قتال الفرق 2 ضد 2', d: 'فريقان من لاعبين؛ صاحب الدور يختار خصمه بنفسه ويؤكد المواجهة.', who: '4 لاعبين', how: 'اختر الدروس ثم الفريقين.', st: 'ready', act: 'hub-teams2' },
-    { id: 'teams3', ic: '✦', n: 'قتال الفرق 3 ضد 3', d: 'ثلاثة ضد ثلاثة في الحلبة نفسها؛ تناوب بين الأحياء وحرية اختيار الخصم.', who: '6 لاعبين', how: 'اختر الدروس ثم الفريقين.', st: 'ready', act: 'hub-teams3' },
-    { id: 'free', ic: '⚔', n: 'المعركة الحرة', d: 'كل لاعب ضد الجميع: المهاجم يختار خصمه، والأخير الصامد أو الأعلى صحة يفوز.', who: '3–10 لاعبين على جهاز واحد (تناوب)', how: 'اختر الدروس ثم اللاعبين والشخصيات.', st: 'ready', act: 'hub-free' },
-    { id: 'bottle', ic: '◉', n: 'وضع الزجاجة', d: 'تدور الزجاجة فتختار لاعبًا يجيب؛ هجمات حقيقية من محرك القتال.', who: '3–10 لاعبين (تناوب)', how: 'اختر الدروس ثم اللاعبين.', st: 'ready', act: 'hub-bottle' },
+    { id: 'solo', ic: '⚔', n: 'اللعب الفردي', d: 'رحلة القتال الأصلية: جنود ثم زعيم في كل فصل، وكل إجابة صحيحة ضربة.', who: 'لاعب واحد', how: 'اختار بطلك وابدأ.', st: 'ready', act: 'solo' },
+    { id: 'boss', ic: '👑', n: 'تحديات الزعماء', d: 'واجه زعيمًا مباشرة بثلاث مراحل: درع المعرفة وهجمات أقوى كلما قلّت صحته.', who: 'لاعب واحد', how: 'اختار الزعيم والبطل وابدأ.', st: 'ready', act: 'hub-boss' },
+    { id: 'teams2', ic: '✦', n: 'قتال الفرق 2 ضد 2', d: 'فريقان من لاعبين؛ صاحب الدور يختار خصمه بنفسه ويؤكد المواجهة.', who: '4 لاعبين', how: 'اختار الفريقين وابدأ.', st: 'ready', act: 'hub-teams2' },
+    { id: 'teams3', ic: '✦', n: 'قتال الفرق 3 ضد 3', d: 'ثلاثة ضد ثلاثة في الحلبة نفسها؛ تناوب بين الأحياء وحرية اختيار الخصم.', who: '6 لاعبين', how: 'اختار الفريقين وابدأ.', st: 'ready', act: 'hub-teams3' },
+    { id: 'free', ic: '⚔', n: 'المعركة الحرة', d: 'كل لاعب ضد الجميع: المهاجم يختار خصمه، والأخير الصامد أو الأعلى صحة يفوز.', who: '3–10 لاعبين على جهاز واحد (تناوب)', how: 'اختار اللاعبين والشخصيات.', st: 'ready', act: 'hub-free' },
+    { id: 'bottle', ic: '◉', n: 'وضع الزجاجة', d: 'تدور الزجاجة فتختار لاعبًا يجيب؛ هجمات حقيقية من محرك القتال.', who: '3–10 لاعبين (تناوب)', how: 'اختار اللاعبين.', st: 'ready', act: 'hub-bottle' },
     { id: 'duel', ic: '🏛', n: 'المصارعة الرومانية', d: 'حلبة واحدة، أنت ضد أبطال خارقين بذكاء حقيقي: يقرب، يتفادى ضربتك، ويهجم في اللحظة اللي تكون فيها مكشوف.', who: 'لاعب واحد', how: 'اختر الصعوبة وعدد الخصوم ثم ابدأ.', st: 'ready', act: 'hub-duel' },
     { id: 'train', ic: '🎯', n: 'ساحة التدريب', d: 'جرّب الحركة والكاميرات والدفاع والقدرة أمام دمية لا تهزم، دون أي أثر على نتائجك.', who: 'لاعب واحد', how: 'اختر البطل وابدأ التدريب.', st: 'ready', act: 'hub-train' },
     { id: 'exam', ic: '✎', n: 'الامتحان', d: 'امتحان مباشر أو قتالي من النطاق المحدد مع تقرير مفصل.', who: 'لاعب واحد', how: 'اختر الدروس وعدد الأسئلة.', st: 'ready', act: 'exam-setup' },
@@ -68,7 +68,7 @@
       (app.notice ? '<div class="notice">' + esc(app.notice) + '</div>' : '') +
       '<div class="ph3-hub">' + onlineCard + laneModes.map(m => { const [lbl, cls] = STATUS[m.st]; return '<button class="ph3-card" type="button" data-action="' + (m.st === 'ready' ? m.act : 'hub-dev') + '"' + (m.st !== 'ready' ? ' disabled aria-disabled="true"' : '') + '>' +
         '<span class="ph3-ic" aria-hidden="true">' + m.ic + '</span><b>' + esc(m.n) + '</b><span class="ph3-chip ' + cls + '">' + lbl + '</span><small>' + esc(m.d) + '</small><em>' + esc(m.who) + ' — ' + esc(m.how) + '</em></button>'; }).join('') + '</div>' +
-      '<div class="button-row">' + c.btn('التقدم والمستويات', 'progress', 'btn btn-outline') + c.btn('العودة إلى القائمة الرئيسية', 'dashboard', 'btn btn-outline') + '</div></main>');
+      '<div class="button-row">' + c.btn('التقدم والمستويات', 'progress', 'btn btn-outline') + c.btn('رجوع', 'back', 'btn btn-outline') + '</div></main>');
   }
   function bossRules() {
     return '<ol class="ph3-rules"><li><b>الهدف:</b> أسقط صحة الزعيم إلى الصفر قبل أن تنتهي صحتك.</li>' +
@@ -83,11 +83,11 @@
     const c = C(), app = c.app, K = KG(); if (!c.requireProfile()) return;
     const sel = app.hubBossLevel || 1, hero = app.hubHero || (K.Save.data && K.Save.data.hero) || 'spider';
     const best = (PROG().data() || {}).bossBest || {};
-    c.content(c.backBar('تحديات الزعماء') + '<main class="page-wrap"><div class="section-intro"><span class="kicker">ثلاث مراحل لكل زعيم</span><h1>تحديات الزعماء</h1><p>اختر الزعيم ثم بطلك، ثم الدروس التي ستأتي منها الأسئلة.</p></div>' +
+    c.content(c.backBar('تحديات الزعماء') + '<main class="page-wrap"><div class="section-intro"><span class="kicker">ثلاث مراحل لكل زعيم</span><h1>تحديات الزعماء</h1><p>اختر الزعيم ثم بطلك وابدأ.</p></div>' +
       '<div class="panel"><h2>قواعد التحدي</h2>' + bossRules() + '</div>' +
       '<div class="ph3-bossgrid" role="group" aria-label="اختيار الزعيم">' + K.LEVELS.map((L, i) => { const b = best[i + 1]; return '<button class="ph3-boss" type="button" data-action="boss-pick" data-level="' + (i + 1) + '" aria-pressed="' + (sel === i + 1) + '"><b>' + (i + 1) + '. ' + esc((K.HUM_BOSSES[L.boss] || {}).name || L.boss) + '</b><small>' + esc(L.unitName || '') + '</small><small>' + (b ? 'هزمته ' + b.wins + ' مرة — أفضل تقييم ' + '★'.repeat(b.stars || 0) + '☆'.repeat(Math.max(0, 3 - (b.stars || 0))) : 'لم تهزمه بعد') + '</small></button>'; }).join('') + '</div>' +
       '<div class="panel"><label>بطلك <select id="hubHero">' + heroOptions(hero) + '</select></label><p class="muted" id="hubAbil"></p>' +
-      '<div class="button-row">' + c.btn('اختيار الدروس وبدء التحدي', 'boss-go', 'btn btn-gold btn-large') + c.btn('رجوع لمركز الأوضاع', 'hub', 'btn btn-outline') + '</div></div></main>');
+      '<div class="button-row">' + c.btn('ابدأ التحدي', 'boss-go', 'btn btn-gold btn-large') + c.btn('رجوع لمركز الأوضاع', 'hub', 'btn btn-outline') + '</div></div></main>');
     const hs = document.getElementById('hubHero'), ab = document.getElementById('hubAbil');
     const upd = () => { const d = AB().def(hs.value); app.hubHero = hs.value; ab.textContent = 'قدرة البطل: ' + d.icon + ' ' + d.name + ' — ' + d.desc + ' (طاقة ' + d.cost + '، تبريد ' + d.cd + ' ث)'; };
     hs.addEventListener('change', upd); upd();
@@ -99,7 +99,7 @@
       (app.notice ? '<div class="notice">' + esc(app.notice) + '</div>' : '') +
       '<div class="panel"><label>بطلك <select id="hubHero">' + heroOptions(hero) + '</select></label><p class="muted" id="hubAbil"></p>' +
       '<p>أسئلة التدريب: ' + (n ? '<b>' + n + ' سؤالًا</b> من الدروس التي اخترتها فقط.' : 'لم تختر دروسًا؛ يمكنك التدريب على القتال دون أسئلة، أو اختيار دروس لتفعيل زر «سؤال تدريبي».') + '</p>' +
-      '<div class="button-row">' + c.btn('اختيار دروس للأسئلة التدريبية', 'train-scope', 'btn btn-outline') + c.btn('بدء التدريب', 'train-go', 'btn btn-gold btn-large') + c.btn('رجوع لمركز الأوضاع', 'hub', 'btn btn-outline') + '</div></div></main>');
+      '<div class="button-row">' + c.btn('تغيير الدروس', 'train-scope', 'btn btn-outline') + c.btn('بدء التدريب', 'train-go', 'btn btn-gold btn-large') + c.btn('رجوع لمركز الأوضاع', 'hub', 'btn btn-outline') + '</div></div></main>');
     const hs = document.getElementById('hubHero'), ab = document.getElementById('hubAbil');
     const upd = () => { const d = AB().def(hs.value); app.hubHero = hs.value; ab.textContent = 'قدرة البطل: ' + d.icon + ' ' + d.name + ' — ' + d.desc; };
     hs.addEventListener('change', upd); upd();
@@ -255,14 +255,14 @@
       case 'team-hub': app.hubGroup = 'team'; if (!c.requireProfile()) return true; app.screen = 'hub'; app.stack = []; renderHub('team'); return true;
       case 'hub-dev': return true;
       case 'hub-boss': app.hubPreset = { mode: 'boss' }; app.screen = 'boss-hub'; renderBossHub(); return true;
-      case 'hub-train': if (!c.requireProfile()) return true; app.hubPreset = { mode: 'train' }; app.hubTrainScope = false; app.screen = 'train-hub'; renderTrainHub(); return true;
+      case 'hub-train': if (!c.requireProfile()) return true; app.hubPreset = { mode: 'train' }; app.hubTrainScope = c.applyChosen(); app.screen = 'train-hub'; renderTrainHub(); return true;
       case 'hub-teams2': case 'hub-teams3': case 'hub-free': case 'hub-bottle': {
         if (!c.requireProfile()) return true;
-        const m = a.slice(4); app.multiDraft = []; app.multiLessons = new Set(); app.multiQuestionPool = []; app.notice = '';
+        const m = a.slice(4); app.multiDraft = []; app.multiLessons = c.chosenSet(); app.multiQuestionPool = []; app.notice = '';
         app.hubPreset = { mode: m.startsWith('teams') ? 'teams' : m, size: m === 'teams3' ? 3 : 2 };
         if (m === 'teams3') app.multiTeams = { size: 3, teams: [[{ name: 'لاعب 1', hero: 'spider' }, { name: 'لاعب 2', hero: 'hulk' }, { name: 'لاعب 3', hero: 'qutuz' }], [{ name: 'لاعب 4', hero: 'batman' }, { name: 'لاعب 5', hero: 'ironman' }, { name: 'لاعب 6', hero: 'baybars' }]] };
         else if (m === 'teams2') app.multiTeams = null;
-        app.multiMode = app.hubPreset.mode; app.screen = 'multi-scope'; app.stack = ['hub']; c.render(); return true;
+        app.multiMode = app.hubPreset.mode; app.screen = 'multi-scope'; app.stack = ['hub']; if (app.multiLessons.size) return UI3.action('multi-scope-next', t); c.render(); return true;
       }
       case 'multi-scope-next':
         if (app.hubPreset && app.hubPreset.mode && app.hubPreset.mode !== 'boss' && app.hubPreset.mode !== 'train') {
@@ -275,9 +275,9 @@
       case 'boss-pick': app.hubBossLevel = +(t.dataset.level) || 1; renderBossHub(); return true;
       case 'boss-go': {
         if (!c.requireProfile()) return true; app.hubPreset = { mode: 'boss' }; app.hubHero = (document.getElementById('hubHero') || {}).value || app.hubHero || 'spider';
-        app.soloLessons = new Set(); app.notice = ''; app.screen = 'solo-setup'; app.stack = ['hub', 'boss-hub']; c.render(); return true;
+        app.soloLessons = c.chosenSet(); app.notice = ''; if (app.soloLessons.size) return UI3.action('solo-summary', t); app.screen = 'pick-lessons'; c.render(); return true;
       }
-      case 'train-scope': app.hubHero = (document.getElementById('hubHero') || {}).value || app.hubHero; app.hubPreset = { mode: 'train' }; app.soloLessons = new Set(); app.notice = ''; app.screen = 'solo-setup'; app.stack = ['hub', 'train-hub']; c.render(); return true;
+      case 'train-scope': app.hubHero = (document.getElementById('hubHero') || {}).value || app.hubHero; app.notice = ''; app.screen = 'pick-lessons'; c.render(); return true;
       case 'train-go': app.hubHero = (document.getElementById('hubHero') || {}).value || app.hubHero; trainLaunch(); return true;
       case 'solo-summary':
         if (app.hubPreset && (app.hubPreset.mode === 'boss' || app.hubPreset.mode === 'train')) {

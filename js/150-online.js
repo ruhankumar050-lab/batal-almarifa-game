@@ -254,17 +254,24 @@ window.BatalOnline = (function () {
     );
   }
   const backToDashboardBtn = () =>
-    '<button class="btn btn-outline" data-v5="to-dashboard">العودة إلى لوحة الصف</button>';
+    '<button class="btn btn-outline" data-v5="to-dashboard">رجوع</button>';
 
   /* ================= معالج إنشاء الغرفة ================= */
   const WIZ_STEPS = ['النطاق الدراسي', 'الحلبة والنمط', 'عدد اللاعبين', 'أنا وشخصيتي', 'المراجعة والإنشاء'];
 
+  function chosenIds() { const a = App(); if (!a || !a.gradeKey || !window.__core.chosenSet) return null; const set = window.__core.chosenSet(); const total = window.__core.getLessons().length; return set.size && set.size < total ? [...set] : null; }
+  function withGrade(source, fn) {
+    const g = GRADES.find((x) => x.sourceGrade === source || x.key === source);
+    if (!g || (getV3().questions || []).some((q) => q.grade === g.sourceGrade) || !window.__core.ensureGrade) return false;
+    window.__core.ensureGrade(g.key).then(() => { if ((getV3().questions || []).some((q) => q.grade === g.sourceGrade)) fn(); else toast('تعذر تحميل أسئلة الصف — اتأكد من الإنترنت.'); });
+    return true;
+  }
   function defaultWiz() {
     const id = IDENTITY;
     return {
       step: 0,
-      gradeKey: 'p4',
-      lessonIds: null,      // null = كل دروس الصف
+      gradeKey: (App() && App().gradeKey) || 'p4',
+      lessonIds: chosenIds(),      // null = كل دروس الصف
       arenaId: '3d-geonosis',
       style: 'classic',
       mode: 'free',
@@ -1064,6 +1071,7 @@ window.BatalOnline = (function () {
 
   /* ---------- الانطلاق ---------- */
   function startOnlineMatch(state, fromRemote) {
+    if (withGrade(state.gradeSource, () => startOnlineMatch(state, fromRemote))) return;
     stopHeartbeat();
     endOnlineMatchCleanup();
     try { countdownOverlay((ARENAS.find((a) => a.id === state.arenaId) || {}).name || 'المعركة'); } catch (e) {}
@@ -1595,7 +1603,7 @@ window.BatalOnline = (function () {
     const wrap = document.getElementById('wrap'); if (wrap) wrap.style.display = 'none';
     document.body.classList.remove('ph4-on', 'online-2d-match', 'v5-spectating-turn');
     const app = App();
-    if (app) { app.screen = 'home'; app.stack = []; }
+    if (app) { app.screen = app.grade ? 'pick-type' : 'home'; app.stack = []; }
     try { window.__core.render(); } catch (e) {}
     if (msg) toast(msg);
   }
@@ -1666,7 +1674,7 @@ window.BatalOnline = (function () {
       exitToHome(); return;
     }
     if (a === 'to-dashboard') { exitToHome(); return; }
-    if (a === 'open-create') { S.WIZ = defaultWiz(); renderWiz(); return; }
+    if (a === 'open-create') { S.WIZ = defaultWiz(); const ap = App(); if (ap && ap.chosen && ap.chosen.size) S.WIZ.step = 1; renderWiz(); return; }
     if (a === 'open-join') { renderJoin(); return; }
     if (a === 'quick-join') {
       const inp = document.getElementById('v5QuickJoin');
@@ -1682,7 +1690,7 @@ window.BatalOnline = (function () {
     if (a === 'to-lobby') { renderLobby(); return; }
 
     /* --- المعالج --- */
-    if (a === 'wiz-grade') { w.gradeKey = t.dataset.grade; w.lessonIds = null; renderWiz(); return; }
+    if (a === 'wiz-grade') { w.gradeKey = t.dataset.grade; w.lessonIds = null; if (!withGrade(w.gradeKey, renderWiz)) renderWiz(); return; }
     if (a === 'wiz-all') { w.lessonIds = null; renderWiz(); return; }
     if (a === 'wiz-none') { w.lessonIds = []; renderWiz(); return; }
     if (a === 'wiz-next') {

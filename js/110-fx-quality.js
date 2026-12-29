@@ -2496,6 +2496,8 @@
     try {
       let d = document.getElementById('wfx-call'); if (!d) { d = document.createElement('div'); d.id = 'wfx-call'; d.style.cssText = 'position:fixed;left:50%;top:13%;transform:translateX(-50%);z-index:60;text-align:center;direction:rtl;pointer-events:none;transition:opacity .5s;max-width:88vw'; document.body.appendChild(d); }
       d.innerHTML = '<div style="font:900 26px system-ui,Tahoma,sans-serif;color:#ffe9a8;text-shadow:0 2px 0 #000,0 0 14px #000;padding:6px 18px;background:rgba(10,12,20,.55);border:1px solid rgba(255,220,140,.5);border-radius:14px">' + h.call + '</div><div style="margin-top:6px;font:700 16px system-ui,Tahoma,sans-serif;color:#fff;text-shadow:0 1px 0 #000,0 0 8px #000">' + h.fact + '</div>';
+      /* الاسم ينزل تحت شريط السؤال بدل ما يغطي الإجابات */
+      { const qb = document.getElementById('qbar'), r = qb && !qb.classList.contains('hidden') && qb.getBoundingClientRect(); d.style.top = r && r.height > 1 ? Math.round(r.bottom + 10) + 'px' : '13%'; }
       d.style.opacity = '1'; clearTimeout(E._bt); E._bt = setTimeout(() => { d.style.opacity = '0'; }, 3600);
     } catch (e) { }
   }

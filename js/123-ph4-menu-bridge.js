@@ -30,7 +30,7 @@
 <p>أسئلة المغامرة: ${n ? `<b>${n} سؤالًا</b> من الدروس التي اخترتها فقط.` : 'اختر درسًا واحدًا على الأقل ليبدأ القتال.'}</p>
 <details class="adv-help" id="advMotion"><summary>معاينة حركات البطل (المشي، الجري، الهجوم، السقوط، النهوض…)</summary><div id="advMotionBody"></div></details>
 <details class="adv-help"><summary>التحكم</summary><p>حاسوب: <b>WASD</b> حركة · <b>الفأرة</b> (اسحب) لتدوير الكاميرا · <b>Space</b> قفز · <b>Shift</b> جري أسرع · <b>F</b> قدرة البطل · <b>C</b> تغيير المنظور · <b>1–4</b> الإجابة · <b>X</b> هبوط أثناء الطيران.<br>هاتف: عصا الحركة، اسحب على الشاشة لتدوير الكاميرا، وأزرار القفز والقدرة.</p></details>
-<div class="button-row">${c.btn('اختيار الدروس', 'adv-scope', 'btn btn-outline')}${c.btn('ابدأ المغامرة', 'adv-go', 'btn btn-gold btn-large')}${c.btn('رجوع لمركز الأوضاع', 'hub', 'btn btn-outline')}</div></div></main>`);
+<div class="button-row">${c.btn('تغيير الدروس', 'adv-scope', 'btn btn-outline')}${c.btn('ابدأ المغامرة', 'adv-go', 'btn btn-gold btn-large')}${c.btn('رجوع لمركز الأوضاع', 'hub', 'btn btn-outline')}</div></div></main>`);
     const sel = document.getElementById('advHero'), ab = document.getElementById('advAb');
     const mo = document.getElementById('advMotion'), mb = document.getElementById('advMotionBody'); if (mo) mo.addEventListener('toggle', () => { if (mo.open) motionPreview(mb, s.hero); else if (mb.__mp) { mb.__mp.stop(); mb.__mp = null; mb.innerHTML = ''; } });
     const ms = document.getElementById('advMid'); if (ms) ms.addEventListener('change', () => { s.mid = +ms.value || 0; });
@@ -149,7 +149,7 @@ ${sum}</div></main>`);
     if (!cfg.diff || !cfg.hero || !cfg.team || !cfg.count || (cfg.team === 'team' && !cfg.mates.length)) return false;
     const pool = DUEL_FOES.filter(k => hasGLB(k) && k !== cfg.hero);
     const enemies = pool.slice();
-    let rows = []; try { const V = (window.__core && window.__core.V3) || window.V3_QUESTION_GRADE || null; const qs = (V && V.questions) || []; rows = qs.filter(q => q && Array.isArray(q.options) && q.options.length >= 2).map(q => ({ prompt: q.prompt, options: q.options, answerKey: q.answerKey, explanation: q.explanation, lesson: q.lesson, lessonId: q.lessonId, unit: q.unit, id: q.id, subject: q.subject, grade: q.grade })); } catch (e) { rows = []; }
+    let rows = []; try { const V = (window.__core && window.__core.V3) || window.V3_QUESTION_GRADE || null; const only = c.chosenSet(); const qs = (V && V.questions) || []; rows = qs.filter(q => q && (!only.size || only.has(q.lessonId || q.lesson)) && Array.isArray(q.options) && q.options.length >= 2).map(q => ({ prompt: q.prompt, options: q.options, answerKey: q.answerKey, explanation: q.explanation, lesson: q.lesson, lessonId: q.lessonId, unit: q.unit, id: q.id, subject: q.subject, grade: q.grade })); } catch (e) { rows = []; }
     const root = document.getElementById('v3-app'); root && root.classList.add('v3-hidden');
     PH4.start({ map: 'arena', hero: cfg.hero, cam: 'shoulder', rows: rows, duel: { enemies, difficulty: cfg.diff, sequential: true, count: cfg.count === 'seq' ? 1 : (+cfg.count || 1), mates: cfg.team === 'team' ? cfg.mates.slice() : [] }, onExit: res => { root && root.classList.remove('v3-hidden'); app.screen = 'duel-setup'; app.notice = res ? (res.win ? 'كسبت النزال!' : 'خسرت النزال — جرّب تاني.') : ''; try { c.render(); } catch (e) { } window.scrollTo(0, 0); } });
     return true;
@@ -169,10 +169,10 @@ ${sum}</div></main>`);
       case 'duel-mate': { const g = duelCfg(), k = t.dataset.id; g.mates = g.mates || []; if (g.mates.includes(k)) g.mates = g.mates.filter(x => x !== k); else if (g.mates.length < 2) g.mates.push(k); renderDuelSetup(); return true; }
       case 'duel-count': { const g = duelCfg(); g.count = t.dataset.id === 'seq' ? 'seq' : +t.dataset.id; renderDuelSetup(); return true; }
       case 'duel-start': launchDuel(); return true;
-      case 'hub-adv': if (!c.requireProfile()) return true; app.hubPreset = { mode: 'adv' }; app.advScope = false; app.screen = 'adv-hub'; app.stack = ['hub']; renderAdv(); return true;
+      case 'hub-adv': if (!c.requireProfile()) return true; app.hubPreset = { mode: 'adv' }; app.advScope = c.applyChosen(); app.screen = 'adv-hub'; app.stack = ['hub']; renderAdv(); return true;
       case 'adv-map': st().map = t.dataset.id; renderAdv(); return true;
       case 'adv-cam': st().cam = t.dataset.id; renderAdv(); return true;
-      case 'adv-scope': { const h = document.getElementById('advHero'); if (h) st().hero = h.value; app.hubPreset = { mode: 'adv' }; app.soloLessons = new Set(); app.notice = ''; app.screen = 'solo-setup'; app.stack = ['hub', 'adv-hub']; c.render(); return true; }
+      case 'adv-scope': { const h = document.getElementById('advHero'); if (h) st().hero = h.value; app.notice = ''; app.screen = 'pick-lessons'; c.render(); return true; }
       case 'adv-go': { const h = document.getElementById('advHero'); if (h) st().hero = h.value; launch(); return true; }
       case 'solo-summary':
         if (app.hubPreset && app.hubPreset.mode === 'adv') {

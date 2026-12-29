@@ -388,6 +388,9 @@ function __batalAudioBoot() {
     #baAudioPanel label{flex:1;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;color:#d6dff3}
     #baAudioPanel input[type=range]{width:132px;accent-color:#ffd166}
     #baAudioPanel .ba-help{font-size:10.5px;color:#9eabc8;line-height:1.45;margin-top:7px}
+    /* في شاشات القوائم: زر الصوت في الشريط العلوي، ما يغطيش المحتوى */
+    body:not(.kg-playing):not(.ph4-on):not(.v3-core-active) #baAudioRoot{top:max(11px,env(safe-area-inset-top));z-index:10000}
+    body:not(.kg-playing):not(.ph4-on):not(.v3-core-active) .v3-top .top-mark{visibility:hidden}
     @media(max-height:500px){#baAudioRoot{top:max(48px,env(safe-area-inset-top))}#baAudioPanel{max-height:70vh;overflow:auto}}
   `});
   const root = el('div', {id:'baAudioRoot'});
