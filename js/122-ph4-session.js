@@ -781,8 +781,25 @@ bool _bvhIntersectFirstHit(
   /* =====================================================================
      تحديث العالم كل إطار
      ===================================================================== */
+  /* شرح قصير أول مرة في المصارعة (طفل ١٠ سنين يفهمه) */
+  function duelTip(S) {
+    try { if (localStorage.getItem('bm-duel-tip')) return; } catch (e) { }
+    const d = document.createElement('div'); d.id = 'ph4tip'; d.setAttribute('role', 'dialog');
+    d.style.cssText = 'position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,18,.72);direction:rtl;pointer-events:auto';
+    const row = (i, t) => '<div style="display:flex;gap:10px;align-items:center;margin:11px 0"><span style="font-size:28px">' + i + '</span><span>' + t + '</span></div>';
+    d.innerHTML = '<div style="max-width:360px;width:100%;background:#16213f;color:#fff;border:2px solid #ffd166;border-radius:18px;padding:16px;font-size:16px;font-weight:700;line-height:1.6">' +
+      '<h3 style="margin:0 0 6px;color:#ffd166;text-align:center">إزاي تلعب؟</h3>' +
+      row('🕹️', 'حرّك بطلك بالعصا (على الشمال)') + row('👊', 'قرّب من الخصم ودوس لكمة أو ركلة') + row('⚠️', 'لما يظهر اسم قدرة الخصم: اجري أو دوس «صد»') + row('⚡', 'الطاقة خلصت؟ دوس «اشحن» وجاوب على السؤال') +
+      '<button type="button" style="width:100%;min-height:52px;margin-top:8px;border:0;border-radius:14px;background:#3ee08f;color:#06210f;font:900 19px inherit">فهمت — يلا نلعب</button></div>';
+    d.querySelector('button').onclick = ev => { ev.stopPropagation(); d.remove(); S.paused = false; try { localStorage.setItem('bm-duel-tip', '1'); } catch (e) { } };
+    d.addEventListener('pointerdown', ev => ev.stopPropagation());
+    S.paused = true; S.root.appendChild(d);
+  }
   PH4.step = function (dt) {
     const S = PH4.session(); if (!S || S.paused || S.state === 'failed') return;
+    /* لوحة الشحن ما تغطيش الإجابات وقت السؤال */
+    { const en = S.root.querySelector('#ph4energy'); if (en) en.style.visibility = S.Q ? 'hidden' : ''; }
+    if (S.duelOn && S.state === 'play' && !S.tipDone) { S.tipDone = 1; duelTip(S); if (S.paused) return; }
     if (S.slow && S.slow.t > 0) { S.slow.t -= dt; dt *= S.slow.k; }
     S.t += dt; PH4._simT = S.t; PH4._simWall = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
     if (S.state === 'entrWait') { if (WFX.horse3dMake && (performance.now() - S._entWait > 5000 || WFX.horse3dPrewarm())) { S.state = entStart(S) ? 'entr' : 'intro'; if (S.state === 'intro') { S.introT = 0; S.iPhase = 0; $('#ph4skip', S.root).style.display = 'block'; } } renderFrame(S, dt, true); return; }
