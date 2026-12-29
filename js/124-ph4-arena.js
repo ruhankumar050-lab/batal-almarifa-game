@@ -48,7 +48,7 @@ body.ph4-on #baAudioRoot{display:none!important}
     try {
       const canvas = $('canvas.ph4c', root); const tier = (window.BQ && typeof BQ.tier === 'number') ? BQ.tier : 1; S.tier = tier;
       S.renderer = new T.WebGLRenderer({ canvas, antialias: tier >= 2, powerPreference: 'high-performance', alpha: false });
-      S.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier <= 0 ? 1 : (tier >= 2 ? 1.75 : 1.4))); S.renderer.outputColorSpace = T.SRGBColorSpace; S.renderer.toneMapping = T.ACESFilmicToneMapping; S.renderer.toneMappingExposure = 1.05;
+      S.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier <= 0 ? 1 : (tier >= 2 ? 2 : 1.5))); S.renderer.outputColorSpace = T.SRGBColorSpace; S.renderer.toneMapping = T.ACESFilmicToneMapping; S.renderer.toneMappingExposure = 1.05;
       S.scene = new T.Scene(); S.camera = new T.PerspectiveCamera(58, 16 / 9, .15, 900); S.scene.add(S.camera); S.scene.fog = new T.Fog(map.fog, map.fogD[0], map.fogD[1]);
       const sky = new T.Mesh(new T.SphereGeometry(420, 24, 16), new T.MeshBasicMaterial({ map: PH4._skyTexture(map.sky), side: T.BackSide, fog: false, depthWrite: false })); sky.renderOrder = -10; S.sky = sky; S.scene.add(sky);
       PH4._setupLights(S.scene, map.story.mood);

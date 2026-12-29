@@ -312,8 +312,6 @@
     render(S, dt) {
       const G = S.gfx; if (!G) { S.renderer.render(S.scene, S.camera); return; }
       try { update(S, dt); } catch (e) { if (!G.err) { G.err = String(e && e.stack || e); console.warn('gfx update', e); } }
-      /* جهاز بطيء: نوقف المعالجة اللاحقة والظلال */
-      if (S._minDt > 30 && !G.low) { G.low = true; if (G.post) { G.post.dispose(); G.post = null; S.renderer.setRenderTarget(null); } if (G.sun) G.sun.castShadow = false; G.lights.forEach(l => l.visible = false); }
       if (G.post) { try { G.post.render(dt, G); return; } catch (e) { console.warn('gfx post', e); G.post = null; S.renderer.setRenderTarget(null); } }
       S.renderer.render(S.scene, S.camera);
     },

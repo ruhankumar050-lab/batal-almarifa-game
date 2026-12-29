@@ -9902,7 +9902,7 @@ const Input = {
    الجودة والأداء + ذاكرة الرسوم
    (نُقلت قبل طبقة العرض — 2.1)
    ========================================================= */
-const Quality={mode:'auto',low:false,slow:0,frames:0,mean:16.7,draw:0,apply(mode){this.mode=mode;const low=mode==='low';if(this.low!==low){this.low=low;if(Render.ctx)Render.resize();}},tick(ms,draw){this.frames++;this.mean=this.mean*.96+ms*.04;this.draw=draw;if(this.mode==='auto'&&!Game.userPause&&Game.state==='play'){this.slow=ms>24?this.slow+Math.min(ms,100):Math.max(0,this.slow-25);if(this.slow>5000&&!this.low){this.low=true;Render.resize();UI.toast('تم تخفيف جودة الرسم تلقائيًا للحفاظ على الاستجابة.');}}const el=document.getElementById('devpanel');if(el&&this.frames%30===0)el.textContent=`frame ${this.mean.toFixed(1)}ms | ${(1000/this.mean).toFixed(0)} rAF/s | draw ${draw.toFixed(1)}ms | FX ${Fx.count} | ${this.low?'low':'high'} | paths ${ArtCache.size}`;}};
+const Quality={mode:'auto',low:false,slow:0,frames:0,mean:16.7,draw:0,apply(mode){this.mode=mode;const low=mode==='low';if(this.low!==low){this.low=low;if(Render.ctx)Render.resize();}},tick(ms,draw){this.frames++;this.mean=this.mean*.96+ms*.04;this.draw=draw;if(this.mode==='auto'&&!Game.userPause&&Game.state==='play'){this.slow=ms>24?this.slow+Math.min(ms,100):Math.max(0,this.slow-25);}const el=document.getElementById('devpanel');if(el&&this.frames%30===0)el.textContent=`frame ${this.mean.toFixed(1)}ms | ${(1000/this.mean).toFixed(0)} rAF/s | draw ${draw.toFixed(1)}ms | FX ${Fx.count} | ${this.low?'low':'high'} | paths ${ArtCache.size}`;}};
 const ArtCache=new Map();
 
 const Render = {

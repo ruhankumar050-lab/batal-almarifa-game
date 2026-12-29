@@ -60,7 +60,7 @@
     host.__mp = { stop };
     PH4.loadHero(key).then(a => {
       if (!alive || !cv.isConnected) { return; }
-      A = a; R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); R.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); R.setSize(300, 340, false);
+      A = a; R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); R.setSize(300, 340, false);
       const sc = new T.Scene(); sc.add(new T.HemisphereLight(0xffffff, 0x445566, 1.15)); const dl = new T.DirectionalLight(0xffffff, 1.6); dl.position.set(2, 4, 3); sc.add(dl);
       const gr = new T.Mesh(new T.CircleGeometry(1.6, 32), new T.MeshStandardMaterial({ color: 0x2c3a2c, roughness: 1 })); gr.rotation.x = -Math.PI / 2; gr.position.y = .005; sc.add(gr);
       sc.add(A.holder); A.holder.position.set(0, 0, 0); const h = cfg.h || 1.8; const cam = new T.PerspectiveCamera(32, 300 / 340, .1, 50); cam.position.set(0, h * .62, h * 2.6); cam.lookAt(0, h * .48, 0);

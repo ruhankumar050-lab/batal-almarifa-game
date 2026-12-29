@@ -10,7 +10,7 @@
     /* res: مضاعف دقة الرسم، dpr: سقف كثافة البكسل، sh: حجم خريطة الظل (0 = بدون)، envSh: ظلال المباني/الزينة، pl: أقصى عدد أضواء نقطية، fx: كثافة المؤثرات، aa: تنعيم الحواف (يُطبَّق عند التشغيل) */
     { res: .5, dpr: 1, sh: 0, envSh: false, pl: 0, fx: .3, aa: false, minSize: 80 },
     { res: .8, dpr: 1.25, sh: 1024, envSh: false, pl: 1, fx: .65, aa: false, minSize: 18 },
-    { res: 1, dpr: 1.5, sh: 2048, envSh: true, pl: 3, fx: 1, aa: true, minSize: 0 },
+    { res: 1, dpr: 2, sh: 2048, envSh: true, pl: 3, fx: 1, aa: true, minSize: 0 },
     { res: 1, dpr: 2, sh: 4096, envSh: true, pl: 99, fx: 1, aa: true, minSize: 0 }
   ];
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { } return null; }
@@ -20,18 +20,17 @@
     let soft = false;
     try { const c = document.createElement('canvas'), gl = c.getContext('webgl'), e = gl && gl.getExtension('WEBGL_debug_renderer_info'); const r = e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ''; soft = /swiftshader|llvmpipe|software|basic render/i.test(r); const lose = gl && gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); } catch (e) { }
     Q.soft = soft;
-    if (soft || mem <= 2 || cores <= 2) return 0;
-    if (mobile || mem <= 4 || cores <= 4) return 1;
-    return 2;
+    return soft ? 0 : 2;   /* «عالي» ثابت على أي جهاز؛ المنخفض فقط لو المتصفح بيرسم من غير كارت شاشة */
   }
   const Q = { mode: ls(LS) || 'auto', tier: 1, base: 1, soft: false };
   if (!/^(auto|0|1|2|3)$/.test(Q.mode)) Q.mode = 'auto';
   const last = parseInt(ls(LSL), 10);
-  Q.tier = Q.mode === 'auto' ? (last >= 0 && last <= 3 ? last : guess()) : parseInt(Q.mode, 10);
+  const auto0 = guess();
+  Q.tier = Q.mode === 'auto' ? auto0 : parseInt(Q.mode, 10);
   Q.hist = [];
   window.BATAL_Q0 = { aa: TIERS[Q.tier].aa };           /* يُقرأ عند إنشاء الرسّام */
   window.BQ = Q;
-  Q.label = () => (Q.mode === 'auto' ? 'تلقائي: ' : '') + NAMES[Q.tier];
+  Q.label = () => NAMES[Q.tier];
   Q.fx = () => TIERS[Q.tier].fx;
   Q.params = () => TIERS[Q.tier];
 
@@ -163,28 +162,11 @@
     else { const t = parseInt(Q.mode, 10); if (t === Q.tier) applyScene(true); else setTier(t, 'manual'); }
     if (TIERS[Q.tier].aa !== window.BATAL_Q0.aa) toast('تنعيم الحواف يتغيّر بعد إعادة تحميل اللعبة');
   };
-  function frame(now) {
-    requestAnimationFrame(frame);
-    const dt = now - lastT; lastT = now;
-    if (Q.mode !== 'auto' || document.hidden) { acc = cnt = 0; return; }
-    if (!(window.R3D && R3D.ok && R3D.on && R3D.active3d && R3D.rigs && R3D.rigs.size)) { acc = cnt = low = high = 0; return; }
-    if (dt <= 0 || dt > 2000) { acc = cnt = 0; return; }   /* غياب طويل (تبديل تبويب) لا يُحتسب */
-    { const HG = R3D.glb; for (const k in HG.started) if (HG.started[k] && !HG.models[k] && !HG.failed[k]) { acc = cnt = 0; return; } }   /* لا نحكم أثناء تحميل نموذج */
-    if (now - lastChange < 2500) return;                  /* انتظر استقرار الدرجة الجديدة */
-    acc += dt; cnt++;
-    if (acc >= 1000) {
-      const fps = cnt * 1000 / acc; Q.fps = fps; acc = cnt = 0;
-      if (fps < 50) { low++; high = 0; } else if (fps >= 57) { high++; low = 0; } else { low = Math.max(0, low - 1); high = Math.max(0, high - 1); }
-      if (Q.tier === 0) { if (fps < 28) { weak++; } else weak = 0; if (weak >= 8) { weak = 0; fall2d(fps); return; } } else weak = 0;
-      if (low >= 3 && Q.tier > 0) { blockedUp[Q.tier] = now; lastDown = now; setTier(Q.tier - 1, 'fps ' + Math.round(fps)); }
-      else if (high >= 12 && Q.tier < 3 && now - lastDown > 30000 && !(blockedUp[Q.tier + 1] && now - blockedUp[Q.tier + 1] < 120000)) { setTier(Q.tier + 1, 'fps ' + Math.round(fps)); }
-    }
-  }
-  requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
+  /* مفيش تقليل تلقائي للجرافيكس: الدرجة ثابتة إلا لو اللاعب غيّرها من الإعدادات */
 
   /* ===== واجهة الإعدادات ===== */
   Q.ctrlHTML = function () {
-    const opts = [['auto', 'تلقائي (موصى به)'], ['0', 'منخفض'], ['1', 'متوسط'], ['2', 'عالي'], ['3', 'فائق']];
+    const opts = [['auto', 'عالي ثابت (الافتراضي)'], ['0', 'منخفض'], ['1', 'متوسط'], ['2', 'عالي'], ['3', 'فائق']];
     return '<label>جودة الرسومات <select data-bq="mode">' + opts.map(o => '<option value="' + o[0] + '"' + (Q.mode === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>';
   };
   document.addEventListener('change', e => { const t = e.target; if (t && t.getAttribute && t.getAttribute('data-bq') === 'mode') Q.setMode(t.value); }, true);

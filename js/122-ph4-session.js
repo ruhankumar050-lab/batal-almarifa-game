@@ -71,7 +71,7 @@
     try {
       const canvas = $('canvas.ph4c', root); const tier = (window.BQ && typeof BQ.tier === 'number') ? BQ.tier : 1;
       S.tier = tier; S.renderer = new T.WebGLRenderer({ canvas, antialias: tier >= 2, powerPreference: 'high-performance', alpha: false, precision: (tier <= 0 && !window.__NOOPT) ? 'mediump' : 'highp' });
-      S.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier <= 0 ? 1 : (tier >= 2 ? 1.75 : 1.4))); S.renderer.outputColorSpace = T.SRGBColorSpace; S.renderer.toneMapping = T.ACESFilmicToneMapping; S.renderer.toneMappingExposure = 1.05;
+      S.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier <= 0 ? 1 : (tier >= 2 ? 2 : 1.5))); S.renderer.outputColorSpace = T.SRGBColorSpace; S.renderer.toneMapping = T.ACESFilmicToneMapping; S.renderer.toneMappingExposure = 1.05;
       S.scene = new T.Scene(); S.camera = new T.PerspectiveCamera(62, 16 / 9, .15, 900); S.scene.add(S.camera);
       S.scene.fog = new T.Fog(map.fog, map.fogD[0], map.fogD[1]);
       const sky = new T.Mesh(new T.SphereGeometry(420, 24, 16), new T.MeshBasicMaterial({ map: PH4._skyTexture(map.sky), side: T.BackSide, fog: false, depthWrite: false })); sky.renderOrder = -10; S.sky = sky; S.scene.add(sky);
@@ -632,9 +632,8 @@ bool _bvhIntersectFirstHit(
     const G = S._gov = { pr: maxPR, maxPR, minPR, avg: 16.7, n: 0, acc: 0, calm: 0, steps: 0, lowT: 0 };
     S._govTick = function (d) { if (d > 200) return; G.acc += d; G.n++; if (G.n < 30) return; const avg = G.acc / G.n; G.avg = avg; G.acc = 0; G.n = 0;
       const capped = S._minDt > 20;
-      if (avg > 21 && !capped) { if (G.pr > G.minPR + .01) { G.pr = Math.max(G.minPR, G.pr * (avg > 30 ? .78 : .9)); R.setPixelRatio(G.pr); G.steps++; G.calm = 0; } else if (++G.lowT >= 3) { S._minDt = 32; G.lowT = 0; G.calm = 0; } }   /* جهاز ضعيف جدًا: 30 فريم ثابتة أنعم من 20 متقطعة */
-      else if (avg < (capped ? 36 : 14.5) && avg > 0) { if (capped) { if (++G.calm >= 8 && G.pr < G.maxPR - .01) { G.pr = Math.min(G.maxPR, G.pr * 1.08); R.setPixelRatio(G.pr); G.calm = 0; } } else { G.calm++; G.lowT = 0; if (G.calm >= 5 && G.pr < G.maxPR - .01) { G.pr = Math.min(G.maxPR, G.pr * 1.08); R.setPixelRatio(G.pr); G.calm = 0; } } }
-      else G.calm = 0; };
+      /* الدقة ما بتقلش أبدًا. على جهاز ضعيف جدًا بس بنثبّت 30 فريم (أنعم من فريمات متقطعة) */
+      if (avg > 30 && !capped) { if (++G.lowT >= 3) { S._minDt = 32; G.lowT = 0; } } else G.lowT = 0; };
   }
   PH4._optimize = function (S) {
     if (window.__NOOPT) return;

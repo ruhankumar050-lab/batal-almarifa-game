@@ -1926,7 +1926,7 @@ body.v5-spectating-turn #dopts button {
 
   </div>
 </div>
-<script data-defer="js/010-question-bank.js" data-defer-size="931411"></script>
+<script data-defer="js/010-question-bank.js" data-defer-size="931245"></script>
 
 
 <script>window.__ONLY_GRADE="p4";</script>
@@ -2369,7 +2369,8 @@ try{
   window.addEventListener('resize',function(){placeTeamBar();},{passive:true});
   window.addEventListener('orientationchange',function(){setTimeout(placeTeamBar,120);},{passive:true});
 }catch(e){}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;e.preventDefault();try{handleAction(b.dataset.action,b);}catch(err){window.__showError&&window.__showError('['+b.dataset.action+'] '+(err&&err.message||err),err&&err.fileName||'',err&&err.lineNumber||0);}});document.addEventListener('touchend',e=>{const t=e.target&&e.target.closest?e.target.closest('[data-action]'):null;if(!t)return;const now=Date.now();if(t.__tapT&&now-t.__tapT<800)return;t.__tapT=now;e.preventDefault();try{handleAction(t.dataset.action,t);}catch(err){window.__showError&&window.__showError('['+t.dataset.action+'] '+(err&&err.message||err),err&&err.fileName||'',err&&err.lineNumber||0);}},{passive:false});document.addEventListener('change',e=>handleChange(e.target));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;e.preventDefault();try{handleAction(b.dataset.action,b);}catch(err){window.__showError&&window.__showError('['+b.dataset.action+'] '+(err&&err.message||err),err&&err.fileName||'',err&&err.lineNumber||0);}});/* الاختيار على click فقط: المتصفح ما بيطلقهاش بعد سكرول (كان touchend بيختار أي زر يبدأ من عليه السحب) */
+document.addEventListener('change',e=>handleChange(e.target));
 window.addEventListener('load',()=>{app.profileStore=safeRead();const wrap=document.getElementById('wrap');if(wrap)wrap.style.display='none';render();});
 window.__core={V3,app,content,backBar,btn,esc,render,go,saveProfile,requireProfile,makeScope,scopedRows,getLessons,installCoreScope,activateCoreSave,restoreCoreBank,loadCoreGame,returnFromCore,scopeTree,actors,handleAction};
 })();
@@ -2890,16 +2891,16 @@ body.core-duel-active #ultbtn{display:none!important}
 <script type="text/plain" id="batal-glbd-goku" data-src="assets/models/goku.glb"></script>
 <script type="text/plain" id="batal-glbd-vegeta" data-src="assets/models/vegeta.glb"></script>
 <script data-defer="js/100-r3d-engine.js" data-defer-size="1085671"></script>
-<script data-defer="js/110-fx-quality.js" data-defer-size="333772"></script>
+<script data-defer="js/110-fx-quality.js" data-defer-size="332391"></script>
 <script type="text/plain" id="batal-map-stadium" data-src="assets/maps/stadium.glb"></script>
 <script type="text/plain" id="batal-map-geonosis" data-src="assets/maps/geonosis.glb"></script>
 <script type="text/plain" id="batal-map-arena" data-src="assets/maps/arena.glb"></script>
 <script data-defer="js/120-ph4-clips.js" data-defer-size="243074"></script>
 <script data-defer="js/121-ph4-world.js" data-defer-size="40385"></script>
-<script data-defer="js/122-ph4-session.js" data-defer-size="731293"></script>
-<script data-defer="js/123-ph4-menu-bridge.js" data-defer-size="25961"></script>
-<script data-defer="js/124-ph4-arena.js" data-defer-size="28535"></script>
-<script data-defer="js/125-ph4-gfx.js" data-defer-size="38351"></script>
+<script data-defer="js/122-ph4-session.js" data-defer-size="730858"></script>
+<script data-defer="js/123-ph4-menu-bridge.js" data-defer-size="25959"></script>
+<script data-defer="js/124-ph4-arena.js" data-defer-size="28532"></script>
+<script data-defer="js/125-ph4-gfx.js" data-defer-size="38049"></script>
 <script data-defer="js/130-net.js" data-defer-size="17632"></script>
 <script data-defer="js/140-upgrades.js" data-defer-size="68624"></script>
 <script data-defer="js/150-online.js" data-defer-size="108491"></script>
