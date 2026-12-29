@@ -206,7 +206,13 @@
       if (!TOUCH()) { __b('#ph4tj', () => { S.keys.jump = 1; setTimeout(() => { S.keys.jump = 0; }, 140); }); __b('#ph4ta', () => heroAbility(S)); __b('#ph4punch', () => heroStrike(S, 'punch')); __b('#ph4heavy', () => heroStrike(S, 'heavy')); __b('#ph4kick', () => heroStrike(S, 'kick')); __b('#ph4dodge', () => heroDodge(S)); __b('#ph4mid', () => heroAbilityKit(S, 'mid')); __b('#ph4ult', () => heroAbilityKit(S, 'ult')); __b('#ph4s2', () => useSkill(S, 's2')); __b('#ph4s3', () => useSkill(S, 's3')); } }
     if (TOUCH()) {
       const js = $('#ph4js', root), knob = $('i', js); S.joy = { x: 0, y: 0, id: null };
-      const set = ev => { const r = js.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = (ev.clientX - cx) / (r.width / 2), dy = (ev.clientY - cy) / (r.height / 2); const L2 = Math.hypot(dx, dy); if (L2 > 1) { dx /= L2; dy /= L2; } S.joy.x = dx; S.joy.y = dy; knob.style.transform = `translate(${dx * 36}px,${dy * 36}px)`; };
+      const set = ev => { const r = js.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = (ev.clientX - cx) / (r.width / 2), dy = (ev.clientY - cy) / (r.height / 2); const L2 = Math.hypot(dx, dy); if (L2 > 1) { dx /= L2; dy /= L2; } const Lc = Math.min(1, L2), dz = Lc < .14 ? 0 : (Lc - .14) / .86 / Lc; S.joy.x = dx * dz; S.joy.y = dy * dz;   /* منطقة ميتة */ knob.style.transform = `translate(${dx * 36}px,${dy * 36}px)`; };
+      /* Floating Joystick: المس أي مكان في الناحية الشمال تحت والعصا تيجي تحت صباعك */
+      const homeJs = () => { js.style.left = js.style.top = js.style.right = js.style.bottom = ''; js.style.insetInlineEnd = ''; js.style.insetInlineStart = ''; };
+      on(cv, 'pointerdown', ev => { if (ev.pointerType !== 'touch' || S.joy.id != null || ev.clientX > innerWidth * .42 || ev.clientY < innerHeight * .35) return;
+        const box = js.offsetParent.getBoundingClientRect(), r = js.offsetWidth / 2; js.style.insetInlineStart = 'auto'; js.style.insetInlineEnd = 'auto'; js.style.right = 'auto'; js.style.bottom = 'auto'; js.style.left = (ev.clientX - box.left - r) + 'px'; js.style.top = (ev.clientY - box.top - r) + 'px';
+        S.look.id = null; S.ptrs.delete(ev.pointerId); S.joy.id = ev.pointerId; try { js.setPointerCapture(ev.pointerId); } catch (e) { } });
+      js.addEventListener('lostpointercapture', homeJs);
       js.addEventListener('pointerdown', ev => { S.joy.id = ev.pointerId; js.setPointerCapture(ev.pointerId); set(ev); ev.stopPropagation(); }); js.addEventListener('pointermove', ev => { if (ev.pointerId === S.joy.id) set(ev); });
       const rel = ev => { if (ev.pointerId === S.joy.id) { S.joy.id = null; S.joy.x = S.joy.y = 0; knob.style.transform = ''; } }; js.addEventListener('pointerup', rel); js.addEventListener('pointercancel', rel);
       $('#ph4tj', root).addEventListener('pointerdown', ev => { S.keys.jump = 1; ev.stopPropagation(); }); $('#ph4tj', root).addEventListener('pointerup', () => { S.keys.jump = 0; });
@@ -796,8 +802,7 @@ bool _bvhIntersectFirstHit(
   }
   function renderFrame(S, dt, intro) {
     if (S.state === 'intro') { /* الكاميرا مُدارة من الإخراج */ }
-    if (S.cam.shake > 0) { S.camera.position.x += (Math.random() - .5) * S.cam.shake * .25; S.camera.position.y += (Math.random() - .5) * S.cam.shake * .25; }
-    if (!S.noRender) { if (PH4.gfx) PH4.gfx.render(S, dt); else S.renderer.render(S.scene, S.camera); }
+    if (!S.noRender) { PH4.motion && PH4.motion.before(S, dt); if (PH4.gfx) PH4.gfx.render(S, dt); else S.renderer.render(S.scene, S.camera); PH4.motion && PH4.motion.after(S); }
     S.acc += dt; if (S.acc > .1) { S.acc = 0; drawMini(S); }
   }
 
@@ -842,7 +847,7 @@ bool _bvhIntersectFirstHit(
       const far = Math.hypot(e.pos.x - cp.x, e.pos.z - cp.z) > 20; if (A._lodFar === far) continue; A._lodFar = far; for (const m of A._tiny) m.visible = !far; }
   }
   function playFrame(S, dt) {
-    if (S._hs > 0) { S._hs -= dt; dt *= .1; }
+    if (S._hs > 0) { S._hs -= dt; dt *= .1; } else if (S._slow > 0) { S._slow -= dt; dt *= .4; }   /* تصوير بطيء لحظة القاضية */
     const H = S.hero;
     /* السؤال لا يجمّد اللعبة: الزمن يتباطأ (نفس أسلوب البطء الموجود) لكن مؤقّت السؤال يبقى بالزمن الحقيقي */
     const wdt = S.Q ? dt * .32 : dt;
@@ -859,6 +864,7 @@ bool _bvhIntersectFirstHit(
       if (H.strikeT > dur + .04) { H.strikeT = -1; H.followT = .14; p.actT = 1; }
     } else if (H.followT > 0) { H.followT -= wdt; if (H.followT <= 0) { H.followT = 0; H.A.p.act = null; H.A.p.hand = null; } }
     if (H.dodgeT > 0) H.dodgeT -= wdt;
+    if (H.buf && !heroBusy(S) && S.t >= (H.atkLockT || 0)) { const b = H.buf; H.buf = null; if (S.t - b.t <= .45) heroStrike(S, b.kind); }
     if (H.stepT == null) H.stepT = 0;
     if (H.onGround && H.mode === 'ground') { const spd2 = Math.hypot(H.vel.x, H.vel.z); if (spd2 > 1.6) { H.stepT -= wdt * (0.8 + spd2 / 6); if (H.stepT <= 0) { H.stepT = .36; AU.on && PH4._auBurst('step', H.A.key); } } }
   }
@@ -909,8 +915,14 @@ bool _bvhIntersectFirstHit(
     const first = S.cam.mode === 'first';
     if (H.mode === 'ground') {
       if (H.dashT > 0) { dir.set(Math.sin(H.yaw), 0, Math.cos(H.yaw)); }
-      const tv = dir.multiplyScalar(sp); H.vel.x = lerp(H.vel.x, tv.x, 1 - Math.exp(-(H.onGround ? 14 : 4) * dt)); H.vel.z = lerp(H.vel.z, tv.z, 1 - Math.exp(-(H.onGround ? 14 : 4) * dt));
-      if (wantJump && H.onGround) { H.vel.y = c.jump; H.onGround = false; AU.on && PH4._auBurst('jump'); }
+      const tv = dir.multiplyScalar(sp); const acc = !H.onGround ? 4 : (mag > .08 || H.dashT > 0 ? 11 : 17);   /* تسارع تدريجي وتوقف أسرع */
+      H.vel.x = lerp(H.vel.x, tv.x, 1 - Math.exp(-acc * dt)); H.vel.z = lerp(H.vel.z, tv.z, 1 - Math.exp(-acc * dt));
+      /* Coyote Time + Jump Buffer + نطة متغيّرة حسب طول الضغطة */
+      H.airT = H.onGround ? 0 : (H.airT || 0) + dt; if (H.onGround) H.jumped = false;
+      if (wantJump && !H.jHeld) H.jBuf = .14; else H.jBuf = Math.max(0, (H.jBuf || 0) - dt);
+      if (!wantJump && H.jHeld && H.jumped && H.vel.y > 2) H.vel.y *= .6;
+      H.jHeld = !!wantJump;
+      if (H.jBuf > 0 && !H.jumped && (H.onGround || (H.airT < .12 && H.vel.y <= 0))) { H.vel.y = c.jump; H.onGround = false; H.jumped = true; H.jBuf = 0; AU.on && PH4._auBurst('jump'); }
       if (!H.onGround) { const gr = H.glide && H.vel.y < 0 ? 5 : 26; H.vel.y -= gr * dt; if (H.glide && H.vel.y < -2.4) H.vel.y = -2.4; if (H.glide) { H.vel.x += Math.sin(H.yaw) * 6 * dt; H.vel.z += Math.cos(H.yaw) * 6 * dt; } }
       H.pos.x += H.vel.x * dt; H.pos.z += H.vel.z * dt; H.pos.y += H.vel.y * dt;
       if (H.pos.y <= g) { if (!H.onGround) AU.on && PH4._auBurst('land'); if (!H.onGround && H.leapLand) { H.leapLand = false; S.cam.shake = .9; spawnFx(S, 'flash', new V3(H.pos.x, g + .2, H.pos.z), .3, '#ffd9a0', 2.6); AU.on && PH4._auBurst('boom'); } H.pos.y = g; H.vel.y = 0; H.onGround = true; }
@@ -1013,7 +1025,7 @@ bool _bvhIntersectFirstHit(
         this.v.y -= 20 * dt;
         m.position.copy(P).addScaledVector(this.v, this.t);
         const len = Math.max(.09, this.v.length() * .042);   /* شرارة أقصر */
-        m.scale.set(.055, len, .055);
+        m.scale.set(.02, len, .02);
         m.quaternion.setFromUnitVectors(_UPV, this.v.clone().normalize());
         m.material.opacity = clamp(1 - this.t / this.life, 0, 1);
       } });
@@ -1042,7 +1054,7 @@ bool _bvhIntersectFirstHit(
     const lethal = e.hp - dmg <= 0;
     /* توقّف لحظي عند كل اصطدام: لكمة .05 · ركلة .07 · ضربة ثقيلة .10 · أطول عند الضربة القاتلة */
     let hs = opts.hitstop != null ? opts.hitstop : (opts.tier === 'ult' ? .10 : opts.tier === 'strike' ? .05 : .06);
-    if (lethal) hs = Math.max(hs, .16);
+    if (lethal) { hs = Math.max(hs, .16); S._slow = .6; }
     S._hs = Math.max(S._hs || 0, hs);
     e.hp = Math.max(0, e.hp - dmg); e.flash = .3;
     /* رد فعل الإصابة: اتجاه الضربة + قطع استعداد العدو (تبادل الضربات يُحسّ) */
@@ -1261,7 +1273,8 @@ bool _bvhIntersectFirstHit(
   }
   function heroStrike(S, kind) {
     if (S.state !== 'play' || S.res || S.paused || S.Q) return false; const H = S.hero; if (!H || H.hp <= 0) return false; const c = H.cfg;
-    if (heroBusy(S) || S.t < (H.atkLockT || 0)) return false;        /* منع التكرار + فترة الانتظار */
+    if (heroBusy(S) || S.t < (H.atkLockT || 0)) { H.buf = { kind, t: S.t }; return false; }   /* Input Buffering: الضغطة بدري شوية بتتنفذ أول ما الضربة تخلص */
+    H.buf = null;
     /* مفيش ضرب في الهوا: لو مفيش هدف في المدى ما يبدأش الضربة أصلاً (لكل الأبطال) */
     if (!nearestEnemy(S, (BAL.strike[kind] || BAL.strike.punch).reach + 1.0, false)) { H.airSwing = (H.airSwing || 0) + 1; return false; }
     const def = BAL.strike[kind], cost = costOf(c, kind);

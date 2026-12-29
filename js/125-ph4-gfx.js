@@ -210,7 +210,7 @@
   /* ---------- الإعداد ---------- */
   function setup(S) {
     const R = S.renderer, sc = S.scene, tier = S.tier, arena = S.map.id === 'arena';
-    const G = S.gfx = { report: {}, t: 0, punch: 0, banners: [], flames: [], actors: new Map(), lights: [], scan: 0, spring: 0, springV: 0 };
+    const G = S.gfx = { report: {}, t: 0, punch: 0, banners: [], flames: [], actors: new Map(), lights: [], scan: 0, };
     const part = (name, fn) => { try { fn(); G.report[name] = 1; } catch (e) { G.report[name] = String(e && e.message || e); console.warn('gfx ' + name, e); } };
     if (S.tier >= 1) part('shadows', () => { R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; });
     part('hdri', () => { G.env = hdriEnv(R); sc.environment = G.env.texture; });
@@ -270,7 +270,7 @@
 
   function scanActors(S) {
     const G = S.gfx, list = [S.hero].concat(S.enemies || [], S.mates || []);
-    for (const e of list) { if (!e || !e.A || !e.A.holder) continue; if (!G.actors.has(e)) { skinify(S, e.A.holder); G.actors.set(e, { x: e.pos.x, z: e.pos.z, hp: e.hp, walk: 0, side: 1, air: false, vy: 0, lean: 0, leanV: 0 }); } }
+    for (const e of list) { if (!e || !e.A || !e.A.holder) continue; if (!G.actors.has(e)) { skinify(S, e.A.holder); G.actors.set(e, { x: e.pos.x, z: e.pos.z, hp: e.hp, walk: 0, side: 1, air: false, vy: 0 }); } }
   }
   const SAND = [.86, .66, .44], SPARK = [1.6, 1.0, .45], HOT = [2.6, 2.1, 1.2];
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -287,12 +287,10 @@
       const x = e.pos.x, z = e.pos.z, d = Math.hypot(x - st.x, z - st.z), grounded = e.pos.y < g + .12;
       if (grounded && d < 1.5) { st.walk += d; if (st.walk > .55) { st.walk = 0; st.side = -st.side; const nx = d > 1e-4 ? (z - st.z) / d : 0, nz = d > 1e-4 ? -(x - st.x) / d : 0, fx = x + nx * .17 * st.side, fz = z + nz * .17 * st.side; G.sand && G.sand.press(fx, fz, .2, .03); burst(S, fx, g + .08, fz, d > dt * 6 ? 7 : 3, d > dt * 6 ? 1.3 : .6, SAND, .8, .3, .5, 1.2); } }
       if (dt > 0 && d / dt > 12 && d < 3) { burst(S, x, g + .3, z, 3, 1.2, SAND, .6, .5, .45, .6); if (e === S.hero) G.punch = Math.max(G.punch, .8); }
-      if (st.air && grounded) { G.sand && G.sand.press(x, z, .75, .07); burst(S, x, g + .1, z, 22, 4.2, SAND, .9, .34, .45, 2); st.leanV -= 0; st.dip = .14; }
+      if (st.air && grounded) { G.sand && G.sand.press(x, z, .75, .07); burst(S, x, g + .1, z, 22, 4.2, SAND, .9, .34, .45, 2); }
       st.air = e.pos.y > g + .45 || (st.air && !grounded);
-      if (e.hp < st.hp - .5) { const hy = e.pos.y + (e.cfgH || (e.A.cfg && e.A.cfg.h) || 1.8) * .66; burst(S, x, hy, z, 18, 5, SPARK, .38, .11, 1, 9); burst(S, x, hy, z, 3, .4, HOT, .14, .9, .8, 0); burst(S, x, g + .1, z, 8, 2, SAND, .7, .4, .5, 1.5); st.leanV += 2.6; st.dip = Math.max(st.dip || 0, .05); G.punch = 1; if (e === S.hero) G.springV -= .9; }
+      if (e.hp < st.hp - .5) { const hy = e.pos.y + (e.cfgH || (e.A.cfg && e.A.cfg.h) || 1.8) * .66; burst(S, x, hy, z, 18, 5, SPARK, .38, .11, 1, 9); burst(S, x, hy, z, 3, .4, HOT, .14, .9, .8, 0); burst(S, x, g + .1, z, 8, 2, SAND, .7, .4, .5, 1.5); G.punch = 1; }
       st.hp = e.hp; st.x = x; st.z = z;
-      st.leanV += (-st.lean * 140 - st.leanV * 14) * Math.min(dt, .033); st.lean += st.leanV * Math.min(dt, .033); e.A.holder.rotation.z = clamp(st.lean, -.22, .22);
-      if (st.dip > .002) { e.A.holder.position.y = e.pos.y - st.dip; st.dip *= Math.exp(-dt * 11); }
     }
     /* تأثيرات الأرض من ضربات المهارات */
     if (S.fx) for (const f of S.fx) { if (f.gfxSeen) continue; f.gfxSeen = 1; if ((f.kind === 'slam' || f.kind === 'flash') && f.m.position.y < g + .6 && !f.bone) { const x = f.m.position.x, z = f.m.position.z, r = clamp((f.grow || f.size || .5), .5, 3); G.sand && G.sand.press(x, z, r * .5, .055); burst(S, x, g + .12, z, 14, 1.5 + r, SAND, 1, .42, .5, 1.4); } }
@@ -303,8 +301,6 @@
     for (const f of G.flames) { const k = 1 + Math.sin(G.t * 13 + f.ph) * .12 + Math.sin(G.t * 23 + f.ph * 2) * .1; f.s.scale.set(f.w * (2 - k), f.h * k, 1); f.s.position.y = g + 3.55 - f.k * .1 + (k - 1) * .2; if (!f.k && G.spark && Math.random() < dt * 2) G.spark.emit(f.x + rnd(-.1, .1), g + 3.6, f.z + rnd(-.1, .1), rnd(-.2, .2), rnd(.8, 1.6), rnd(-.2, .2), 1.2, .05, SPARK, 1, -.2, .5, 0); }
     G.lights.forEach((l, i) => { l.intensity = 14 + Math.sin(G.t * 11 + i * 2) * 2.5 + Math.sin(G.t * 27 + i) * 1.5; });
     if (G.puffs) for (const p of G.puffs) { p.a += p.v * dt; p.s.position.x = Math.cos(p.a) * p.r; p.s.position.z = Math.sin(p.a) * p.r; const near = Math.hypot(p.s.position.x - S.camera.position.x, p.s.position.z - S.camera.position.z); p.s.material.opacity = p.o * clamp((near - 4) / 6, 0, 1); }
-    /* زنبرك الكاميرا */
-    const h = Math.min(dt, .033); G.springV += (-G.spring * 120 - G.springV * 11) * h; G.spring += G.springV * h; S.camera.position.y += G.spring;
   }
 
   PH4.gfx = {
