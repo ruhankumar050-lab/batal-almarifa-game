@@ -1611,6 +1611,11 @@ bool _bvhIntersectFirstHit(
     const D = e.duel, ux = dx / (dist || 1), uz = dz / (dist || 1);
     e.energy = Math.min(100, (e.energy == null ? 55 : e.energy) + dt * 5.5);
     const st = e.duelStats || (e.duelStats = { dodges: 0, hits: 0, abilities: [] });
+    if (e.cast) {
+      const c = e.cast; c.t += dt; p.act = c.mv.pose; p.actT = clamp(c.t / c.wind, 0, 1); e.yaw = Math.atan2(dx, dz);
+      if (c.t >= c.wind) { e.cast = null; p.actT = 1; try { duelRelease(S, e, c); } catch (er) { console.warn('duel ability', er); } }
+      return 0;
+    }
     /* تفادي رد فعل على بداية ضربة البطل */
     if (e.dodgeT > 0) {
       e.dodgeT -= dt; const dd = e.dodgeDir || { x: 0, z: 1 };
@@ -1642,22 +1647,11 @@ bool _bvhIntersectFirstHit(
     const exposed = !(H.strikeT >= 0 && H.strikeDur && H.strikeT < H.strikeDur * .55);
     if (e.atkCd <= 0 && exposed && dist < 2.75) { e.mv = Math.random() < .5 ? 'jab' : 'stab'; e.windup = (e.D.windup || .32); e.atkCd = 999; st.st = (st.st||0)+1; return spd; }
     e.atkCd -= dt;
-    /* القدرات على الكولداون */
-    const ap = D.abilityPct == null ? 1 : D.abilityPct;   /* نسبة استخدام القدرات حسب الصعوبة */
-    if (D.useUlt && Math.random() < ap && S.t > (e.ultCd || 0) && dist < 5.6 && e.energy >= 70) { e.ultCd = S.t + 13; e.energy -= 70; duelAbility(S, e, 'ult'); st.abilities.push('ult'); }
-    else if (D.useMid && Math.random() < ap && S.t > (e.midCd || 0) && dist < 4.4 && e.energy >= 30) { e.midCd = S.t + 6.5; e.energy -= 30; duelAbility(S, e, 'mid'); st.abilities.push('mid'); }
+    /* القدرات: نفس طقم البطل (٤ مهارات) بنسبة استخدام حسب الصعوبة */
+    const L = DUEL_LEVEL[D.difficulty] || DUEL_LEVEL.medium;
+    if (e.castAt == null) e.castAt = S.t + L.first;
+    if (S.t >= e.castAt && S.t >= (S.duelCastLock || 0) && dist < 15 && e.windup == null && H.hp > 0) duelCast(S, e, L, dist);
     return spd;
-  }
-  function duelAbility(S, e, which) {
-    const H = S.hero; if (!H || H.hp <= 0) return;
-    const ult = which === 'ult', col = ult ? '#ff8a3c' : '#ffd166';
-    const dmg = Math.round((ult ? 34 : 18) * (e.duel && e.duel.difficulty === 'hard' ? 1.25 : 1));
-    const p0 = new V3(H.pos.x, H.pos.y + H.cfg.h * .55, H.pos.z);
-    try { spawnFx(S, 'flash', p0, ult ? .5 : .3, col, ult ? 1.5 : .9); } catch (er) { }
-    try { for (let i = 0; i < (ult ? 12 : 6); i++) { const a = Math.random() * Math.PI * 2; spawnFx(S, 'flash', new V3(p0.x + Math.cos(a) * .8, p0.y + Math.random() * .9 - .3, p0.z + Math.sin(a) * .8), .22, col, .35); } } catch (er) { }
-    S.cam.shake = Math.max(S.cam.shake, ult ? .7 : .35);
-    H.hp = Math.max(0, H.hp - dmg); floatText(S, '-' + dmg, 'dmg'); updateHudLive(S);
-    if (H.hp <= 0) { try { endGame(S, false); } catch (er) { } }
   }
   PH4.duelStats = function () {
     const S = PH4.session(); if (!S || !S.duelOn) return null;
@@ -2516,6 +2510,129 @@ PH4.duelFx = function (S, att, vic, flightT) {
     }
   } catch (e) { console.warn('duelFx', e); }
 };
+
+/* ================== قدرات خصم المصارعة ==================
+   كل خصم عنده ٤ قدرات بنفس أسماء مهارات اللاعب. قبل كل قدرة بيظهر اسمها ووقت تحضير،
+   واللاعب يقدر يهرب منها: يتحرك، يراوغ، يصد، أو ينط فوق الموجة الأرضية.
+   سهل: قدرة واحدة وكل فين وفين · متوسط: ٣ قدرات والقاضية أحيانًا · صعب: الأربعة وبسرعة */
+const DUEL_LEVEL = {
+  easy:   { first: 9, gap: [13, 17], slots: ['mid'], ultGap: 1e9, dmg: 9,  wind: 1.15 },
+  medium: { first: 4, gap: [5.5, 8], slots: ['mid', 's2', 's3'], ultGap: 24, dmg: 15, wind: .85 },
+  hard:   { first: 2, gap: [2.6, 3.8], slots: ['mid', 's2', 's3'], ultGap: 12, dmg: 19, wind: .6 }
+};
+const DM = (t, o) => Object.assign({ t, pose: t === 'slam' || t === 'leap' ? 'smash' : (t === 'dash' || t === 'teleport' ? 'punch' : 'shoot') }, o || {});
+const DUEL_MOVES = {
+  superman: { mid: DM('dash', { col: '#ffd166' }), s2: DM('beam', { from: 'eyes', col: '#ff2a1a' }), s3: DM('leap', { R: 3.8, col: '#ffd9a0' }), ult: DM('beam', { from: 'eyes', col: '#ff2a1a', long: 1 }) },
+  ironman:  { mid: DM('beam', { from: 'hands', col: '#7fe8ff' }), s2: DM('shot', { n: 1, col: '#ff7a3c', size: .28 }), s3: DM('shot', { n: 4, col: '#ffae42', size: .2 }), ult: DM('slam', { R: 7, col: '#9be8ff' }) },
+  batman:   { mid: DM('shot', { n: 1, col: '#2b2f38', size: .22, spin: 1 }), s2: DM('teleport', { col: '#6b7280' }), s3: DM('pull', { col: '#d7dbe2' }), ult: DM('teleport', { col: '#8a7dff', hits: 3 }) },
+  thanos:   { mid: DM('dash', { col: '#c77dff' }), s2: DM('shot', { n: 1, col: '#c77dff', size: .5 }), s3: DM('pull', { col: '#b06bff' }), ult: DM('beam', { from: 'glove', col: '#c14bff', long: 1 }) },
+  hulk:     { mid: DM('slam', { R: 4.8, col: '#d9c9a8' }), s2: DM('shot', { n: 1, col: '#8b7f6a', size: .55 }), s3: DM('dash', { col: '#7dff6a' }), ult: DM('leap', { R: 5.6, col: '#c9e8a0' }) },
+  flash:    { mid: DM('dash', { col: '#ffe95a' }), s2: DM('shot', { n: 3, col: '#ffe95a', size: .2, fast: 1 }), s3: DM('teleport', { col: '#ffe95a', hits: 2 }), ult: DM('slam', { R: 5.5, col: '#ffe95a' }) },
+  venom:    { mid: DM('dash', { col: '#7dff9a' }), s2: DM('pull', { col: '#111111' }), s3: DM('shot', { n: 3, col: '#1a1a22', size: .26, web: 1 }), ult: DM('slam', { R: 6.5, col: '#b967ff' }) },
+  spider:   { mid: DM('shot', { n: 1, col: '#ffffff', size: .26, web: 1 }), s2: DM('pull', { col: '#ffffff' }), s3: DM('shot', { n: 3, col: '#ffffff', size: .2, web: 1 }), ult: DM('slam', { R: 6, col: '#eef6ff' }) },
+  goblin:   { mid: DM('dash', { col: '#ff9f3c' }), s2: DM('shot', { n: 1, col: '#ff7a1a', size: .34 }), s3: DM('shot', { n: 3, col: '#ff7a1a', size: .24 }), ult: DM('cloud', { n: 4, col: '#ff7a1a' }) },
+  joker:    { mid: DM('cloud', { n: 1, col: '#7dff4a' }), s2: DM('shot', { n: 1, col: '#8a2be2', size: .34 }), s3: DM('shot', { n: 3, col: '#ffffff', size: .18 }), ult: DM('slam', { R: 6, col: '#ff5a7a' }) }
+};
+const DUEL_MOVES_DEF = { mid: DM('dash', { col: '#ffd166' }), s2: DM('shot', { n: 1, col: '#ffd166', size: .3 }), s3: DM('slam', { R: 4.5, col: '#ffd9a0' }), ult: DM('slam', { R: 6.5, col: '#ff8a3c' }) };
+function duelMoveName(k, slot) { const K = SKL[k] && SKL[k][slot]; return K ? K.ico + ' ' + K.n : (slot === 'ult' ? '🔥 القاضية' : '✨ قدرة خاصة'); }
+function duelWarn(S, name, big) {   /* اسم القدرة أعلى الشاشة (مش تحت الأزرار) */
+  let w = S.root.querySelector('#ph4warn');
+  if (!w) { w = document.createElement('div'); w.id = 'ph4warn'; w.setAttribute('role', 'status'); w.style.cssText = 'position:absolute;top:27%;left:50%;transform:translateX(-50%);z-index:6;white-space:nowrap;pointer-events:none;direction:rtl;font-weight:900;font-size:19px;color:#fff;padding:6px 16px;border-radius:99px;border:2px solid #ff6b5a;background:rgba(120,16,10,.82);transition:opacity .25s'; S.root.appendChild(w); }
+  w.textContent = '⚠ ' + name + (big ? ' — اهرب!' : ''); w.style.opacity = '1'; clearTimeout(S.warnT); S.warnT = setTimeout(() => { w.style.opacity = '0'; }, 1400);
+}
+function duelCast(S, e, L, dist) {
+  const k = e.duel.key, set = DUEL_MOVES[k] || DUEL_MOVES_DEF;
+  let slot;
+  if (S.t >= (e.ultAt == null ? (e.ultAt = S.t + L.ultGap * .6) : e.ultAt)) { slot = 'ult'; e.ultAt = S.t + L.ultGap; }
+  else { let pool = L.slots.filter(x => x !== e.lastSlot); if (!pool.length) pool = L.slots; slot = pool[Math.floor(Math.random() * pool.length)]; }
+  e.lastSlot = slot;
+  const gap = L.gap[0] + Math.random() * (L.gap[1] - L.gap[0]);
+  e.castAt = S.t + gap; S.duelCastLock = S.t + L.wind + 1.1;   /* خصم واحد بس يستخدم قدرة في نفس اللحظة */
+  const mv = set[slot];
+  e.cast = { t: 0, wind: L.wind + (slot === 'ult' ? .35 : 0), mv, slot, dmg: Math.round(L.dmg * (slot === 'ult' ? 1.7 : 1)) };
+  const st = e.duelStats; if (st) { st.abilities.push(slot); }
+  duelWarn(S, duelMoveName(k, slot), slot === 'ult');
+  const c = eCenter(e); spawnFx(S, 'flash', c, e.cast.wind, mv.col, 1.3);
+}
+function duelHit(S, e, dmg) { const H = S.hero; if (S.state !== 'play' || S.Q || H.hp <= 0 || e.hp <= 0) return; const old = e.D.dmg; e.D.dmg = dmg; try { damagePlayer(S, e); floatText(S, '-' + dmg, 'dmg'); } finally { e.D.dmg = old; } updateHudLive(S); }
+function duelRelease(S, e, c) {
+  const H = S.hero, m = c.mv, k = e.duel.key;
+  if (H.hp <= 0 || S.state !== 'play') return;
+  const hc = () => new V3(H.pos.x, H.pos.y + H.cfg.h * .55, H.pos.z);
+  const fwd = () => new V3(Math.sin(e.yaw), 0, Math.cos(e.yaw));
+  const hand = s => { const v = boneA(e.A, s || 'R', 'hand'); return v.lengthSq() ? v : eCenter(e); };
+  const head = sg => { const b = e.A.B && e.A.B.head; const v = new V3(); if (b) { b.updateWorldMatrix(true, false); v.setFromMatrixPosition(b.matrixWorld); } else v.copy(eCenter(e)).y += .8; const f = fwd(); return v.add(new V3(f.z * .08 * sg, .02, -f.x * .08 * sg)).addScaledVector(f, .18); };
+  const alive = () => e.hp > 0 && e.A.holder.visible;
+  if (m.t === 'beam') {
+    const dur = m.long ? 1.5 : .75, srcs = m.from === 'eyes' ? [() => head(-1), () => head(1)] : (m.from === 'glove' ? [() => hand('L')] : [() => hand('L'), () => hand('R')]);
+    const r = m.from === 'glove' ? .13 : (m.from === 'eyes' ? .05 : .085);
+    const g = new T.Group(), beams = srcs.map(() => { const b = beamMesh(m.col); g.add(b); return b; }), tip = new T.Mesh(_sphGeo, mat(m.col, true, .85)); g.add(tip);
+    /* الشعاع بيلحق اللاعب ببطء: لو فضلت بتجري بتهرب منه */
+    const aim = hc(); let hits = 0, next = .12;
+    addObj(S, { m: g, t: 0, life: dur, kind: 'ebeam', update(dt) {
+      if (!alive()) { g.visible = false; return; }
+      const want = hc(), d = want.clone().sub(aim), step = (m.long ? 3.4 : 2.6) * dt; if (d.length() > step) d.setLength(step); aim.add(d);
+      beams.forEach((b, i) => setBeam(b, srcs[i](), aim, r * (1 + Math.sin(this.t * 40) * .18))); tip.position.copy(aim); tip.scale.setScalar(r * 1.7);
+      if (this.t >= next && hits < (m.long ? 2 : 1) && aim.distanceTo(want) < .75) { hits++; next = this.t + .6; duelHit(S, e, c.dmg); }
+    } });
+    sfx(S, 'beam'); S.cam.shake = Math.max(S.cam.shake, .35);
+  } else if (m.t === 'shot') {
+    const n = m.n || 1;
+    for (let i = 0; i < n; i++) later(S, i * .16, () => {
+      if (!alive() || S.state !== 'play') return;
+      const from = hand(i % 2 ? 'L' : 'R'), spd = m.fast ? 17 : 11.5;
+      const to = hc(); if (n > 1) { to.x += (Math.random() - .5) * 1.4; to.z += (Math.random() - .5) * 1.4; }
+      const vel = to.sub(from).normalize().multiplyScalar(spd);
+      const ball = new T.Mesh(_sphGeo, mat(m.col, false, 1)); ball.scale.setScalar(m.size); if (m.spin) ball.scale.set(m.size * 1.8, m.size * .3, m.size);
+      const halo = new T.Mesh(_sphGeo, mat(m.col === '#2b2f38' || m.col === '#1a1a22' ? '#8a7dff' : m.col, true, .35)); halo.scale.setScalar(2); ball.add(halo); ball.position.copy(from);
+      let done = false;
+      addObj(S, { m: ball, t: 0, life: 1.7, kind: 'eshot', update(dt) {
+        if (done) return; ball.position.addScaledVector(vel, dt); if (m.spin) ball.rotation.y += dt * 22;
+        const t = hc(); if (Math.hypot(ball.position.x - t.x, ball.position.z - t.z) < .7 && Math.abs(ball.position.y - t.y) < 1.15) { done = true; ball.visible = false; spawnFx(S, 'flash', ball.position.clone(), .25, m.col, 1.2); duelHit(S, e, Math.round(c.dmg * (n > 1 ? .5 : 1))); }
+      } });
+      if (m.web) strand(S, () => hand(i % 2 ? 'L' : 'R'), () => ball.position.clone(), m.col, .5, .03, { sag: .5 });
+      sfx(S, 'whoosh');
+    });
+  } else if (m.t === 'slam' || m.t === 'leap') {
+    const wave = () => {
+      const at = e.pos.clone(); at.y = S.ground; const sw = shockwave(S, at, m.R, m.col, .6, { dust: 12, cracks: 6 }); let got = false; sfx(S, 'boom'); S.cam.shake = Math.max(S.cam.shake, .7);
+      addObj(S, { m: new T.Group(), t: 0, life: .6, kind: 'watch', update() { if (got) return; const d = Math.hypot(H.pos.x - at.x, H.pos.z - at.z); if (d <= (sw.r || 0) + .4 && d <= m.R) { got = true; if (H.pos.y - S.ground > .75) floatText(S, 'نطّيت فوقها!', 'miss'); else duelHit(S, e, c.dmg); } } });
+    };
+    if (m.t === 'leap') {
+      const a = e.pos.clone(), b = H.pos.clone(); b.y = a.y; const mark = shockwave(S, b, m.R * .6, '#ff3b30', .7, { dust: 0 });
+      addObj(S, { m: new T.Group(), t: 0, life: .7, kind: 'watch', update() { if (!alive()) return; const q = clamp(this.t / .65, 0, 1); e.pos.x = lerp(a.x, b.x, q); e.pos.z = lerp(a.z, b.z, q); e.pos.y = a.y + Math.sin(q * Math.PI) * 4.5; }, onEnd() { e.pos.y = a.y; if (alive()) wave(); } });
+    } else wave();
+  } else if (m.t === 'dash') {
+    const a = e.pos.clone(), dir = fwd(), len = Math.min(9, Math.hypot(H.pos.x - a.x, H.pos.z - a.z) + 1.5); let got = false, gh = 0; sfx(S, 'whoosh');
+    addObj(S, { m: new T.Group(), t: 0, life: .42, kind: 'watch', update() {
+      if (!alive()) return; const q = clamp(this.t / .38, 0, 1); e.pos.x = a.x + dir.x * len * q; e.pos.z = a.z + dir.z * len * q; e.A.p.act = 'punch'; e.A.p.actT = q;
+      if (this.t > gh) { gh = this.t + .07; afterimage(S, e.pos, e.yaw, m.col, .25); }
+      if (!got && Math.hypot(H.pos.x - e.pos.x, H.pos.z - e.pos.z) < 1.3 && Math.abs(H.pos.y - e.pos.y) < 2.2) { got = true; duelHit(S, e, c.dmg); }
+    } });
+  } else if (m.t === 'teleport') {
+    const n = m.hits || 1;
+    for (let i = 0; i < n; i++) later(S, i * .55, () => {
+      if (!alive() || S.state !== 'play') return;
+      for (let j = 0; j < 6; j++) puff(S, e.pos.clone().add(new V3((Math.random() - .5), .6 + Math.random(), (Math.random() - .5))), m.col, .3, .5, 1.5);
+      const b = H.yaw + Math.PI + (i - 1) * .9; e.pos.x = H.pos.x + Math.sin(b) * 1.5; e.pos.z = H.pos.z + Math.cos(b) * 1.5; e.yaw = Math.atan2(H.pos.x - e.pos.x, H.pos.z - e.pos.z); sfx(S, 'whoosh');
+      /* ومضة تحذير قبل الضربة: فرصة للمراوغة */
+      spawnFx(S, 'flash', eCenter(e), .28, m.col, 1.1);
+      later(S, .32, () => { if (alive() && Math.hypot(H.pos.x - e.pos.x, H.pos.z - e.pos.z) < 2.3) { e.A.p.act = 'punch'; duelHit(S, e, Math.round(c.dmg * (n > 1 ? .55 : 1))); } else if (alive()) floatText(S, 'أخطأك', 'miss'); });
+    });
+  } else if (m.t === 'pull') {
+    let got = false; const from = () => hand('R'); sfx(S, 'whoosh');
+    strand(S, from, hc, m.col, .7, .05, { sag: .3 });
+    const d0 = Math.hypot(H.pos.x - e.pos.x, H.pos.z - e.pos.z);
+    if (H.dodgeT > 0 || H.guard) { floatText(S, 'فلتّ منها!', 'miss'); return; }
+    addObj(S, { m: new T.Group(), t: 0, life: .5, kind: 'watch', update(dt) { if (!alive() || H.dodgeT > 0) return; const dx = e.pos.x - H.pos.x, dz = e.pos.z - H.pos.z, d = Math.hypot(dx, dz); if (d > 2) { const v = Math.min(d - 2, Math.max(8, d0 * 2) * dt); H.pos.x += dx / d * v; H.pos.z += dz / d * v; } if (!got && this.t > .3) { got = true; duelHit(S, e, Math.round(c.dmg * .8)); } } });
+  } else if (m.t === 'cloud') {
+    for (let i = 0; i < (m.n || 1); i++) later(S, i * .25, () => {
+      if (S.state !== 'play') return; const at = H.pos.clone(); if (i) { at.x += (Math.random() - .5) * 4; at.z += (Math.random() - .5) * 4; } at.y = S.ground;
+      shockwave(S, at, 1.8, '#ff3b30', .75, { dust: 0 });
+      later(S, .75, () => { if (S.state !== 'play') return; for (let j = 0; j < 8; j++) puff(S, at.clone().add(new V3((Math.random() - .5) * 2, .4 + Math.random() * 1.4, (Math.random() - .5) * 2)), m.col, .4, .8, 2); sfx(S, 'boom'); if (Math.hypot(H.pos.x - at.x, H.pos.z - at.z) < 1.8) duelHit(S, e, Math.round(c.dmg * (m.n > 1 ? .7 : 1))); });
+    });
+  }
+}
 
 /* ------ التنفيذ المشترك ------ */
 function slotKit(S, slot) { const k = SKL[heroKey(S)]; return k && k[slot]; }

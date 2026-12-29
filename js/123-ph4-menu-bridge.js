@@ -95,9 +95,9 @@
 
   /* ===== شاشة إعداد النزال (المصارعة الرومانية) — لا قتال قبل الاختيار ===== */
   const DUEL_DIFFS = [
-    ['easy', 'سهل', 'صحتك وطاقتك عالية · الخصم أضعف منك · بيستخدم جزء من قدراته'],
-    ['medium', 'متوسط', 'الخصم بيستخدم ٧٠٪ من قدراته'],
-    ['hard', 'صعب', 'الخصم بيستخدم كل قدراته']];
+    ['easy', 'سهل', 'صحتك وطاقتك عالية · الخصم أضعف ونادرًا ما يستخدم قدراته'],
+    ['medium', 'متوسط', 'الخصم بيستخدم أغلب قدراته'],
+    ['hard', 'صعب', 'الخصم بيستخدم كل قدراته وورا بعض']];
   const DUEL_FOES = ['superman', 'venom', 'hulk', 'thanos', 'goblin', 'ironman', 'flash', 'batman'];
   const duelCfg = () => { const a = C().app; return a.duelCfg || (a.duelCfg = { diff: null, hero: null, team: null, mates: [], count: null }); };
   function duelCSS() {
