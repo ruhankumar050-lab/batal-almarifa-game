@@ -36,7 +36,7 @@
   function trail(t, tip, base, active, dt) {
     const h = t.hist, last = h[0];
     const fast = active && last && dt > 0 && tip.distanceTo(last.tip) / dt > 3.2 && tip.distanceTo(last.tip) < 1.6;
-    h.unshift({ tip: tip.clone(), base: base.clone(), a: fast ? 1 : 0 }); if (h.length > N) h.pop();
+    const r = h.length >= N ? h.pop() : { tip: new V3(), base: new V3() }; r.tip.copy(tip); r.base.copy(base); r.a = fast ? 1 : 0; h.unshift(r);
     let any = false;
     for (let i = 0; i < N; i++) {
       const q = h[Math.min(i, h.length - 1)], f = q.a * Math.pow(1 - i / (N - 1), 1.6) * .55; if (f > .01) any = true;

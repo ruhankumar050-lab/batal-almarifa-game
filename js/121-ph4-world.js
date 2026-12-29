@@ -167,7 +167,7 @@ body:has(#ph4q[style*="block"]) #ph4mini{display:none}
 @keyframes ph4pulse{0%,100%{box-shadow:0 0 0 0 rgba(125,123,255,.7)}50%{box-shadow:0 0 0 9px rgba(125,123,255,0)}}
 .ph4-bpx.locked,.ph4-bkx.locked,.ph4-bdg.locked{opacity:.38;filter:grayscale(.9)}
 .ph4-bpx .cdov,.ph4-bkx .cdov,.ph4-bdg .cdov{position:absolute;bottom:2px;font-size:10px;color:#ffd166;font-weight:900}
-.ph4-bpx.cd,.ph4-bkx.cd,.ph4-bdg.cd,.ph4-ab.cd{opacity:.55}
+.ph4-bpx.cd,.ph4-bkx.cd,.ph4-bdg.cd,.ph4-ab.cd{opacity:.55}.ph4-ab span:not(.cdov){font-size:10px;line-height:1.05;max-width:56px;text-align:center}.ph4-tc button .cdov{position:static!important;line-height:1;margin-top:1px}@media (orientation:portrait){#ph4mini{top:182px;width:96px;height:68px}}
 .ph4-bult.ready{box-shadow:0 0 0 3px rgba(255,209,102,.8),0 0 22px rgba(255,170,60,.8)}
 /* ===== combat-feel: زر الصدّ + طاقة مصغّرة أثناء اللعب + رقم صحة العدو الكبير ===== */
 #ph4guard{position:absolute;pointer-events:auto;width:60px;height:60px;border-radius:50%;border:2px solid rgba(120,220,255,.75);background:radial-gradient(circle at 40% 35%,rgba(20,70,110,.92),rgba(10,18,34,.9));color:#fff;font:inherit;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.2;bottom:176px;inset-inline-start:168px}

@@ -4,6 +4,7 @@
 (function () {
   const T = window.THREE, PH4 = window.PH4; if (!T || !PH4) return;
   const V3 = T.Vector3, PI = Math.PI, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const TOUCH = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
   const SUN = new V3(-.72, .42, -.55).normalize();   /* شمس واطية = Golden Hour */
 
   /* ---------- Procedural Noise ---------- */
@@ -31,7 +32,7 @@
   function hdriEnv(R) {
     const sc = new T.Scene();
     const sky = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { sun: { value: SUN } }, vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: 'uniform vec3 sun; varying vec3 d; void main(){ vec3 n=normalize(d); float h=n.y; vec3 c = h>0. ? mix(vec3(1.15,.62,.34), vec3(.16,.24,.48), pow(h,.55)) : mix(vec3(.75,.46,.27), vec3(.2,.13,.09), -h); float s=max(dot(n,sun),0.); c += vec3(1.,.66,.32)*pow(s,8.)*1.2 + vec3(14.,9.,4.5)*pow(s,600.); gl_FragColor=vec4(c,1.); }' });
+      fragmentShader: 'uniform vec3 sun; varying vec3 d; void main(){ vec3 n=normalize(d); float h=n.y; vec3 c = h>0. ? mix(vec3(1.15,.62,.34), vec3(.16,.24,.48), pow(h,.55)) : mix(vec3(.75,.46,.27), vec3(.2,.13,.09), -h); float s=max(dot(n,sun),0.); c += vec3(1.,.66,.32)*pow(s,8.)*1.2 + vec3(7.,4.6,2.4)*pow(s,400.); gl_FragColor=vec4(c,1.); }' });
     sc.add(new T.Mesh(new T.SphereGeometry(10, 32, 24), sky));
     const pm = new T.PMREMGenerator(R), rt = pm.fromScene(sc, 0.02); pm.dispose(); sky.dispose(); return rt;
   }
@@ -77,7 +78,7 @@
 
   /* ---------- Sand: Displacement + محاكاة الانطباع ---------- */
   function buildSand(S, G, radius) {
-    const tier = S.tier, seg = tier >= 2 ? 190 : (tier >= 1 ? 128 : 64), half = radius;
+    const tier = S.tier, seg = tier >= 2 ? (TOUCH ? 144 : 190) : (tier >= 1 ? 128 : 64), half = radius;
     const geo = new T.PlaneGeometry(half * 2, half * 2, seg, seg); geo.rotateX(-PI / 2);
     const p = geo.attributes.position, n = p.count, base = new Float32Array(n), dent = new Float32Array(n), ao = new Float32Array(n), col = new Float32Array(n * 3), uv = geo.attributes.uv;
     const sol = (S.solids || []).filter(b => !b.roof);
@@ -99,7 +100,8 @@
     const mat = new T.MeshStandardMaterial({ map: maps.map, normalMap: tier >= 1 ? maps.normalMap : null, roughnessMap: tier >= 1 ? maps.roughnessMap : null, roughness: 1, metalness: 0, vertexColors: true, envMapIntensity: .55, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     const mesh = new T.Mesh(geo, mat); mesh.position.y = S.ground + .02; mesh.receiveShadow = true; S.scene.add(mesh);
     const step = half * 2 / seg, row = seg + 1;
-    const paint = i => { const h = Math.max(-.016, base[i] + dent[i]); p.setY(i, h); const k = ao[i] * clamp(1 + dent[i] * (dent[i] < 0 ? 11 : 6) + (fbm(p.getX(i) * .25, p.getZ(i) * .25, 3) - .5) * .35, .55, 1.18); col[i * 3] = k; col[i * 3 + 1] = k; col[i * 3 + 2] = k; };
+    const tint = new Float32Array(n); for (let i = 0; i < n; i++) tint[i] = (fbm(p.getX(i) * .25, p.getZ(i) * .25, 3) - .5) * .35;
+    let wait = 0; const paint = i => { const h = Math.max(-.016, base[i] + dent[i]); p.setY(i, h); const k = ao[i] * clamp(1 + dent[i] * (dent[i] < 0 ? 11 : 6) + tint[i], .55, 1.18); col[i * 3] = k; col[i * 3 + 1] = k; col[i * 3 + 2] = k; };
     for (let i = 0; i < n; i++) paint(i); geo.computeVertexNormals();
     const live = new Set();
     return { mesh,
@@ -108,7 +110,7 @@
         for (let j = cj - k; j <= cj + k; j++) for (let i = ci - k; i <= ci + k; i++) { if (i < 0 || j < 0 || i > seg || j > seg) continue; const id = j * row + i, d = Math.hypot(p.getX(id) - x, p.getZ(id) - z); if (d > R) continue;
           if (d < rad) dent[id] = Math.min(dent[id], -depth * (1 - d * d / (rad * rad))); else if (dent[id] > -.004) dent[id] = Math.max(dent[id], depth * .35 * Math.sin((d - rad) / (R - rad) * PI)); live.add(id); }
       },
-      update(dt) { if (!live.size) return; const f = Math.exp(-dt * .09); let ch = 0; for (const id of live) { dent[id] *= f; paint(id); ch++; if (Math.abs(dent[id]) < .002) { dent[id] = 0; paint(id); live.delete(id); } } if (ch) { p.needsUpdate = true; geo.attributes.color.needsUpdate = true; } } };
+      update(dt) { if (!live.size) return; if ((wait += dt) < .05) return; const f = Math.exp(-wait * .25); wait = 0; let ch = 0; for (const id of live) { dent[id] *= f; paint(id); ch++; if (Math.abs(dent[id]) < .004) { dent[id] = 0; paint(id); live.delete(id); } } if (ch) { p.needsUpdate = true; geo.attributes.color.needsUpdate = true; } } };
   }
 
   /* ---------- Cloth Simulation (Verlet) + نفاذ الضوء خلال القماش ---------- */
@@ -120,10 +122,10 @@
     const L = (a, b) => links.push([a, b, pts[a].p.distanceTo(pts[b].p)]);
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; if (i < nx - 1) L(k, k + 1); if (j < ny - 1) L(k, k + nx); if (i < nx - 1 && j < ny - 1) { L(k, k + nx + 1); L(k + 1, k + nx); } }
     const m = new T.Mesh(geo, G.cloth); m.castShadow = true; m.frustumCulled = false; S.scene.add(m);
-    const pole = new T.Mesh(G.poleGeo, G.bronze); pole.scale.y = hgt + .15; pole.castShadow = true;
-    for (const s of [-1, 1]) { const q = pole.clone(); q.position.set(x + right.x * s * (w / 2 + .06), S.ground + (hgt + .15) / 2, z + right.z * s * (w / 2 + .06)); S.scene.add(q); }
+    const pole = new T.Mesh(G.poleGeo, G.bronze); pole.scale.y = hgt + .15; pole.castShadow = true; const parts = [m];
+    for (const s of [-1, 1]) { const q = pole.clone(); q.position.set(x + right.x * s * (w / 2 + .06), S.ground + (hgt + .15) / 2, z + right.z * s * (w / 2 + .06)); S.scene.add(q); parts.push(q); }
     const nrm = new V3(Math.sin(yaw), 0, Math.cos(yaw)), tmp = new V3(); let t = Math.random() * 9;
-    return { update(dt) { dt = Math.min(dt, 1 / 30); t += dt; const gust = (1.6 + Math.sin(t * 1.3) + Math.sin(t * 3.7) * .5);
+    return { x, z, parts, update(dt) { dt = Math.min(dt, 1 / 30); t += dt; const gust = (1.6 + Math.sin(t * 1.3) + Math.sin(t * 3.7) * .5);
       for (let k = 0; k < pts.length; k++) { const q = pts[k]; if (q.pin) continue; const vx = (q.p.x - q.o.x) * .97, vy = (q.p.y - q.o.y) * .97, vz = (q.p.z - q.o.z) * .97; q.o.copy(q.p); const f = gust * (1 + Math.sin(t * 5 + q.p.y * 4 + (k % nx) * .7)) * 2.1 * dt * dt; q.p.x += vx + nrm.x * f; q.p.y += vy - 9.8 * dt * dt; q.p.z += vz + nrm.z * f; }
       for (let it = 0; it < 4; it++) for (const l of links) { const a = pts[l[0]], b = pts[l[1]]; tmp.subVectors(b.p, a.p); const d = tmp.length() || 1e-6; tmp.multiplyScalar((d - l[2]) / d); if (a.pin) { if (!b.pin) b.p.sub(tmp); } else if (b.pin) a.p.add(tmp); else { tmp.multiplyScalar(.5); a.p.add(tmp); b.p.sub(tmp); } }
       for (let k = 0; k < pts.length; k++) { const v = pts[k].p; p.setXYZ(k, v.x, v.y, v.z); } p.needsUpdate = true; geo.computeVertexNormals(); } };
@@ -143,10 +145,10 @@
       const conv = m => {
         if (!m || !m.isMeshStandardMaterial || m.userData.gfx) return m;
         let out = m;
-        if (S.tier >= 2 && !m.isMeshPhysicalMaterial && !m.transparent) { out = new T.MeshPhysicalMaterial(); T.MeshStandardMaterial.prototype.copy.call(out, m); out.defines = { STANDARD: '', PHYSICAL: '' }; out.clearcoat = .45; out.clearcoatRoughness = .28; out.userData = Object.assign({}, m.userData); }
+        /* من غير Clear Coat على الشخصيات: تقيلة على الموبايل وممكن تطلع قيم بايظة على المعدن */
         out.userData.gfx = 1; out.envMapIntensity = .9;
         const prev = out.onBeforeCompile, prevKey = out.customProgramCacheKey && out.customProgramCacheKey.bind(out);
-        out.onBeforeCompile = function (sh, r) { if (prev) prev.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'float gfxRim = pow(1. - saturate(dot(normal, normalize(vViewPosition))), 3.);\n outgoingLight += gfxRim * (diffuseColor.rgb * .8 + vec3(.07,.03,.012)) * vec3(1.25,.85,.55);\n#include <opaque_fragment>'); };
+        out.onBeforeCompile = function (sh, r) { if (prev) prev.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'float gfxRim = pow(1. - saturate(dot(normal, normalize(vViewPosition))), 3.); if(!(gfxRim>=0.&&gfxRim<=1.)) gfxRim=0.;\n outgoingLight += gfxRim * (diffuseColor.rgb * .8 + vec3(.07,.03,.012)) * vec3(1.25,.85,.55);\n#include <opaque_fragment>'); };
         out.customProgramCacheKey = () => 'gfxrim' + (prevKey ? prevKey() : ''); out.needsUpdate = true; return out;
       };
       o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material);
@@ -168,16 +170,17 @@
   /* ---------- Post: ACES + Bloom + Motion Blur ---------- */
   function makePost(S) {
     const R = S.renderer, size = new T.Vector2(); const opt = { type: T.HalfFloatType, depthBuffer: false };
-    const main = new T.WebGLRenderTarget(2, 2, { type: T.HalfFloatType, samples: S.tier >= 2 ? 4 : 2 }), b1 = new T.WebGLRenderTarget(2, 2, opt), b2 = new T.WebGLRenderTarget(2, 2, opt);
+    const main = new T.WebGLRenderTarget(2, 2, { type: T.HalfFloatType, samples: 2 }), b1 = new T.WebGLRenderTarget(2, 2, opt), b2 = new T.WebGLRenderTarget(2, 2, opt);
     const cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new T.Scene(), quad = new T.Mesh(new T.PlaneGeometry(2, 2)); quad.frustumCulled = false; sc.add(quad);
     const VS = 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }';
     const mk = (fs, u) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false });
-    const bright = mk('uniform sampler2D t; uniform vec2 px; varying vec2 v; void main(){ vec3 c=vec3(0.); for(int i=-1;i<=1;i+=2) for(int j=-1;j<=1;j+=2) c+=texture2D(t,v+px*vec2(i,j)).rgb; c*=.25; float l=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*max(l-1.15,0.)/max(l,.001),1.); }', { t: { value: null }, px: { value: new T.Vector2() } });
+    const bright = mk('uniform sampler2D t; uniform vec2 px; varying vec2 v; vec3 ok(vec3 c){ if(any(isnan(c))||any(isinf(c))) return vec3(0.); float l=c.r+c.g+c.b; if(!(l>=0.&&l<3000.)) return vec3(0.); return min(c,vec3(40.)); } void main(){ vec3 c=vec3(0.); for(int i=-1;i<=1;i+=2) for(int j=-1;j<=1;j+=2) c+=ok(texture2D(t,v+px*vec2(i,j)).rgb); c*=.25; float l=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*max(l-1.15,0.)/max(l,.001),1.); }', { t: { value: null }, px: { value: new T.Vector2() } });
     const blur = mk('uniform sampler2D t; uniform vec2 px; varying vec2 v; void main(){ vec3 c=texture2D(t,v).rgb*.227; c+=(texture2D(t,v+px*1.385).rgb+texture2D(t,v-px*1.385).rgb)*.316; c+=(texture2D(t,v+px*3.23).rgb+texture2D(t,v-px*3.23).rgb)*.07; gl_FragColor=vec4(c,1.); }', { t: { value: null }, px: { value: new T.Vector2() } });
     const comp = mk(`uniform sampler2D t, bl; uniform vec2 vel; uniform float rad; varying vec2 v;
+      vec3 ok(vec3 c){ if(any(isnan(c))||any(isinf(c))) return vec3(0.); float l=c.r+c.g+c.b; if(!(l>=0.&&l<3000.)) return vec3(0.); return min(c,vec3(40.)); } 
       void main(){ vec2 d=v-.5; vec2 step=vel+d*rad*smoothstep(.08,.6,length(d)); vec3 c=vec3(0.);
-        if(dot(step,step)>1e-7){ for(int i=0;i<7;i++) c+=texture2D(t,v+step*(float(i)/6.-.5)).rgb; c/=7.; } else c=texture2D(t,v).rgb;
-        c+=texture2D(bl,v).rgb*.85;
+        if(dot(step,step)>1e-7){ for(int i=0;i<7;i++) c+=ok(texture2D(t,v+step*(float(i)/6.-.5)).rgb); c/=7.; } else c=ok(texture2D(t,v).rgb);
+        c+=ok(texture2D(bl,v).rgb)*.85;
         c*=mix(1.,.68,smoothstep(.35,.85,length(d)));
         float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,1.14); c*=mix(vec3(.93,.98,1.1),vec3(1.07,1.0,.9),smoothstep(.0,.8,l));
         gl_FragColor=vec4(c,1.);
@@ -205,7 +208,7 @@
     };
   }
 
-  function sunShadow(l, tier, half) { l.castShadow = true; const s = l.shadow, m = tier >= 2 ? 2048 : 1024; s.mapSize.set(m, m); const c = s.camera; c.left = c.bottom = -half; c.right = c.top = half; c.near = 5; c.far = 160; s.bias = -.0004; s.normalBias = .035; s.radius = 4; }
+  function sunShadow(l, tier, half) { l.castShadow = true; const s = l.shadow, m = tier >= 2 && !TOUCH ? 2048 : 1024; s.mapSize.set(m, m); const c = s.camera; c.left = c.bottom = -half; c.right = c.top = half; c.near = 5; c.far = 160; s.bias = -.0004; s.normalBias = .035; s.radius = 4; }
 
   /* ---------- الإعداد ---------- */
   function setup(S) {
@@ -248,7 +251,7 @@
         for (let i = 0; i < n; i++) { const a = (i + .5) / n * 2 * PI, x = Math.cos(a) * pr, z = Math.sin(a) * pr;
           for (let k = 0; k < 2; k++) { const s = new T.Sprite(new T.SpriteMaterial({ map: G.dot, color: k ? new T.Color(6, 3.2, 1) : new T.Color(3, .9, .18), transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); s.position.set(x, S.ground + 3.55 - k * .1, z); sc.add(s); G.flames.push({ s, k, w: k ? .45 : .95, h: k ? .65 : 1.25, ph: Math.random() * 9, x, z }); } }
         fm.dispose();
-        if (tier >= 2) for (let i = 0; i < 4; i++) { const a = (i * 2 + .5) / n * 2 * PI, l = new T.PointLight('#ff8a32', 14, 13, 1.6); l.position.set(Math.cos(a) * (pr - .5), S.ground + 3.4, Math.sin(a) * (pr - .5)); sc.add(l); G.lights.push(l); }
+        if (tier >= 2 && !TOUCH) for (let i = 0; i < 4; i++) {   /* الأضواء النقطية على الكمبيوتر بس */ const a = (i * 2 + .5) / n * 2 * PI, l = new T.PointLight('#ff8a32', 14, 13, 1.6); l.position.set(Math.cos(a) * (pr - .5), S.ground + 3.4, Math.sin(a) * (pr - .5)); sc.add(l); G.lights.push(l); }
         /* حصى: Subdivision + Noise */
         const rock = new T.IcosahedronGeometry(1, 2), rp = rock.attributes.position, v = new V3(); for (let i = 0; i < rp.count; i++) { v.fromBufferAttribute(rp, i); v.multiplyScalar(.65 + fbm(v.x * 2 + v.z, v.y * 2, 3) * .75); rp.setXYZ(i, v.x, v.y * .6, v.z); } rock.computeVertexNormals();
         const N = tier >= 2 ? 420 : (tier >= 1 ? 220 : 80), rocks = new T.InstancedMesh(rock, new T.MeshStandardMaterial({ color: '#a98a66', roughness: .95 }), N), e = new T.Euler(), sv = new V3();
@@ -257,7 +260,7 @@
       });
       part('cloth', () => { G.cloth = clothMat(); const n = tier >= 2 ? 8 : (tier >= 1 ? 6 : 4); for (let i = 0; i < n; i++) { const a = i / n * 2 * PI + (n === 8 ? 0 : PI / 8), r = rad - 2.6; const x = Math.cos(a) * r, z = Math.sin(a) * r; const b = banner(S, G, x, z, Math.atan2(-x, -z), 3.9); for (let k = 0; k < 40; k++) b.update(1 / 30); G.banners.push(b); } });
       part('fog', () => {   /* Volumetric: طبقات ضباب رملي + أشعة شمس */
-        G.puffs = []; const n = tier >= 2 ? 34 : (tier >= 1 ? 20 : 8);
+        G.puffs = []; const n = TOUCH ? 16 : (tier >= 2 ? 34 : (tier >= 1 ? 20 : 8));
         for (let i = 0; i < n; i++) { const a = hash(i, 21) * 2 * PI, r = 13 + hash(i, 22) * (rad - 12), s = new T.Sprite(new T.SpriteMaterial({ map: G.smoke, color: '#f0b985', transparent: true, opacity: .16 + hash(i, 23) * .1, depthWrite: false, rotation: hash(i, 24) * 6 })); s.position.set(Math.cos(a) * r, S.ground + .6 + hash(i, 25) * 1.6, Math.sin(a) * r); const k = 6 + hash(i, 26) * 6; s.scale.set(k, k * .5, 1); sc.add(s); G.puffs.push({ s, a, r, v: .008 + hash(i, 27) * .02, o: s.material.opacity }); }
         if (tier >= 1) { const sh = tex(cnv(64, 256, g => { const im = g.createImageData(64, 256); for (let y = 0; y < 256; y++) for (let x = 0; x < 64; x++) { const a = Math.pow(Math.sin(PI * x / 63), 2) * Math.sin(PI * y / 255) * (.6 + .4 * vnoise(x / 9, y / 60)), i = (y * 64 + x) * 4; im.data[i] = 255; im.data[i + 1] = 196; im.data[i + 2] = 120; im.data[i + 3] = a * 255; } g.putImageData(im, 0, 0); }), true);
           const m = new T.MeshBasicMaterial({ map: sh, transparent: true, opacity: .085, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false }), side = new V3().crossVectors(SUN, new V3(0, 1, 0)).normalize();
@@ -266,6 +269,7 @@
     }
     if (tier >= 1) part('post', () => { if (!R.capabilities.isWebGL2) throw new Error('no webgl2'); G.post = makePost(S); });
     scanActors(S);
+    part('warm', () => R.compile(sc, S.camera));
   }
 
   function scanActors(S) {
@@ -297,7 +301,7 @@
     if (G.sand) G.sand.update(dt);
     if (G.dust) { if (G.sand && Math.random() < dt * 14) G.dust.emit(S.camera.position.x + rnd(-10, 10), g + rnd(.2, 3), S.camera.position.z + rnd(-12, 6), rnd(.5, 1.6), rnd(-.05, .15), rnd(-.2, .4), 3.5, rnd(.03, .07), [1, .82, .56], .8, 0, 0, 0);
       const sc = S.renderer.domElement.height / (2 * Math.tan(S.camera.fov * PI / 360)); G.dust.mat.uniforms.scale.value = G.spark.mat.uniforms.scale.value = sc; G.dust.step(dt, g + .03); G.spark.step(dt, g + .03); }
-    for (const b of G.banners) b.update(dt);
+    for (const b of G.banners) { const near = Math.hypot(b.x - S.camera.position.x, b.z - S.camera.position.z) < 5; for (const o of b.parts) o.visible = !near; if (!near) b.update(dt); }
     for (const f of G.flames) { const k = 1 + Math.sin(G.t * 13 + f.ph) * .12 + Math.sin(G.t * 23 + f.ph * 2) * .1; f.s.scale.set(f.w * (2 - k), f.h * k, 1); f.s.position.y = g + 3.55 - f.k * .1 + (k - 1) * .2; if (!f.k && G.spark && Math.random() < dt * 2) G.spark.emit(f.x + rnd(-.1, .1), g + 3.6, f.z + rnd(-.1, .1), rnd(-.2, .2), rnd(.8, 1.6), rnd(-.2, .2), 1.2, .05, SPARK, 1, -.2, .5, 0); }
     G.lights.forEach((l, i) => { l.intensity = 14 + Math.sin(G.t * 11 + i * 2) * 2.5 + Math.sin(G.t * 27 + i) * 1.5; });
     if (G.puffs) for (const p of G.puffs) { p.a += p.v * dt; p.s.position.x = Math.cos(p.a) * p.r; p.s.position.z = Math.sin(p.a) * p.r; const near = Math.hypot(p.s.position.x - S.camera.position.x, p.s.position.z - S.camera.position.z); p.s.material.opacity = p.o * clamp((near - 4) / 6, 0, 1); }
