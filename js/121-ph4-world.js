@@ -196,7 +196,7 @@ body:has(#ph4q[style*="block"]) #ph4mini{display:none}
   .ph4-hp{min-width:118px;flex:1 1 auto}
   .ph4-obj{order:3;flex:1 1 100%;max-width:none;font-size:12.5px}
   .ph4-btns{flex:0 0 auto}
-  #ph4skip{bottom:auto!important;top:8px!important;inset-inline-end:8px!important;inset-inline-start:auto!important;font-size:12px;padding:6px 10px}
+  #ph4skip{bottom:auto!important;top:84px!important;inset-inline-end:8px!important;inset-inline-start:auto!important;font-size:12px;padding:6px 10px}
   .ph4-bpx,.ph4-bkx,.ph4-bdg,#ph4guard,.ph4-bs2,.ph4-bs3,.ph4-bult{width:52px!important;height:52px!important;font-size:11px!important}
   .ph4-bpx{bottom:14px!important;inset-inline-start:64px!important}
   .ph4-bkx{bottom:72px!important;inset-inline-start:64px!important}
