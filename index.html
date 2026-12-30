@@ -11253,9 +11253,35 @@ const UI = {
     /* منع التمرير باللمس */
     document.addEventListener('touchmove', function (e) { if (e.target === UI.el.cv) e.preventDefault(); }, { passive: false });
   },
+  /* تأكيد من داخل الصفحة بدل confirm(): المتصفح/WebView ممكن يمنع رسائل confirm أو يقفلها تلقائيًا
+     فترجع false والزر يبان كأنه معطّل من غير أي خطأ. */
+  ask: function (msg, onYes) {
+    const old = document.getElementById('bm-ask'); if (old) old.remove();
+    const box = document.createElement('div');
+    box.id = 'bm-ask'; box.dir = 'rtl';
+    box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', msg);
+    box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,6,16,.78)';
+    const card = document.createElement('div');
+    card.style.cssText = 'max-width:440px;width:100%;background:#141a33;color:#fff;border:2px solid #f0c14b;border-radius:16px;padding:22px;text-align:center;font:600 17px/1.8 Cairo,Tahoma,sans-serif';
+    const text = document.createElement('p'); text.textContent = msg; text.style.margin = '0 0 18px';
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px;justify-content:center;flex-wrap:wrap';
+    const mk = (label, id, bg, fg) => {
+      const b = document.createElement('button'); b.type = 'button'; b.id = id; b.textContent = label;
+      b.style.cssText = 'min-width:130px;min-height:48px;border:0;border-radius:12px;cursor:pointer;font:700 17px Cairo,Tahoma,sans-serif;background:' + bg + ';color:' + fg;
+      return b;
+    };
+    const yes = mk('نعم، ابدأ', 'bm-ask-yes', '#f0c14b', '#141a33'), no = mk('إلغاء', 'bm-ask-no', '#3a4266', '#fff');
+    if (msg.indexOf('حذف كل') >= 0) yes.textContent = 'نعم، احذف';
+    const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+    const close = () => { document.removeEventListener('keydown', key, true); box.remove(); };
+    yes.onclick = e => { e.stopPropagation(); close(); onYes(); };
+    no.onclick = e => { e.stopPropagation(); close(); };
+    document.addEventListener('keydown', key, true);
+    row.append(yes, no); card.append(text, row); box.append(card); document.body.append(box); no.focus();
+  },
   action: function (act, el) {
     switch (act) {
-      case 'newgame': if(confirm('بدء رحلة جديدة وحذف تقدم الرحلة الحالية؟ صدّر نسخة أولًا إن أردت.')){Save.reset();Settings.apply();Game.startGame(true);} break;
+      case 'newgame': this.ask('بدء رحلة جديدة وحذف تقدم الرحلة الحالية؟ صدّر نسخة أولًا إن أردت.', () => { Save.reset(); Settings.apply(); Game.startGame(true); }); break;
       case 'continue': Game.startGame(false); break;
       case 'menu': Game.toMenu(); break;
       case 'nextlevel': Game.nextLevel(); break;
@@ -11265,7 +11291,7 @@ const UI = {
       case 'pvp': this.showPvpSetup(); break;
       case 'pvpstart': Game.startPVP(); break;
       case 'resetsave':
-        if (confirm('سيتم حذف كل التقدم المحفوظ. هل أنت متأكد؟')) { Save.reset(); Save.save(); this.showMenu(); this.toast('تم حذف الحفظ'); }
+        this.ask('سيتم حذف كل التقدم المحفوظ. هل أنت متأكد؟', () => { Save.reset(); Save.save(); this.showMenu(); this.toast('تم حذف الحفظ'); });
         break;
       case 'storynext': StoryView.next(); break;
       case 'learnnext':
@@ -11303,9 +11329,9 @@ const UI = {
         this.showHeroSelect(this._hsMode || 'sp'); break;
       }
       case 'newjourney':
-        if (confirm('بدء رحلة جديدة بهذا البطل؟ سيبقى اسمك وبطلک وألوانك ومكافآتك، وتُصفَّر خريطة الحملة فقط.')) {
+        this.ask('بدء رحلة جديدة بهذا البطل؟ سيبقى اسمك وبطلك وألوانك ومكافآتك، وتُصفَّر خريطة الحملة فقط.', () => {
           Save.newGame(); Settings.apply(); Game.startGame(true);
-        }
+        });
         break;
       case 'mpgo': Game.mpQuestion(); break;
       case 'mpquit':
