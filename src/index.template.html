@@ -120,6 +120,7 @@
 <!--DEFER:js/010-question-bank.js-->
 
 <!--DEFER-INLINE:data/questions.js-->
+<script>@@INCLUDE:js/005-welcome.js@@</script>
 <script>@@INCLUDE:js/020-question-data-loader.js@@</script>
 
 <!--DEFER:js/030-phase3-abilities-xp.js-->
@@ -297,6 +298,8 @@
         return Promise.all(PRE.map(function(x){return fetchBin(x[0],x[1]);}));
       })
       .then(function(){ return warmRoster(); })
+      // محرك 3D بيتشغّل ورا شاشة التحميل، علشان مفيش تهنيجة لما الطالب يختار الوضع
+      .then(function(){ if(pct)pct.textContent='99%'; return window.__ensureFight(); })
       .then(function(){ lift(); })
       .catch(function(e){ console.warn('boot',e); lift(); });
   }
