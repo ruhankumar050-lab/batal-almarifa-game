@@ -1084,6 +1084,7 @@ bool _bvhIntersectFirstHit(
       if (P) { armored = !!(e.cast || e.backT > 0) || S.t < (e.poiseT || 0); if (!armored) e.poiseT = S.t + .5 + P; }
     }
     if (opts.ally && e.duel) armored = true;
+    if (e.kit && (e.cast || e.backT > 0)) armored = true;
     if (armored) opts = Object.assign({}, opts, { knock: 0, launch: null, knockdown: false });
     /* رد فعل الإصابة: اتجاه الضربة + قطع استعداد العدو (تبادل الضربات يُحسّ) */
     if (!armored) { const hx = S.hero.pos.x - e.pos.x, hz = S.hero.pos.z - e.pos.z, hl = Math.hypot(hx, hz) || 1;
@@ -1728,6 +1729,20 @@ bool _bvhIntersectFirstHit(
     if (f.hp <= 0) { f.dead = .001; f.cast = null; f.strikeT = 0; flashMsg(S, '✖ ' + ((PH4.HERO[f.key] || {}).n || 'زميلك') + ' وقع!'); }
   }
   PH4._friends = friends;
+  /* زعيم المغامرة: يستخدم قدرات شخصيته (نفس طقم المصارعة) */
+  function bossSkill(S, e, dt, H, dx, dz, dist, frozen, p) {
+    if (e.backT > 0) { e.backT -= dt; const B = S.B, d = dist || 1; e.pos.x = clamp(e.pos.x - dx / d * 11 * dt, B.x0 + .4, B.x1 - .4); e.pos.z = clamp(e.pos.z - dz / d * 11 * dt, B.z0 + .4, B.z1 - .4); p.act = null; return true; }
+    if (e.cast) {
+      if (frozen) return true;
+      const c = e.cast; c.t += dt; p.act = c.mv.pose; p.actT = clamp(c.t / c.wind, 0, 1); e.yaw = Math.atan2(dx, dz);
+      if (c.t >= c.wind) { e.cast = null; p.actT = 1; try { duelRelease(S, e, c); } catch (er) { console.warn('boss ability', er); } }
+      return true;
+    }
+    if (!e.kit) { const k = S.map.story && S.map.story.villain; if (!DUEL_MOVES[k]) return false; e.kit = { key: k }; e.castAt = S.t + 3; }
+    const L = DUEL_LEVEL.medium;
+    if (!frozen && S.t >= e.castAt && dist < 15 && e.windup == null && H.hp > 0) { e.tgt = H; duelCast(S, e, L, dist); return true; }
+    return false;
+  }
   /* ===== ذكاء خصم المصارعة: يقرب، يحافظ على المدى، يتفادى الـwindup، يهجم بعد ضربة البطل، يستخدم قدراته ===== */
   function duelAI(S, e, dt, H, dx, dz, dist, frozen, p) {
     if (frozen) return 0;
@@ -1867,6 +1882,7 @@ bool _bvhIntersectFirstHit(
         const aim = e.duel && fUp(S, e.tgt) ? e.tgt.pos : H.pos;
         e.yaw = ang(e.yaw, Math.atan2(aim.x - e.pos.x, aim.z - e.pos.z), 1 - Math.exp(-10 * dt));
         if (e.duel) { const T0 = pickFoeTarget(S, e), tx = T0.pos.x - e.pos.x, tz = T0.pos.z - e.pos.z; spd = duelAI(S, e, dt, T0, tx, tz, Math.hypot(tx, tz), frozen, p); }
+        else if (e.boss && bossSkill(S, e, dt, H, dx, dz, dist, frozen, p)) { spd = 0; }
         else if (e.D.kind === 'melee') {
           const reach = e.D.range || 2.3;
           if (e.windup != null) {
@@ -2677,7 +2693,7 @@ function duelWarn(S, name, big) {   /* اسم القدرة أعلى الشاشة
   w.textContent = '⚠ ' + name + (big ? ' — اهرب!' : ''); w.style.opacity = '1'; clearTimeout(S.warnT); S.warnT = setTimeout(() => { w.style.opacity = '0'; }, 1400);
 }
 function duelCast(S, e, L, dist) {
-  const k = e.duel.key, set = DUEL_MOVES[k] || DUEL_MOVES_DEF;
+  const k = (e.duel || e.kit).key, set = DUEL_MOVES[k] || DUEL_MOVES_DEF;
   let slot;
   if (S.t >= (e.ultAt == null ? (e.ultAt = S.t + L.ultGap * .6) : e.ultAt)) { slot = 'ult'; e.ultAt = S.t + L.ultGap; }
   else { let pool = L.slots.filter(x => x !== e.lastSlot); if (!pool.length) pool = L.slots; slot = pool[Math.floor(Math.random() * pool.length)]; }
@@ -2694,7 +2710,7 @@ function duelCast(S, e, L, dist) {
 }
 function duelHit(S, e, dmg, v) { v = v || S.hero; if (S.state !== 'play' || S.Q || e.hp <= 0) return; if (v === S.hero && S.hero.hp <= 0) return; hurtFriend(S, e, v, dmg); updateHudLive(S); }
 function duelRelease(S, e, c) {
-  const H = fUp(S, e.tgt) ? e.tgt : S.hero, m = c.mv, k = e.duel.key;   /* هدف القدرة */
+  const H = fUp(S, e.tgt) ? e.tgt : S.hero, m = c.mv, k = (e.duel || e.kit).key;   /* هدف القدرة */
   if (!fUp(S, H) || S.state !== 'play') return;
   const tall = f => (f.cfg && f.cfg.h) || 1.85;
   const hc = () => new V3(H.pos.x, H.pos.y + tall(H) * .55, H.pos.z);
