@@ -119,8 +119,8 @@
       const diff = DU.difficulty || 'medium';
       const HPX = DU.hp || 0;
       /* الصعوبة: سهل = اللاعب أقوى والخصم أضعف وبيستخدم جزء من قدراته · متوسط = ٧٠٪ · صعب = كل القدرات */
-      const TUNE = ({ easy: { hp: 200, dmg: 11, en: 200, php: 320, abil: .35, ult: false },
-        medium: { hp: 480, dmg: 14, en: 120, php: 220, abil: .70, ult: true },
+      const TUNE = ({ easy: { hp: 360, dmg: 11, en: 100, php: 320, abil: .35, ult: false },
+        medium: { hp: 480, dmg: 14, en: 100, php: 220, abil: .70, ult: true },
         hard: { hp: 620, dmg: 18, en: 100, php: 220, abil: 1, ult: true } })[diff] || { hp: 480, dmg: 14, en: 120, php: 220, abil: .7, ult: true };
       if (HPX) TUNE.hp = HPX;
       S.duelDiff = diff; S.duelTune = TUNE;
@@ -143,7 +143,7 @@
         S.scene.add(A.holder);
         S.mates.push({ key: k, A, pos: A.holder.position, yaw: A.holder.rotation.y, atkCd: .6 + Math.random(), strikeT: -1, hitDone: 0 });
       }
-      if (S.hero) { S.hero.enMax = TUNE.en || 100; S.hero.en = S.hero.enMax; S.hero.hpMax = TUNE.php || S.hero.hpMax; S.hero.hp = S.hero.hpMax; }
+      if (S.hero) { S.hero.enMax = TUNE.en || 100; S.hero.en = Math.min(30, S.hero.enMax); /* النزال يبدأ بطاقة قليلة علشان الأسئلة تكون جزء من الفوز */ S.hero.hpMax = TUNE.php || S.hero.hpMax; S.hero.hp = S.hero.hpMax; }
       S.duelOn = true;
       /* لا أسئلة تلقائية في النزال: السؤال يفتح بزر الشحن فقط، أو إجباريًا لما الطاقة تخلص */
       try { if (S.duelTimer) { clearInterval(S.duelTimer); S.duelTimer = null; } } catch (e) { }
@@ -795,10 +795,12 @@ bool _bvhIntersectFirstHit(
     d.addEventListener('pointerdown', ev => ev.stopPropagation());
     S.paused = true; S.root.appendChild(d);
   }
+  /* وقت السؤال وشاشة النتيجة: ما فيش حاجة تغطيهم */
+  { const st = document.createElement('style'); st.textContent = '.ph4-asking #ph4energy,.ph4-asking #ph4warn,.ph4-asking .ph4-float,.ph4-asking #ph4cap,.ph4-over #ph4energy,.ph4-over #ph4warn,.ph4-over .ph4-float,.ph4-over #ph4cap,.ph4-over #ph4boss,.ph4-over #ph4mini,.ph4-over #ph4foehp,.ph4-asking #ph4foehp{visibility:hidden!important}@media (orientation:portrait){#ph4cap{bottom:44%!important;font-size:16px!important}#ph4warn{top:262px!important}}'; document.head.appendChild(st); }
   PH4.step = function (dt) {
     const S = PH4.session(); if (!S || S.paused || S.state === 'failed') return;
     /* لوحة الشحن ما تغطيش الإجابات وقت السؤال */
-    { const en = S.root.querySelector('#ph4energy'); if (en) en.style.visibility = S.Q ? 'hidden' : ''; }
+    S.root.classList.toggle('ph4-asking', !!S.Q); S.root.classList.toggle('ph4-over', S.state === 'end');
     if (S.duelOn && S.state === 'play' && !S.tipDone) { S.tipDone = 1; duelTip(S); if (S.paused) return; }
     if (S.slow && S.slow.t > 0) { S.slow.t -= dt; dt *= S.slow.k; }
     S.t += dt; PH4._simT = S.t; PH4._simWall = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
