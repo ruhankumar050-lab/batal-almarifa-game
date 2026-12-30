@@ -596,6 +596,32 @@ body.arena-mode #toast{bottom:92px}
 </style>
 </head>
 <body>
+<script id="bm-ask-helper">
+/* تأكيد داخل الصفحة بدل confirm(): بعض المتصفحات وWebView بتقفل رسائل confirm تلقائيًا
+   فترجع false والزرار يبان كأنه معطّل من غير أي خطأ. */
+window.bmAsk=function(msg,onYes,opts){
+  opts=opts||{};
+  var old=document.getElementById('bm-ask'); if(old) old.remove();
+  var box=document.createElement('div');
+  box.id='bm-ask'; box.dir='rtl';
+  box.setAttribute('role','alertdialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label',msg);
+  box.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,6,16,.78)';
+  var card=document.createElement('div');
+  card.style.cssText='max-width:440px;width:100%;background:#141a33;color:#fff;border:2px solid #f0c14b;border-radius:16px;padding:22px;text-align:center;font:600 17px/1.8 Cairo,Tahoma,sans-serif';
+  var p=document.createElement('p'); p.textContent=msg; p.style.margin='0 0 18px';
+  var row=document.createElement('div'); row.style.cssText='display:flex;gap:10px;justify-content:center;flex-wrap:wrap';
+  function mk(label,bg,fg){var b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-width:130px;min-height:48px;border:0;border-radius:12px;cursor:pointer;font:700 17px Cairo,Tahoma,sans-serif;background:'+bg+';color:'+fg;return b;}
+  var yes=mk(opts.yes||'نعم، ابدأ','#f0c14b','#141a33'), no=mk(opts.no||'إلغاء','#3a4266','#fff');
+  function close(){document.removeEventListener('keydown',key,true); box.remove();}
+  function key(e){if(e.key==='Escape'){e.preventDefault();close();}}
+  yes.onclick=function(e){e.stopPropagation();close();try{onYes();}catch(err){console.error('bmAsk',err);}};
+  no.onclick=function(e){e.stopPropagation();close();};
+  document.addEventListener('keydown',key,true);
+  row.appendChild(yes); row.appendChild(no); card.appendChild(p); card.appendChild(row); box.appendChild(card); document.body.appendChild(box);
+  no.focus();
+};
+</script>
+
 <div id="boot-splash" role="status" aria-live="polite">
   <img id="boot-logo" src="assets/images/sultan-logo.png" alt="بطل المعرفة" width="132" height="132" decoding="async">
   <div id="boot-name">بطل المعرفة</div>
@@ -2323,7 +2349,7 @@ function handleAction(a,target){if(window.__ensureFight&&!window.__fightReady&&/
 if(a==='profiles'||a==='new-profile'||a==='select-profile'||a==='edit-profile'||a==='save-profile'||a==='delete-profile'||a==='export-profile'||a==='import-profile'||a==='backup'||a==='restore-backup'){app.notice='تمت إزالة نظام ملفات الطلاب — تقدمك محفوظ تلقائيًا على هذا الجهاز.';go('dashboard');return;}
 if(a==='svc-exams'){app.screen='svc-exams';render();return;}
 if(a==='svc-errors'){app.screen='svc-errors';render();return;}
-if(a==='err-newsess'){if(confirm('بدء سجل أخطاء جديد لطالب آخر على هذا الجهاز؟ لن يُحذف السجل السابق ويمكن عرضه من «كل السجلات».')){try{localStorage.setItem('batal-sess','s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));}catch(_){}app.__errF=null;renderMyErrors();}return;}
+if(a==='err-newsess'){window.bmAsk('بدء سجل أخطاء جديد لطالب آخر على هذا الجهاز؟ لن يُحذف السجل السابق ويمكن عرضه من «كل السجلات».',function(){try{localStorage.setItem('batal-sess','s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));}catch(_){}app.__errF=null;renderMyErrors();});return;}
 if(a.indexOf('err-f:')===0){const pr=a.split(':');app.__errF=app.__errF||{};app.__errF[pr[1]]=pr.slice(2).join(':');renderMyErrors();return;}
 if(a.indexOf('err-retry:')===0){app.__errRetry={i:Number(a.split(':')[1]),res:null};renderMyErrors();return;}
 if(a.indexOf('err-ans:')===0){const pr=a.split(':');const i=Number(pr[1]),k=Number(pr[2]);const all=bmErrAll();const e=all[i];const q=e&&bmErrQ(e);if(q){const ok=k===q.answerKey;if(ok){e.solved=true;e.solvedAt=Date.now();bmErrSave(all);}app.__errRetry={i,res:ok?'ok':'bad'};}renderMyErrors();return;}
