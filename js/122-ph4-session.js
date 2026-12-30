@@ -120,8 +120,8 @@
       const HPX = DU.hp || 0;
       /* الصعوبة: سهل = اللاعب أقوى والخصم أضعف وبيستخدم جزء من قدراته · متوسط = ٧٠٪ · صعب = كل القدرات */
       const TUNE = ({ easy: { hp: 360, dmg: 11, en: 100, php: 320, abil: .35, ult: false },
-        medium: { hp: 480, dmg: 14, en: 100, php: 220, abil: .70, ult: true },
-        hard: { hp: 620, dmg: 18, en: 100, php: 220, abil: 1, ult: true } })[diff] || { hp: 480, dmg: 14, en: 120, php: 220, abil: .7, ult: true };
+        medium: { hp: 600, dmg: 14, en: 100, php: 220, abil: .70, ult: true },
+        hard: { hp: 900, dmg: 18, en: 100, php: 220, abil: 1, ult: true } })[diff] || { hp: 480, dmg: 14, en: 120, php: 220, abil: .7, ult: true };
       if (HPX) TUNE.hp = HPX;
       S.duelDiff = diff; S.duelTune = TUNE;
       const seq = !!DU.sequential;
@@ -1076,8 +1076,15 @@ bool _bvhIntersectFirstHit(
     if (lethal) { hs = Math.max(hs, .16); S._slow = .6; }
     S._hs = Math.max(S._hs || 0, hs);
     e.hp = Math.max(0, e.hp - dmg); e.flash = .3;
+    /* خصم المصارعة: وهو بيجهّز قدرة (أو لسه متضرب من شوية) الضربة بتنقص صحته بس من غير ما تقطعه أو توقعه */
+    let armored = false;
+    if (e.duel && e.hp > 0) {
+      const P = (DUEL_LEVEL[S.duelDiff] || DUEL_LEVEL.medium).poise || 0;
+      if (P) { armored = !!(e.cast || e.backT > 0) || S.t < (e.poiseT || 0); if (!armored) e.poiseT = S.t + .5 + P; }
+    }
+    if (armored) opts = Object.assign({}, opts, { knock: 0, launch: null, knockdown: false });
     /* رد فعل الإصابة: اتجاه الضربة + قطع استعداد العدو (تبادل الضربات يُحسّ) */
-    { const hx = S.hero.pos.x - e.pos.x, hz = S.hero.pos.z - e.pos.z, hl = Math.hypot(hx, hz) || 1;
+    if (!armored) { const hx = S.hero.pos.x - e.pos.x, hz = S.hero.pos.z - e.pos.z, hl = Math.hypot(hx, hz) || 1;
       e.hitDir = { x: hx / hl, z: hz / hl }; e.hitTN = dmg >= 120 ? .46 : .32; e.hitT = e.hitTN;
       if (e.windup != null) { e.windup = null; e.atkCd = Math.max(e.atkCd || 0, .9); floatText(S, 'انقطع!', 'info'); } }
     if (!opts.noGore) { goreOnEnemyHit(S, e, dmg, opts); goreMaybeThrow(S, e, opts); }
@@ -1630,6 +1637,11 @@ bool _bvhIntersectFirstHit(
     const D = e.duel, ux = dx / (dist || 1), uz = dz / (dist || 1);
     e.energy = Math.min(100, (e.energy == null ? 55 : e.energy) + dt * 5.5);
     const st = e.duelStats || (e.duelStats = { dodges: 0, hits: 0, abilities: [] });
+    if (e.backT > 0) {   /* قفزة لورا قبل القدرة علشان اللاعب يشوفها جاية */
+      e.backT -= dt; const B = S.B;
+      e.pos.x = clamp(e.pos.x - ux * 11 * dt, B.x0 + .4, B.x1 - .4); e.pos.z = clamp(e.pos.z - uz * 11 * dt, B.z0 + .4, B.z1 - .4);
+      p.act = null; e.yaw = Math.atan2(dx, dz); return 1.5;
+    }
     if (e.cast) {
       const c = e.cast; c.t += dt; p.act = c.mv.pose; p.actT = clamp(c.t / c.wind, 0, 1); e.yaw = Math.atan2(dx, dz);
       if (c.t >= c.wind) { e.cast = null; p.actT = 1; try { duelRelease(S, e, c); } catch (er) { console.warn('duel ability', er); } }
@@ -2536,8 +2548,8 @@ PH4.duelFx = function (S, att, vic, flightT) {
    سهل: قدرة واحدة وكل فين وفين · متوسط: ٣ قدرات والقاضية أحيانًا · صعب: الأربعة وبسرعة */
 const DUEL_LEVEL = {
   easy:   { first: 9, gap: [13, 17], slots: ['mid'], ultGap: 1e9, dmg: 9,  wind: 1.15 },
-  medium: { first: 4, gap: [5.5, 8], slots: ['mid', 's2', 's3'], ultGap: 24, dmg: 15, wind: .85 },
-  hard:   { first: 2, gap: [2.6, 3.8], slots: ['mid', 's2', 's3'], ultGap: 12, dmg: 19, wind: .6 }
+  medium: { first: 2.5, gap: [5, 7], slots: ['mid', 's2', 's3'], ultGap: 22, dmg: 20, wind: .85, poise: 1.2 },
+  hard:   { first: .8, gap: [2.4, 3.4], slots: ['mid', 's2', 's3'], ultGap: 11, dmg: 32, wind: .65, poise: 2.4 }
 };
 const DM = (t, o) => Object.assign({ t, pose: t === 'slam' || t === 'leap' ? 'smash' : (t === 'dash' || t === 'teleport' ? 'punch' : 'shoot') }, o || {});
 const DUEL_MOVES = {
@@ -2571,6 +2583,8 @@ function duelCast(S, e, L, dist) {
   e.cast = { t: 0, wind: L.wind + (slot === 'ult' ? .35 : 0), mv, slot, dmg: Math.round(L.dmg * (slot === 'ult' ? 1.7 : 1)) };
   const st = e.duelStats; if (st) { st.abilities.push(slot); }
   duelWarn(S, duelMoveName(k, slot), slot === 'ult');
+  if (dist < 4.5 && L.poise && (mv.t === 'beam' || mv.t === 'shot' || mv.t === 'pull' || mv.t === 'cloud' || mv.t === 'dash')) e.backT = .4;
+  e.windup = null; e.dodgeT = 0; if (e.atkCd > 90) e.atkCd = .6;
   const c = eCenter(e); spawnFx(S, 'flash', c, e.cast.wind, mv.col, 1.3);
 }
 function duelHit(S, e, dmg) { const H = S.hero; if (S.state !== 'play' || S.Q || H.hp <= 0 || e.hp <= 0) return; const old = e.D.dmg; e.D.dmg = dmg; try { damagePlayer(S, e); floatText(S, '-' + dmg, 'dmg'); } finally { e.D.dmg = old; } updateHudLive(S); }

@@ -134,13 +134,13 @@
     const heroBtn = k => `<button class="duel-opt duel-hero${cfg.hero === k ? ' on' : ''}" type="button" data-action="duel-hero" data-id="${k}"><b>${esc((PH4.HERO[k] || {}).n || k)}</b></button>`;
     const mateBtn = k => `<button class="duel-opt duel-hero${cfg.mates.includes(k) ? ' on' : ''}" type="button" data-action="duel-mate" data-id="${k}"><b>${esc((PH4.HERO[k] || {}).n || k)}</b></button>`;
     const ready = !missing.length;
-    const sum = ready ? `<p class="duel-hint" style="color:#8cf56b">جاهز — ${DUEL_DIFFS.find(d => d[0] === cfg.diff)[1]} · ${esc((PH4.HERO[cfg.hero] || {}).n || '')} · ${cfg.team === 'team' ? 'مع فريق (' + cfg.mates.length + ')' : 'لوحدك'} · ${cfg.count === 'seq' ? 'واحد واحد' : cfg.count + ' خصوم'}</p>` : '';
+    const sum = ready ? `<p class="duel-hint" style="color:#8cf56b">جاهز — ${DUEL_DIFFS.find(d => d[0] === cfg.diff)[1]} · ${esc((PH4.HERO[cfg.hero] || {}).n || '')} · ${cfg.team === 'team' ? 'مع فريق (' + cfg.mates.length + ')' : 'لوحدك'} · ${cfg.count} في الحلبة</p>` : '';
     c.content(c.backBar('المصارعة الرومانية') + `<main class="page-wrap"><div class="duel-wrap">
 <div class="section-intro"><span class="kicker">إعداد النزال</span><h1>المصارعة الرومانية</h1><p>اختار كل حاجة الأول — القتال مش هيبدأ قبل كده.</p></div>
 <div class="duel-step"><h3><i>١</i> الصعوبة</h3><div class="duel-opts">${DUEL_DIFFS.map(d => opt('duel-diff', d[0], d[1], d[2], cfg.diff === d[0])).join('')}</div></div>
 <div class="duel-step"><h3><i>٢</i> بطلّك</h3><div class="duel-opts">${hs.map(heroBtn).join('')}</div></div>
 <div class="duel-step"><h3><i>٣</i> لوحدك ولا مع فريق</h3><div class="duel-opts">${opt('duel-team', 'solo', 'لوحدي', 'أنت ضد الخصوم', cfg.team === 'solo')}${opt('duel-team', 'team', 'مع فريق', 'زملاء يقاتلوا معاك', cfg.team === 'team')}</div>${cfg.team === 'team' ? `<p style="margin:10px 0 6px;font-size:13px;color:#c9d3ea">اختار مين يقاتل معاك (لحد ٢):</p><div class="duel-opts">${hs.filter(k => k !== cfg.hero).map(mateBtn).join('')}</div>` : ''}</div>
-<div class="duel-step"><h3><i>٤</i> عدد الخصوم</h3><div class="duel-opts">${[1, 2, 3, 4, 5].map(n => opt('duel-count', String(n), n + ' خصم', n === 1 ? 'ماتش سريع' : 'كلهم مع بعض', cfg.count === n)).join('')}${opt('duel-count', 'seq', 'كلهم بالدور', 'بطولة طويلة', cfg.count === 'seq')}</div></div>
+<div class="duel-step"><h3><i>٤</i> عدد الخصوم</h3><div class="duel-opts">${[1, 2, 3, 4, 5].map(n => opt('duel-count', String(n), n + ' خصم', n === 1 ? 'واحد ورا التاني' : n + ' مع بعض', cfg.count === n)).join('')}</div><p class="duel-hint">كل ما خصم يقع، ييجي غيره مكانه</p></div>
 <button class="duel-start" id="duelStart" type="button" data-action="duel-start" ${ready ? '' : 'disabled'}>${ready ? 'ابدأ النزال 🔥' : 'اختار: ' + missing.join(' · ')}</button>
 ${sum}</div></main>`);
   }
@@ -148,11 +148,11 @@ ${sum}</div></main>`);
     const c = C(), app = c.app, cfg = duelCfg();
     if (!cfg.diff || !cfg.hero || !cfg.team || !cfg.count || (cfg.team === 'team' && !cfg.mates.length)) return false;
     const pool = DUEL_FOES.filter(k => hasGLB(k) && k !== cfg.hero);
-    /* العدد المختار = إجمالي الخصوم (ترتيب عشوائي). «واحد واحد» = كلهم بالدور */
-    const enemies = pool.slice().sort(() => Math.random() - .5).slice(0, cfg.count === 'seq' ? pool.length : (+cfg.count || 1));
+    /* العدد المختار = اللي في الحلبة في نفس الوقت، وكل ما واحد يقع ييجي غيره لحد ما الأبطال كلهم يخلصوا */
+    const enemies = pool.slice().sort(() => Math.random() - .5);
     let rows = []; try { const V = (window.__core && window.__core.V3) || window.V3_QUESTION_GRADE || null; const only = c.chosenSet(); const qs = (V && V.questions) || []; rows = qs.filter(q => q && (!only.size || only.has(q.lessonId || q.lesson)) && Array.isArray(q.options) && q.options.length >= 2).map(q => ({ prompt: q.prompt, options: q.options, answerKey: q.answerKey, explanation: q.explanation, lesson: q.lesson, lessonId: q.lessonId, unit: q.unit, id: q.id, subject: q.subject, grade: q.grade })); } catch (e) { rows = []; }
     const root = document.getElementById('v3-app'); root && root.classList.add('v3-hidden');
-    PH4.start({ map: 'arena', hero: cfg.hero, cam: 'shoulder', rows: rows, duel: { enemies, difficulty: cfg.diff, sequential: true, count: cfg.count === 'seq' ? 1 : (+cfg.count || 1), mates: cfg.team === 'team' ? cfg.mates.slice() : [] }, onExit: res => { root && root.classList.remove('v3-hidden'); app.screen = 'duel-setup'; app.notice = res ? (res.win ? 'كسبت النزال!' : 'خسرت النزال — جرّب تاني.') : ''; try { c.render(); } catch (e) { } window.scrollTo(0, 0); } });
+    PH4.start({ map: 'arena', hero: cfg.hero, cam: 'shoulder', rows: rows, duel: { enemies, difficulty: cfg.diff, sequential: true, count: +cfg.count || 1, mates: cfg.team === 'team' ? cfg.mates.slice() : [] }, onExit: res => { root && root.classList.remove('v3-hidden'); app.screen = 'duel-setup'; app.notice = res ? (res.win ? 'كسبت النزال!' : 'خسرت النزال — جرّب تاني.') : ''; try { c.render(); } catch (e) { } window.scrollTo(0, 0); } });
     return true;
   }
   const oR = UI.render; UI.render = function (screen) { if (screen === 'duel-setup') { renderDuelSetup(); return true; } if (screen === 'adv-hub') { renderAdv(); return true; } return oR ? oR.apply(this, arguments) : false; };
@@ -168,7 +168,7 @@ ${sum}</div></main>`);
       case 'duel-hero': { const g = duelCfg(); g.hero = t.dataset.id; g.mates = (g.mates || []).filter(k => k !== g.hero); renderDuelSetup(); return true; }
       case 'duel-team': { const g = duelCfg(); g.team = t.dataset.id; if (g.team === 'solo') g.mates = []; renderDuelSetup(); return true; }
       case 'duel-mate': { const g = duelCfg(), k = t.dataset.id; g.mates = g.mates || []; if (g.mates.includes(k)) g.mates = g.mates.filter(x => x !== k); else if (g.mates.length < 2) g.mates.push(k); renderDuelSetup(); return true; }
-      case 'duel-count': { const g = duelCfg(); g.count = t.dataset.id === 'seq' ? 'seq' : +t.dataset.id; renderDuelSetup(); return true; }
+      case 'duel-count': { const g = duelCfg(); g.count = +t.dataset.id; renderDuelSetup(); return true; }
       case 'duel-start': launchDuel(); return true;
       case 'hub-adv': if (!c.requireProfile()) return true; app.hubPreset = { mode: 'adv' }; app.advScope = c.applyChosen(); app.screen = 'adv-hub'; app.stack = ['hub']; renderAdv(); return true;
       case 'adv-map': st().map = t.dataset.id; renderAdv(); return true;
