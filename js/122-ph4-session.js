@@ -97,7 +97,7 @@
     S.last = performance.now(); S._minDt = 15.2; /* سقف 60 فريم: شاشات 90/120Hz لا تضاعف الحمل والحرارة */
     S.raf = requestAnimationFrame(function loop(now) { if (PH4.session() !== S || S.ended) return;
       if (!window.__NOOPT && now - S.last < S._minDt) { S.raf = requestAnimationFrame(loop); return; }
-      const rd = now - S.last, dt = Math.min(.05, rd / 1000); S.last = now; if (S._govTick && !document.hidden) S._govTick(rd); try { PH4.step(dt); } catch (e) { console.warn(e); } S.raf = requestAnimationFrame(loop); });
+      const rd = now - S.last, dt = Math.min(.08, rd / 1000); S.last = now; if (S._govTick && !document.hidden) S._govTick(rd); try { PH4.step(dt); } catch (e) { console.warn(e); } S.raf = requestAnimationFrame(loop); });
     return S;
   };
   PH4.layoutMap = async function (S) {   /* ضبط الأرضية والحدود */
@@ -145,6 +145,7 @@
       }
       if (S.hero) { S.hero.enMax = TUNE.en || 100; S.hero.en = Math.min(30, S.hero.enMax); /* النزال يبدأ بطاقة قليلة علشان الأسئلة تكون جزء من الفوز */ S.hero.hpMax = TUNE.php || S.hero.hpMax; S.hero.hp = S.hero.hpMax; }
       S.duelOn = true;
+      try { window.__fastAudio && window.__fastAudio.preload(); } catch (e) { }
       /* لا أسئلة تلقائية في النزال: السؤال يفتح بزر الشحن فقط، أو إجباريًا لما الطاقة تخلص */
       try { if (S.duelTimer) { clearInterval(S.duelTimer); S.duelTimer = null; } } catch (e) { }
       return;
@@ -1073,19 +1074,20 @@ bool _bvhIntersectFirstHit(
     const lethal = e.hp - dmg <= 0;
     /* توقّف لحظي عند كل اصطدام: لكمة .05 · ركلة .07 · ضربة ثقيلة .10 · أطول عند الضربة القاتلة */
     let hs = opts.hitstop != null ? opts.hitstop : (opts.tier === 'ult' ? .10 : opts.tier === 'strike' ? .05 : .06);
-    if (lethal) { hs = Math.max(hs, .16); S._slow = .6; }
-    S._hs = Math.max(S._hs || 0, hs);
+    if (lethal && !opts.ally) { hs = Math.max(hs, .16); S._slow = .6; }
+    if (!opts.ally) S._hs = Math.max(S._hs || 0, hs);
     e.hp = Math.max(0, e.hp - dmg); e.flash = .3;
     /* خصم المصارعة: وهو بيجهّز قدرة (أو لسه متضرب من شوية) الضربة بتنقص صحته بس من غير ما تقطعه أو توقعه */
     let armored = false;
-    if (e.duel && e.hp > 0) {
+    if (e.duel && e.hp > 0 && !opts.ally) {
       const P = (DUEL_LEVEL[S.duelDiff] || DUEL_LEVEL.medium).poise || 0;
       if (P) { armored = !!(e.cast || e.backT > 0) || S.t < (e.poiseT || 0); if (!armored) e.poiseT = S.t + .5 + P; }
     }
+    if (opts.ally && e.duel) armored = true;
     if (armored) opts = Object.assign({}, opts, { knock: 0, launch: null, knockdown: false });
     /* رد فعل الإصابة: اتجاه الضربة + قطع استعداد العدو (تبادل الضربات يُحسّ) */
     if (!armored) { const hx = S.hero.pos.x - e.pos.x, hz = S.hero.pos.z - e.pos.z, hl = Math.hypot(hx, hz) || 1;
-      e.hitDir = { x: hx / hl, z: hz / hl }; e.hitTN = dmg >= 120 ? .46 : .32; e.hitT = e.hitTN;
+      e.hitDir = { x: hx / hl, z: hz / hl }; e.hitTN = dmg >= 120 ? .4 : .26; e.hitT = e.hitTN;
       if (e.windup != null) { e.windup = null; e.atkCd = Math.max(e.atkCd || 0, .9); floatText(S, 'انقطع!', 'info'); } }
     if (!opts.noGore) { goreOnEnemyHit(S, e, dmg, opts); goreMaybeThrow(S, e, opts); }
     const dx = e.pos.x - S.hero.pos.x, dz = e.pos.z - S.hero.pos.z, L = Math.hypot(dx, dz) || 1; const kb = opts.knock != null ? opts.knock : (e.boss ? .5 : 2.2);
@@ -1096,10 +1098,11 @@ bool _bvhIntersectFirstHit(
     /* بند 11: وميض صغير على العظم + شرارات قصيرة بدل كرة بيضاء كبيرة */
     const hcol = opts.col || '#ffe9a8';
     const hip = hitBone ? boneWorld(hitBone).clone() : new V3(e.pos.x, e.pos.y + 1.25, e.pos.z);
-    impactFx(S, hip, hcol, clamp((opts.size || .6) / .6, .7, 2.2) * (opts.tier === 'ult' ? 1.35 : 1));
+    impactFx(S, hip, hcol, clamp((opts.size || .6) / .6, .7, 2.2) * (opts.tier === 'ult' ? 1.35 : 1) * (opts.ally ? .8 : 1.3));
+    if (!opts.ally) { try { navigator.vibrate && navigator.vibrate(lethal ? 60 : 22); } catch (er) { } }
     /* بند 12: وضعية العدو تعرف من أي جهة جاءت الضربة */
     if (e.A && e.A.p && e.hitDir) { const wy = e.yaw || 0; e.A.p.hitDir = Math.atan2(e.hitDir.x, e.hitDir.z) - wy; }
-    floatText(S, '-' + Math.round(dmg), 'dmg'); S.cam.shake = Math.max(S.cam.shake, opts.shake || .4); AU.on && PH4._auBurst(opts.sound || 'hit', heroKey(S));
+    if (!opts.ally) { floatText(S, '-' + Math.round(dmg), 'dmg'); S.cam.shake = Math.max(S.cam.shake, opts.shake || .5); AU.on && PH4._auBurst(opts.sound || 'hit', heroKey(S)); }
     if (PH4._auVoice && S.t - (e.vT || -9) > .6) { e.vT = S.t; PH4._auVoice(foeVoice(S, e), e.hp <= 0 ? 'painHeavy' : (dmg >= 150 ? 'painHeavy' : 'pain'), .8); }
     if (e.boss) maybeBossPhase(S, e);
     if (e.hp <= 0) { if (opts.killLaunch || opts.launch) { try { launchEnemy(S, e, opts.killLaunch || opts.launch); } catch (er) { } } killEnemy(S, e); }
@@ -1310,7 +1313,8 @@ bool _bvhIntersectFirstHit(
     if (isCounter) H.counterT = 0;
     let fv = null;                                                   /* ضربات اليد الأربع بالتتابع (ما عدا هالك وسوبرمان) */
     if (kind === 'punch' && !isCounter && !FIST_SKIP[heroKey(S)]) { if (S.t - (H.fistLast || -9) > 1.6) H.fistN = 0; fv = (SWORD_SEQ[heroKey(S)] || (PH4.clipsOn && window.__PH4_CLIPS && PH4.clipInfo && PH4.clipInfo.SETS[PH4.clipInfo.HEROSET[heroKey(S)]] && PH4.clipInfo.SETS[PH4.clipInfo.HEROSET[heroKey(S)]].fjab ? CLIP_FIST_SEQ : FIST_SEQ))[(H.fistN || 0) % 4]; H.fistN = ((H.fistN || 0) + 1) % 4; H.fistLast = S.t; try { flashMsg(S, fv.nm); } catch (e) { } }
-    const dd = fv ? { base: fv.base, reach: fv.reach, hitAt: fv.hitAt, cd: fv.cd, dur: fv.dur } : def;
+    const d0f = fv || def, QK = .68;   /* تسريع الضربة: الحركة واللمس والتهدئة */
+    const dd = { base: d0f.base, reach: d0f.reach, hitAt: d0f.hitAt * QK, cd: d0f.cd * QK, dur: d0f.dur * QK };
     const p = H.A.p; p.act = kind === 'kick' ? 'kick' : (kind === 'heavy' ? 'fheavy' : (fv ? fv.act : (isCounter ? 'fcross' : 'punch'))); p.hand = (kind === 'punch' && BAL.punchHand[heroKey(S)]) || null; H.strikeT = 0; H.strikeDur = dd.dur; H.atkLockT = S.t + dd.cd;
     /* خطوة داخول على الهدف بدل الاندفاع: البطل يقرب لحدّ مدى الضربة ويضرب من مكانه، فما يعدّيش الهدف ويضرب هوا */
     { const tg0 = nearestEnemy(S, dd.reach + 1.5, true);
@@ -1604,29 +1608,90 @@ bool _bvhIntersectFirstHit(
     return e;
   }
   /* زملاء الفريق: ذكاء بسيط — يقربوا من أقرب خصم ويضربوه */
+  /* ===== ذكاء زملاء الفريق: كل واحد يختار خصمه، يلف حواليه، يبعد عن الزحمة، يتفادى، ويستخدم قدرات بطله ===== */
+  const ALLY = { gap: [3.2, 5.2], ultGap: 15 };
+  function allyHit(S, t, dmg, knock) { if (!t || t.hp <= 0) return; try { damageEnemy(S, t, dmg, { ally: 1, knock: knock || .25, hitstop: 0, size: .5, hitPart: 'chest', sound: 'punch', tier: 'strike' }); } catch (e) { console.warn('ally', e); } }
+  function allyRelease(S, m, t, slot, mv) {
+    if (!t || t.hp <= 0 || S.state !== 'play') return;
+    const dmg = slot === 'ult' ? 45 : 24, alive = () => t.hp > 0 && t.A.holder.visible;
+    const hand = s => { const v = boneA(m.A, s || 'R', 'hand'); return v.lengthSq() ? v : new V3(m.pos.x, m.pos.y + 1.2, m.pos.z); };
+    const area = (at, R, leapDmg) => { shockwave(S, at, R, mv.col, .5, { dust: 8, cracks: 4 }); sfx(S, 'boom'); for (const e of S.enemies) if (e.active && e.hp > 0 && Math.hypot(e.pos.x - at.x, e.pos.z - at.z) <= R) allyHit(S, e, leapDmg, .5); };
+    if (mv.t === 'beam') {
+      const srcs = mv.from === 'eyes' ? [() => { const v = new V3(); const b = m.A.B && m.A.B.head; if (b) { b.updateWorldMatrix(true, false); v.setFromMatrixPosition(b.matrixWorld); } else v.set(m.pos.x, m.pos.y + 1.6, m.pos.z); return v; }] : [() => hand('L')];
+      const g = new T.Group(), b = beamMesh(mv.col); g.add(b); let done = false;
+      addObj(S, { m: g, t: 0, life: .6, kind: 'abeam', update() { if (!alive()) { g.visible = false; return; } setBeam(b, srcs[0](), eCenter(t), .075); if (!done && this.t > .12) { done = true; allyHit(S, t, dmg); } } });
+      sfx(S, 'beam');
+    } else if (mv.t === 'shot' || mv.t === 'cloud' || mv.t === 'pull') {
+      const ball = new T.Mesh(_sphGeo, mat(mv.col, false, 1)); ball.scale.setScalar(mv.size || .3); ball.position.copy(hand('R')); let done = false;
+      addObj(S, { m: ball, t: 0, life: 1.4, kind: 'ashot', update(dt) {
+        if (done || !alive()) { ball.visible = false; return; }
+        const to = eCenter(t).sub(ball.position), d = to.length(); if (d < .6) { done = true; ball.visible = false; spawnFx(S, 'flash', eCenter(t), .22, mv.col, 1); allyHit(S, t, dmg, .5);
+          if (mv.t === 'pull') { const dx = m.pos.x - t.pos.x, dz = m.pos.z - t.pos.z, l = Math.hypot(dx, dz) || 1, k = Math.max(0, l - 2); t.pos.x += dx / l * k * .7; t.pos.z += dz / l * k * .7; } return; }
+        ball.position.addScaledVector(to.normalize(), Math.min(d, 16 * dt));
+      } });
+      if (mv.t === 'pull' || mv.web) strand(S, () => hand('R'), () => ball.position.clone(), mv.col, .45, .03, { sag: .4 });
+      sfx(S, 'whoosh');
+    } else if (mv.t === 'slam') { const at = m.pos.clone(); at.y = S.ground; area(at, Math.min(5, mv.R || 4.5), dmg); }
+    else if (mv.t === 'leap') {
+      const a = m.pos.clone(), b = t.pos.clone(); m.flyT = .55;
+      addObj(S, { m: new T.Group(), t: 0, life: .65, kind: 'watch', update() { const q = clamp(this.t / .5, 0, 1); m.pos.x = lerp(a.x, b.x - Math.sin(m.yaw) * 1.4, q); m.pos.z = lerp(a.z, b.z - Math.cos(m.yaw) * 1.4, q); m.pos.y = a.y + Math.sin(q * PI) * 2.6; if (q >= 1 && !this.hit) { this.hit = 1; m.pos.y = a.y; const at = b.clone(); at.y = S.ground; area(at, Math.min(4.5, mv.R || 4), dmg); } } });
+    } else {   /* اندفاع / انتقال خاطف: يظهر ورا الخصم ويضرب */
+      const from = new V3(m.pos.x, m.pos.y + 1, m.pos.z); spawnFx(S, 'flash', from, .2, mv.col, 1);
+      const sa = t.yaw + PI + (Math.random() - .5); m.pos.x = clamp(t.pos.x + Math.sin(sa) * 1.6, S.B.x0 + .5, S.B.x1 - .5); m.pos.z = clamp(t.pos.z + Math.cos(sa) * 1.6, S.B.z0 + .5, S.B.z1 - .5);
+      spawnFx(S, 'flash', new V3(m.pos.x, m.pos.y + 1, m.pos.z), .25, mv.col, 1.2); sfx(S, 'whoosh'); m.strikeT = .3; m.hitDone = 1; allyHit(S, t, dmg, .6);
+    }
+  }
   function updateMates(S, dt) {
     const ms = S.mates; if (!ms || !ms.length || S.state !== 'play') return;
-    for (const m of ms) {
-      const p = m.A.p;
-      let t = null, bd = 1e9;
-      for (const e of (S.enemies || [])) { if (!e.active || e.hp <= 0 || !e.A.holder.visible) continue; const d = Math.hypot(e.pos.x - m.pos.x, e.pos.z - m.pos.z); if (d < bd) { bd = d; t = e; } }
-      if (!t) { p.spd = 0; try { PH4.applyPose(m.A); } catch (er) { } continue; }
-      m.yaw = Math.atan2(t.pos.x - m.pos.x, t.pos.z - m.pos.z);
-      m.A.holder.rotation.y = m.yaw;
-      if (bd > 2.05) {
-        const v = 3.1; m.pos.x += Math.sin(m.yaw) * v * dt; m.pos.z += Math.cos(m.yaw) * v * dt;
-        p.spd = 1; p.ph = (p.ph || 0) + dt * 9;
+    const H = S.hero, B = S.B, foes = (S.enemies || []).filter(e => e.active && e.hp > 0 && e.A.holder.visible);
+    const mine = nearestEnemy(S, 80, false);
+    for (let i = 0; i < ms.length; i++) {
+      const m = ms[i], p = m.A.p;
+      if (m.side == null) { m.side = i % 2 ? 1 : -1; m.orb = (i + 1) * 2.1; m.castAt = S.t + 1.8 + i * 1.3; m.ultAt = S.t + 9 + i * 3; m.think = 0; m.atkCd = .4 + i * .3; }
+      let spd = 0;
+      if (S.Q || S.res || !foes.length) { p.spd = 0; p.act = null; m.cast = null; try { PH4.applyPose(m.A); } catch (er) { } continue; }
+      m.think -= dt;
+      if (!m.tg || m.tg.hp <= 0 || !m.tg.active || m.think <= 0) {
+        m.think = 1.4 + Math.random() * 1.2; let best = null, bs = 1e9;
+        for (const e of foes) { let sc = Math.hypot(e.pos.x - m.pos.x, e.pos.z - m.pos.z); for (const o of ms) if (o !== m && o.tg === e) sc += 7; if (e === mine && foes.length > 1) sc += 5; if (sc < bs) { bs = sc; best = e; } }
+        m.tg = best;
+      }
+      const t = m.tg, dx = t.pos.x - m.pos.x, dz = t.pos.z - m.pos.z, d = Math.hypot(dx, dz) || 1;
+      let want = Math.atan2(dx, dz);
+      if (m.flyT > 0) { m.flyT -= dt; p.act = 'smash'; p.actT = .6; }
+      else if (m.cast) {
+        const c = m.cast; c.t += dt; p.act = c.mv.pose; p.actT = clamp(c.t / c.wind, 0, 1);
+        if (c.t >= c.wind) { m.cast = null; p.actT = 1; try { allyRelease(S, m, t, c.slot, c.mv); } catch (er) { console.warn('ally ability', er); } }
+      } else if (m.dodgeT > 0) {
+        m.dodgeT -= dt; m.pos.x += -dz / d * m.side * 7 * dt; m.pos.z += dx / d * m.side * 7 * dt; spd = 1.5; p.act = null;
       } else {
-        p.spd = 0;
+        if (t.cast && d < 7 && m.saw !== t.cast) { m.saw = t.cast; if (Math.random() < .55) { m.dodgeT = .3; m.side = -m.side; } }
+        if (S.t >= m.castAt && d < 13 && m.strikeT <= 0) {
+          const k = m.key, set = DUEL_MOVES[k] || DUEL_MOVES_DEF; let slot;
+          if (S.t >= m.ultAt) { slot = 'ult'; m.ultAt = S.t + ALLY.ultGap; } else { const pool = ['mid', 's2', 's3'].filter(x => x !== m.lastSlot); slot = pool[Math.floor(Math.random() * pool.length)]; }
+          m.lastSlot = slot; m.castAt = S.t + rnd(ALLY.gap[0], ALLY.gap[1]); m.cast = { t: 0, wind: slot === 'ult' ? .75 : .45, mv: set[slot], slot };
+          spawnFx(S, 'flash', new V3(m.pos.x, m.pos.y + 1, m.pos.z), m.cast.wind, set[slot].col, 1.1);
+        }
         if (m.strikeT > 0) {
-          m.strikeT -= dt; p.actT = clamp(1 - m.strikeT / .5, 0, 1);
-          if (m.strikeT < .22 && !m.hitDone) { m.hitDone = 1; try { damageEnemy(S, t, 62 + Math.round(Math.random() * 26), { knock: 1.0, shake: .25, size: .5, hitstop: .04, hitPart: 'chest', sound: 'punch', tier: 'strike' }); } catch (er) { } }
+          m.strikeT -= dt; p.actT = clamp(1 - m.strikeT / .34, 0, 1);
+          if (m.strikeT < .17 && !m.hitDone) { m.hitDone = 1; if (d < 2.7) allyHit(S, t, 16 + Math.round(Math.random() * 10)); }
         } else {
-          m.atkCd = (m.atkCd || 0) - dt;
-          if (m.atkCd <= 0) { m.atkCd = 1.4 + Math.random() * .7; m.strikeT = .5; m.hitDone = 0; p.act = Math.random() < .5 ? 'punch' : 'kick'; p.actT = 0; }
-          else p.act = null;
+          p.act = null; m.orb += m.side * dt * .8;
+          const gx = t.pos.x + Math.sin(m.orb) * 1.9, gz = t.pos.z + Math.cos(m.orb) * 1.9, gd = Math.hypot(gx - m.pos.x, gz - m.pos.z);
+          if (gd > .25) { const v = d > 4 ? 5.2 : 2.6, st = Math.min(gd, v * dt); m.pos.x += (gx - m.pos.x) / gd * st; m.pos.z += (gz - m.pos.z) / gd * st; spd = d > 4 ? 1.2 : .7; if (d > 4) want = Math.atan2(gx - m.pos.x, gz - m.pos.z); }
+          m.atkCd -= dt;
+          if (m.atkCd <= 0 && d < 2.6) { m.atkCd = .9 + Math.random() * 1.1; m.strikeT = .34; m.hitDone = 0; p.act = ['punch', 'punch', 'kick'][Math.floor(Math.random() * 3)]; p.actT = 0; }
         }
       }
+      /* ما يلزقوش في بعض ولا في البطل، وما يقفوش قدام الكاميرا */
+      const push = (ox, oz, min) => { const ax = m.pos.x - ox, az = m.pos.z - oz, l = Math.hypot(ax, az); if (l < min) { const u = l > .01 ? (min - l) / l : 0, s = Math.min(1, dt * 10); if (l > .01) { m.pos.x += ax * u * s; m.pos.z += az * u * s; } else m.pos.x += m.side * min * s; } };
+      for (const o of ms) if (o !== m) push(o.pos.x, o.pos.z, 2.2);
+      push(H.pos.x, H.pos.z, 1.8);
+      for (const e of foes) push(e.pos.x, e.pos.z, 1.2);
+      const cp = S.camera && S.camera.position; if (cp) { push(cp.x, cp.z, 3.2); push((cp.x + H.pos.x) / 2, (cp.z + H.pos.z) / 2, 2.2); }
+      m.pos.x = clamp(m.pos.x, B.x0 + .4, B.x1 - .4); m.pos.z = clamp(m.pos.z, B.z0 + .4, B.z1 - .4);
+      m.yaw = ang(m.yaw, want, 1 - Math.exp(-12 * dt)); m.A.holder.rotation.y = m.yaw;
+      p.spd = spd; if (spd) p.ph = (p.ph || 0) + dt * 9;
       try { PH4.applyPose(m.A); } catch (er) { }
     }
   }

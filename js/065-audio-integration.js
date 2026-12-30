@@ -256,6 +256,7 @@ function __batalAudioBoot() {
   function playCustomEffect(name, gain) {
     const path = customEffects[name];
     if (!path || !soundAllowed()) return false;
+    if (window.__fastAudio && window.__fastAudio.play(new URL(audioSrc(path), location.href).href, effectsVolume * (Number(gain) || 1))) return true;
     const a = new Audio(audioSrc(path)); a.preload = 'auto';
     a.volume = Math.max(0, Math.min(1, effectsVolume * (Number(gain) || 1)));
     activeEffects.add(a);

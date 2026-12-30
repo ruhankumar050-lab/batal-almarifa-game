@@ -345,6 +345,19 @@ const SPEECH = {
   "historical_warcry": "assets/audio/051.mp3"
 }
   /* تحميل كسول: مفيش أي ملف صوت بينزل قبل أول تشغيل فعلي (كان بينزّل ~١ ميجا مع أول فتح للصفحة) */
+  /* تشغيل فوري للمؤثرات (WebAudio): الصوت بيتفك مرة واحدة ويتشغّل في نفس لحظة الضربة، بدل عنصر audio جديد كل مرة */
+  window.__fastAudio = (() => {
+    let ctx = null; const buf = new Map();
+    const ac = () => { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (C) { try { ctx = new C({ latencyHint: 'interactive' }); } catch (e) { ctx = null; } } } return ctx; };
+    const load = src => { const c = ac(); if (!c || !src || buf.has(src)) return; buf.set(src, null); fetch(src).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => c.decodeAudioData(b, ok, no))).then(x => buf.set(src, x)).catch(() => { }); };
+    const play = (src, vol, rate) => {
+      const c = ac(); if (!c) return false; if (c.state !== 'running') { c.resume().catch(() => { }); return false; }
+      const x = buf.get(src); if (!x) { load(src); return false; }
+      const s = c.createBufferSource(), g = c.createGain(); s.buffer = x; s.playbackRate.value = rate || 1; g.gain.value = Math.max(0, Math.min(1, vol)); s.connect(g); g.connect(c.destination); s.start(); return true;
+    };
+    document.addEventListener('pointerdown', () => { const c = ac(); if (c && c.state !== 'running') c.resume().catch(() => { }); }, true);
+    return { play, load, buf, preload() { [SOURCES, PAIN_BANK].forEach(o => Object.values(o).forEach(load)); } };
+  })();
   const mkAudio = src => { const a = new Audio(src); try { a.preload = 'none'; } catch (e) { } return a; };
   const files = Object.fromEntries(Object.entries(SOURCES).map(([k,src]) => [k, mkAudio(src)]));
   const speechFiles = Object.fromEntries(Object.entries(SPEECH).map(([k,src]) => [k, mkAudio(src)]));
@@ -374,7 +387,7 @@ const SPEECH = {
   function playFile(key,gain=1){
     if(!enabled||!sfxOn) return;
     if(!ready) init();
-    const base=files[key]||files.click, a=base.cloneNode(true); a.volume=Math.max(0,Math.min(1,volume*gain)); a.currentTime=0; active.push(a);
+    const base=files[key]||files.click; if(window.__fastAudio.play(base.src, volume*gain)) return; const a=base.cloneNode(true); a.volume=Math.max(0,Math.min(1,volume*gain)); a.currentTime=0; active.push(a);
     const clean=()=>{active=active.filter(x=>x!==a);a.removeEventListener('ended',clean);}; a.addEventListener('ended',clean); a.play().catch(()=>{});
   }
   /* غوكو وفيجيتا: لا نملك أصوات الأنمي الأصلية (حقوق)، فنستخدم أداءات أبطال اللعبة بطبقة صوت مختلفة */
@@ -389,7 +402,7 @@ const SPEECH = {
   function playSpeech(kind,type,gain=1){
     const key=speechKey(kind,type); if(!key||!enabled||!sfxOn) return false;
     if(!ready) init();
-    const base=speechFiles[key], a=base.cloneNode(true); a.volume=Math.max(0,Math.min(1,volume*gain)); a.currentTime=0; rate(a); active.push(a);
+    const base=speechFiles[key]; if(window.__fastAudio.play(base.src, volume*gain, curRate)) return true; const a=base.cloneNode(true); a.volume=Math.max(0,Math.min(1,volume*gain)); a.currentTime=0; rate(a); active.push(a);
     const clean=()=>{active=active.filter(x=>x!==a);a.removeEventListener('ended',clean);}; a.addEventListener('ended',clean); a.play().catch(()=>{}); return true;
   }
   function playPain(kind,event,gain=1){
@@ -400,7 +413,7 @@ const SPEECH = {
     const tier=event==='painLight'||event==='getup'?'painLight':(event==='painHeavy'||event==='knock'||event==='down'?'painHeavy':'pain');
     const options=(m&&m[tier]&&m[tier].length)?m[tier]:PAIN_VARIANTS.sold.pain;
     const key=options[Math.floor(Math.random()*options.length)];
-    const base=painFiles[key]; if(!base) return false;
+    const base=painFiles[key]; if(!base) return false; if(window.__fastAudio.play(base.src, volume*gain, curRate)) return true;
     const a=base.cloneNode(true); a.volume=Math.max(0,Math.min(1,volume*gain)); a.currentTime=0; rate(a); active.push(a);
     const clean=()=>{active=active.filter(x=>x!==a);a.removeEventListener('ended',clean);}; a.addEventListener('ended',clean); a.play().catch(()=>{}); return true;
   }
