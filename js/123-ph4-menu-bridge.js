@@ -140,15 +140,15 @@
 <div class="duel-step"><h3><i>١</i> الصعوبة</h3><div class="duel-opts">${DUEL_DIFFS.map(d => opt('duel-diff', d[0], d[1], d[2], cfg.diff === d[0])).join('')}</div></div>
 <div class="duel-step"><h3><i>٢</i> بطلّك</h3><div class="duel-opts">${hs.map(heroBtn).join('')}</div></div>
 <div class="duel-step"><h3><i>٣</i> لوحدك ولا مع فريق</h3><div class="duel-opts">${opt('duel-team', 'solo', 'لوحدي', 'أنت ضد الخصوم', cfg.team === 'solo')}${opt('duel-team', 'team', 'مع فريق', 'زملاء يقاتلوا معاك', cfg.team === 'team')}</div>${cfg.team === 'team' ? `<p style="margin:10px 0 6px;font-size:13px;color:#c9d3ea">اختار مين يقاتل معاك (لحد ٢):</p><div class="duel-opts">${hs.filter(k => k !== cfg.hero).map(mateBtn).join('')}</div>` : ''}</div>
-<div class="duel-step"><h3><i>٤</i> عدد الخصوم</h3><div class="duel-opts">${[1, 2, 3, 4, 5].map(n => opt('duel-count', String(n), n + ' خصم', n === 1 ? 'واحد ورا التاني' : n + ' مع بعض', cfg.count === n)).join('')}</div><p class="duel-hint">كل ما خصم يقع، ييجي غيره مكانه</p></div>
+<div class="duel-step"><h3><i>٤</i> عدد الخصوم</h3><div class="duel-opts">${[1, 2, 3, 4, 5].map(n => opt('duel-count', String(n), n + ' خصم', n === 1 ? 'واحد واحد' : n + ' مع بعض', cfg.count === n)).join('')}</div><p class="duel-hint">الخصوم الجداد يظهروا بعد ما تقضي على اللي في الحلبة كلهم</p></div>
 <button class="duel-start" id="duelStart" type="button" data-action="duel-start" ${ready ? '' : 'disabled'}>${ready ? 'ابدأ النزال 🔥' : 'اختار: ' + missing.join(' · ')}</button>
 ${sum}</div></main>`);
   }
   function launchDuel() {
     const c = C(), app = c.app, cfg = duelCfg();
     if (!cfg.diff || !cfg.hero || !cfg.team || !cfg.count || (cfg.team === 'team' && !cfg.mates.length)) return false;
-    const pool = DUEL_FOES.filter(k => hasGLB(k) && k !== cfg.hero);
-    /* العدد المختار = اللي في الحلبة في نفس الوقت، وكل ما واحد يقع ييجي غيره لحد ما الأبطال كلهم يخلصوا */
+    const pool = DUEL_FOES.filter(k => hasGLB(k) && k !== cfg.hero && !(cfg.team === 'team' && cfg.mates.includes(k)));
+    /* العدد المختار = اللي في الحلبة في نفس الوقت، والموجة الجاية تظهر بعد ما الموجة كلها تقع */
     const enemies = pool.slice().sort(() => Math.random() - .5);
     let rows = []; try { const V = (window.__core && window.__core.V3) || window.V3_QUESTION_GRADE || null; const only = c.chosenSet(); const qs = (V && V.questions) || []; rows = qs.filter(q => q && (!only.size || only.has(q.lessonId || q.lesson)) && Array.isArray(q.options) && q.options.length >= 2).map(q => ({ prompt: q.prompt, options: q.options, answerKey: q.answerKey, explanation: q.explanation, lesson: q.lesson, lessonId: q.lessonId, unit: q.unit, id: q.id, subject: q.subject, grade: q.grade })); } catch (e) { rows = []; }
     const root = document.getElementById('v3-app'); root && root.classList.add('v3-hidden');
