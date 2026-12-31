@@ -1,0 +1,24 @@
+name: release-apk
+on:
+  push:
+    paths:
+      - .github/workflows/release-apk.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK from VPS and verify sha256
+        run: |
+          curl -fsSL --retry 3 -o sultan-3.2.3-lan-v5.apk https://vps.alsoltaan.com/apk/sultan-3.2.3-lan-v5.apk
+          echo "6cda89a916a1a36ee3a54ba1db53a21f9109306aec7234177654d5033e6b2be0  sultan-3.2.3-lan-v5.apk" | sha256sum -c -
+      - name: Publish release v5 with the APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view v5 >/dev/null 2>&1 || gh release create v5 --title "v5 sultan 3.2.3 LAN" --notes "sultan-3.2.3-lan-v5.apk sha256 6cda89a916a1a36ee3a54ba1db53a21f9109306aec7234177654d5033e6b2be0"
+          gh release upload v5 sultan-3.2.3-lan-v5.apk --clobber
+          gh release view v5 --json assets --jq '.assets[] | .name + " " + (.size|tostring)'
