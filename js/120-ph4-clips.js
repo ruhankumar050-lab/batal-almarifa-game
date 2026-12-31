@@ -12,8 +12,8 @@
   /* ---------------- جدول الأبطال ---------------- */
   /* h = الطول بالمتر، sp = سرعة الجري، jump = سرعة القفز، mv = حركة خاصة: fly / climb / dash / glide / leap / speed */
   const HERO = {
-    spider:  { n: 'سبايدر مان', fam: 'mixamo', h: 1.78, sp: 7.5, jump: 8.5, mv: 'climb', mvN: 'تسلّق الجدران', ico: '🕷', atk: 'web' },
-    venom:   { n: 'فينوم', fam: 'ue', h: 2.35, sp: 7.5, jump: 8.5, mv: 'climb', mvN: 'تسلّق الجدران', ico: '🕸', atk: 'claw' },
+    spider:  { n: 'سبايدر مان', fam: 'mixamo', h: 1.78, sp: 7.5, jump: 8.5, mv: 'climb', mvN: 'تنقل بالشبك', ico: '🕷', atk: 'web' },
+    venom:   { n: 'فينوم', fam: 'ue', h: 2.35, sp: 7.5, jump: 8.5, mv: 'climb', mvN: 'تنقل بالشبك', ico: '🕸', atk: 'claw' },
     superman:{ n: 'سوبرمان', fam: 'valve', h: 1.92, sp: 7, jump: 8, mv: 'fly', mvN: 'الطيران', ico: '🦸', fly: 15, atk: 'laser' },
     ironman: { n: 'أيرون مان', fam: 'ue', h: 1.88, sp: 7, jump: 8, mv: 'fly', mvN: 'الطيران', ico: '🤖', fly: 13, atk: 'blast' },
     hulk:    { n: 'هالك', fam: 'bip', straightLeg: 1, fol: 1, h: 2.7, sp: 6.5, jump: 15, mv: 'leap', mvN: 'قفزة عملاقة', ico: '💪', atk: 'smash' },
@@ -23,7 +23,18 @@
     thanos:  { n: 'ثانوس', fam: 'ue', h: 3.0, sp: 6, jump: 11, mv: 'leap', mvN: 'وثبة ثقيلة', ico: '🟣', atk: 'smash' },
     salah:   { n: 'صلاح الدين', fam: 'ue', h: 1.82, sp: 7.5, jump: 8.5, mv: 'dash', mvN: 'اندفاع', ico: '🗡', atk: 'slash' },
     mehmed:  { n: 'محمد الفاتح', fam: 'ue', h: 2.0, sp: 1.35, jump: 7.0, mv: 'dash', mvN: 'اندفاع', ico: '🛡', atk: 'slash' },   /* مشي بشري (~٢.٦ م/ث) مش جري زي فلاش */
-    joker:   { n: 'الجوكر', fam: 'ue', h: 1.82, sp: 6, jump: 8, mv: 'none', ico: '🃏', atk: 'shoot' }
+    joker:   { n: 'الجوكر', fam: 'ue', h: 1.82, sp: 6, jump: 8, mv: 'none', ico: '🃏', atk: 'shoot' },
+    doom:    { n: 'دكتور دوم', fam: 'valve2', h: 2.02, sp: 6.8, jump: 8, mv: 'fly', mvN: 'الطيران', ico: '🟢', fly: 13, atk: 'blast' },
+    thor:    { n: 'ثور', fam: 'thor', h: 2.08, sp: 7, jump: 9, mv: 'fly', mvN: 'الطيران', ico: '⚡', fly: 13, atk: 'smash' },
+    black:   { n: 'العنكبوت الأسود', fam: 'mixamo', src: 'spider', tint: '#3a3f4d', h: 1.8, sp: 7.8, jump: 8.8, mv: 'climb', mvN: 'تنقل بالشبك', ico: '🕷', atk: 'web' },
+    goku:    { n: 'غوكو', fam: 'bt3', h: 1.84, sp: 8, jump: 9, mv: 'fly', mvN: 'الطيران', ico: '🐉', fly: 15, atk: 'blast' },
+    vegeta:  { n: 'فيجيتا', fam: 'bt3', h: 1.76, sp: 8, jump: 9, mv: 'fly', mvN: 'الطيران', ico: '💥', fly: 15, atk: 'blast' },
+    qutuz:     { n: 'سيف الدين قطز', fam: 'ue', src: 'arab2', sword: 1, rc: { dark: '#1c2f58', gold: '#d3dae6', mix: .55 }, h: 1.86, sp: 7.2, jump: 8.5, mv: 'dash', mvN: 'اندفاع', ico: '🗡', atk: 'slash' },
+    baybars:   { n: 'الظاهر بيبرس', fam: 'ue', src: 'arab1', sword: 1, rc: { dark: '#35204f', gold: '#ecc65a', mix: .55 }, h: 1.9, sp: 7.2, jump: 8.5, mv: 'dash', mvN: 'اندفاع', ico: '🦁', atk: 'slash' },
+    osman:     { n: 'عثمان الأول', fam: 'ue', src: 'arab1', sword: 1, rc: { dark: '#1f4a2d', gold: '#c7a45a', mix: .55 }, h: 1.86, sp: 7.2, jump: 8.5, mv: 'dash', mvN: 'اندفاع', ico: '🏹', atk: 'slash' },
+    alparslan: { n: 'ألب أرسلان', fam: 'ue', src: 'barb', sword: 1, h: 1.9, sp: 7, jump: 8.5, mv: 'dash', mvN: 'اندفاع', ico: '🛡', atk: 'slash' },
+    tariq:     { n: 'طارق بن زياد', fam: 'ue', src: 'arab2', sword: 1, rc: { dark: '#25462d', gold: '#eadfc2', mix: .55 }, h: 1.86, sp: 7.4, jump: 8.5, mv: 'dash', mvN: 'اندفاع', ico: '⛵', atk: 'slash' },
+    tashfin:   { n: 'يوسف بن تاشفين', fam: 'ue', src: 'arab2', sword: 1, rc: { dark: '#26262b', gold: '#bfa15a', mix: .6 }, h: 1.86, sp: 7, jump: 8.5, mv: 'dash', mvN: 'اندفاع', ico: '🐪', atk: 'slash' }
   };
   /* أسلوب مشي/جري خاص بكل بطل (لا يوجد جري واحد مشترك): stride طول الخطوة، lean ميل الجذع، arm/armL/armR تأرجح الذراعين، bob ارتجاج الجسم، elb ثني المرفق */
   const GAIT_STYLE = {
@@ -54,6 +65,17 @@
     thanos:  { dmgK: 1.5, costs: { punch: 10, kick: 10, dodge: 6 }, kitMid: { key: 'ppunch',   n: 'لكمة القوة',      ico: '💜', cost: 30, cd: 6,  range: 2.8,  dmg: 190, pose: 'smash', col: '#c77dff' },             kitUlt: { key: 'snap',     n: 'طقطقة الأصبع',     ico: '🫰', cost: 70, cd: 16, aoe: 5,   dmg: 270, stun: 1, pose: 'smash', col: '#e0b0ff' } },
     salah:   { dmgK: 1.1, costs: { punch: 10, kick: 10, dodge: 5 }, kitMid: { key: 'charge',   n: 'اندفاع الفارس',   ico: '🐎', cost: 30, cd: 7,  dash: 8, width: 2, dmg: 150, pose: 'slash', col: '#ffd166' }, kitUlt: { key: 'stormride', n: 'عاصفة الفرسان',    ico: '⚔', cost: 70, cd: 14, aoe: 4.5, dmg: 270, pose: 'slash', col: '#ffd166' } },
     mehmed:  { dmgK: 1.1, costs: { punch: 10, kick: 10, dodge: 5 }, kitMid: { key: 'cannon',   n: 'قذيفة المدفع',    ico: '💣', cost: 30, cd: 7,  range: 12,   dmg: 180, pose: 'shoot', col: '#d0d0d0', beam: 1 },   kitUlt: { key: 'barrage',  n: 'وابل الفتح',       ico: '🏰', cost: 70, cd: 14, cone: 7,  dmg: 270, pose: 'shoot', col: '#ffd9a0' } },
+    doom:    { dmgK: 1.3, costs: { punch: 10, kick: 10, dodge: 4 }, kitMid: { key: 'doom_m', n: 'دفقة القفاز', ico: '🧤', cost: 30, cd: 6, range: 9, dmg: 150, pose: 'shoot', col: '#46ff8a' }, kitUlt: { key: 'doom_u', n: 'سحر فون دووم', ico: '🔮', cost: 70, cd: 13, aoe: 5, dmg: 270, pose: 'smash', col: '#46ff8a' } },
+    thor:    { dmgK: 1.45, costs: { punch: 10, kick: 10, dodge: 4 }, kitMid: { key: 'thor_m', n: 'رمية المطرقة', ico: '🔨', cost: 30, cd: 6, range: 9, dmg: 150, pose: 'shoot', col: '#8fd8ff' }, kitUlt: { key: 'thor_u', n: 'عاصفة الرعد', ico: '⛈', cost: 70, cd: 13, aoe: 5, dmg: 270, pose: 'smash', col: '#8fd8ff' } },
+    black:   { dmgK: 1.0, costs: { punch: 10, kick: 10, dodge: 4 }, kitMid: { key: 'black_m', n: 'رمية الشبكة', ico: '🕸', cost: 30, cd: 6, range: 9, dmg: 150, pose: 'shoot', col: '#c9d2e8' }, kitUlt: { key: 'black_u', n: 'قبة الشبكات', ico: '🌀', cost: 70, cd: 13, aoe: 5, dmg: 270, pose: 'smash', col: '#c9d2e8' } },
+    goku:    { dmgK: 1.3, costs: { punch: 10, kick: 10, dodge: 4 }, kitMid: { key: 'goku_m', n: 'كاميهاميها', ico: '🔵', cost: 30, cd: 6, range: 9, dmg: 150, pose: 'shoot', col: '#6fd3ff' }, kitUlt: { key: 'goku_u', n: 'جنكي داما', ico: '☀', cost: 70, cd: 13, aoe: 5, dmg: 270, pose: 'smash', col: '#6fd3ff' } },
+    vegeta:  { dmgK: 1.3, costs: { punch: 10, kick: 10, dodge: 4 }, kitMid: { key: 'vegeta_m', n: 'غاليك غن', ico: '🟣', cost: 30, cd: 6, range: 9, dmg: 150, pose: 'shoot', col: '#c58bff' }, kitUlt: { key: 'vegeta_u', n: 'فاينال فلاش', ico: '💛', cost: 70, cd: 13, aoe: 5, dmg: 270, pose: 'smash', col: '#c58bff' } },
+    qutuz:   { dmgK: 1.1, costs: { punch: 10, kick: 10, dodge: 4 }, kitMid: { key: 'qutuz_m', n: 'ضربة السيف', ico: '⚔', cost: 30, cd: 6, range: 9, dmg: 150, pose: 'shoot', col: '#ffd166' }, kitUlt: { key: 'qutuz_u', n: 'هجمة الفرسان', ico: '🐎', cost: 70, cd: 13, aoe: 5, dmg: 270, pose: 'smash', col: '#ffd166' } },
+    baybars: { dmgK: 1.1, costs: { punch: 10, kick: 10, dodge: 4 }, kitMid: { key: 'baybars_m', n: 'ضربة السيف', ico: '⚔', cost: 30, cd: 6, range: 9, dmg: 150, pose: 'shoot', col: '#ffd166' }, kitUlt: { key: 'baybars_u', n: 'هجمة الفرسان', ico: '🐎', cost: 70, cd: 13, aoe: 5, dmg: 270, pose: 'smash', col: '#ffd166' } },
+    osman:   { dmgK: 1.1, costs: { punch: 10, kick: 10, dodge: 4 }, kitMid: { key: 'osman_m', n: 'ضربة السيف', ico: '⚔', cost: 30, cd: 6, range: 9, dmg: 150, pose: 'shoot', col: '#ffd166' }, kitUlt: { key: 'osman_u', n: 'هجمة الفرسان', ico: '🐎', cost: 70, cd: 13, aoe: 5, dmg: 270, pose: 'smash', col: '#ffd166' } },
+    alparslan: { dmgK: 1.1, costs: { punch: 10, kick: 10, dodge: 4 }, kitMid: { key: 'alparslan_m', n: 'ضربة السيف', ico: '⚔', cost: 30, cd: 6, range: 9, dmg: 150, pose: 'shoot', col: '#ffd166' }, kitUlt: { key: 'alparslan_u', n: 'هجمة الفرسان', ico: '🐎', cost: 70, cd: 13, aoe: 5, dmg: 270, pose: 'smash', col: '#ffd166' } },
+    tariq:   { dmgK: 1.1, costs: { punch: 10, kick: 10, dodge: 4 }, kitMid: { key: 'tariq_m', n: 'ضربة السيف', ico: '⚔', cost: 30, cd: 6, range: 9, dmg: 150, pose: 'shoot', col: '#ffd166' }, kitUlt: { key: 'tariq_u', n: 'هجمة الفرسان', ico: '🐎', cost: 70, cd: 13, aoe: 5, dmg: 270, pose: 'smash', col: '#ffd166' } },
+    tashfin: { dmgK: 1.1, costs: { punch: 10, kick: 10, dodge: 4 }, kitMid: { key: 'tashfin_m', n: 'ضربة السيف', ico: '⚔', cost: 30, cd: 6, range: 9, dmg: 150, pose: 'shoot', col: '#ffd166' }, kitUlt: { key: 'tashfin_u', n: 'هجمة الفرسان', ico: '🐎', cost: 70, cd: 13, aoe: 5, dmg: 270, pose: 'smash', col: '#ffd166' } },
     joker:   { dmgK: .75, costs: { punch: 10, kick: 10, dodge: 4 }, kitMid: { key: 'gas',      n: 'غاز الضحك',       ico: '🎈', cost: 30, cd: 6,  range: 8,    dmg: 120, stun: 2, pose: 'shoot', col: '#8aff5a', beam: 1 }, kitUlt: { key: 'punchline', n: 'قفشة الجوكر',      ico: '🃏', cost: 70, cd: 13, aoe: 5,   dmg: 270, stun: 1.2, pose: 'smash', col: '#d06bff' } }
   };
   Object.keys(V6_KITS).forEach(k => { if (HERO[k]) Object.assign(HERO[k], V6_KITS[k]); });
@@ -66,6 +88,8 @@
     bip: { pelvis: /^Bip001_Pelvis/, spine: [/^Bip001_Spine_\d/, /^Bip001_Spine1_/, /^Bip001_Spine2_/], neck: [/^Bip001_Neck_/], head: /^Bip001_Head_/,
       side: (S, k) => new RegExp('^Bip001_' + S + '_' + { clav: 'Clavicle_', up: 'UpperArm_', fore: 'Forearm_', hand: 'Hand_', thigh: 'Thigh_', calf: 'Calf_', foot: 'Foot_', toe: 'Toe0_' }[k]), L: 'L', R: 'R' },
     valve: { pelvis: /Bip01_Pelvis_/, spine: [/Bip01_Spine_\d/, /Bip01_Spine1_/, /Bip01_Spine2_/, /Bip01_Spine4_/], neck: [/Bip01_Neck1_/], head: /Bip01_Head1_/,
+      side: (S, k) => new RegExp('Bip01_' + S + '_' + { clav: 'Clavicle_', up: 'UpperArm_', fore: 'Forearm_', hand: 'Hand_', thigh: 'Thigh_', calf: 'Calf_', foot: 'Foot_', toe: 'Toe0_' }[k]), L: 'L', R: 'R' },
+    valve2: { pelvis: /Bip01_Pelvis_/, spine: [/Bip01_Spine_\d/, /Bip01_Spine1_/, /Bip01_Spine2_/, /Bip01_Spine4_/], neck: [/Bip01_Neck1_/], head: /Bip01_Head_/,
       side: (S, k) => new RegExp('Bip01_' + S + '_' + { clav: 'Clavicle_', up: 'UpperArm_', fore: 'Forearm_', hand: 'Hand_', thigh: 'Thigh_', calf: 'Calf_', foot: 'Foot_', toe: 'Toe0_' }[k]), L: 'L', R: 'R' },
     mixamo: { pelvis: /mixamorig:?Hips_/, spine: [/mixamorig:?Spine_\d/, /mixamorig:?Spine1_/, /mixamorig:?Spine2_/], neck: [/mixamorig:?Neck_/], head: /mixamorig:?Head_/,
       side: (S, k) => new RegExp('mixamorig:?' + S + { clav: 'Shoulder_', up: 'Arm_', fore: 'ForeArm_', hand: 'Hand_', thigh: 'UpLeg_', calf: 'Leg_', foot: 'Foot_', toe: 'ToeBase_' }[k]), L: 'Left', R: 'Right' },
@@ -99,7 +123,8 @@
   PH4.files = PH4.files || {};
   function bytesOf(key) {
     if (PH4.files[key]) return PH4.files[key];
-    const G = window.__GLB_B64; const lo = !!(window.BQ && window.BQ.tier <= 0 && G && G[key + '_lo']);
+    const src = (HERO[key] && HERO[key].src) || key;
+    const G = window.__GLB_B64; const lo = !!(window.BQ && window.BQ.tier <= 0 && G && G[src + '_lo']); key = src;
     const b64 = G && (lo ? G[key + '_lo'] : G[key]); if (!b64) return null;
     return Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer;
   }
@@ -370,7 +395,7 @@
     brute: { smash: ['punchC', 'punchD'], slash: ['punchB'], claw: ['punchA'], fjab: ['punchB'], fcross: ['punchD'], fheavy: ['punchC'], flong: ['punchA'], punch: PUNCH, strike: PUNCH, jab: PUNCH, kick: ['kick'], jumpkick: ['fkick'], guard: ['blk'], guardHold: ['blk'] },
     mehmed: { smash: ['gslash'], claw: ['sA4'], fjab: ['punchA', 'punchC'], fcross: ['sA4', 'sA2'], fheavy: ['gslash'], flong: ['kick'], legW: .4, draw: ['draw'], punch: ['gslash'], strike: ['gslash'], slash: ['gslash'], kick: ['kick'], raise: ['blk'], sheath: ['sheath'], guard: ['blk'], guardHold: ['blk'] }
   };
-  const HEROSET = { flash: 'flash', batman: 'martial', spider: 'martial', joker: 'martial', venom: 'martial', goblin: 'martial', superman: 'martial', ironman: 'martial', salah: 'salah', mehmed: 'mehmed', hulk: 'brute', thanos: 'brute', black: 'martial', thor: 'martial', goku: 'martial', vegeta: 'martial', captain: 'martial', qutuz: 'salah', baybars: 'salah', tariq: 'salah', tashfin: 'salah', osman: 'mehmed', alparslan: 'mehmed' };
+  const HEROSET = { doom: 'martial', flash: 'flash', batman: 'martial', spider: 'martial', joker: 'martial', venom: 'martial', goblin: 'martial', superman: 'martial', ironman: 'martial', salah: 'salah', mehmed: 'mehmed', hulk: 'brute', thanos: 'brute', black: 'martial', thor: 'martial', goku: 'martial', vegeta: 'martial', captain: 'martial', qutuz: 'salah', baybars: 'salah', tariq: 'salah', tashfin: 'salah', osman: 'mehmed', alparslan: 'mehmed' };
   const DEATH_FRONT = ['lt_sword_and_shield_death', 'death_from_the_front', 'sword_and_shield_death', 'dying'], DEATH_BACK = ['standing_death_forward_01', 'sword_and_shield_death', 'dying'];
   PH4.clipInfo = { SEG, SETS, HEROSET, DEATH_FRONT, DEATH_BACK };
   PH4.clipsOn = true;
@@ -448,6 +473,7 @@
     const g = await parseGLB(buf), scene = g.scene;
     if (cfg.dropMat) { const rm = []; scene.traverse(n => { if (n.isMesh && n.material && cfg.dropMat.test([].concat(n.material).map(m => m && m.name).join('|'))) rm.push(n); }); rm.forEach(n => n.parent && n.parent.remove(n)); }
     bindPose(scene);
+    try { if (cfg.rc && window.__hgRecolor) window.__hgRecolor(scene, cfg.rc); if (cfg.tint) scene.traverse(n => { if (!n.isMesh || !n.material) return; const dark = m => { const c = m.clone(), im = c.map && c.map.image; if (im && im.width) { const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const x = cv.getContext('2d'); x.filter = 'grayscale(1) brightness(.34) contrast(1.15)'; x.drawImage(im, 0, 0); const t = c.map.clone(); t.source = new T.Source(cv); t.needsUpdate = true; c.map = t; if (c.emissiveMap) c.emissiveMap = t; } if (c.color) c.color.multiply(new T.Color(im ? '#c9d2ea' : cfg.tint)); return c; }; n.material = Array.isArray(n.material) ? n.material.map(dark) : dark(n.material); }); } catch (e) { console.warn('tint', key, e); }
     const B = getBones(scene, cfg.fam); if (!okBones(B)) throw new Error('bones missing ' + key);
     const wp = b => new V3().setFromMatrixPosition(b.matrixWorld);
     const up = wp(B.head).sub(wp(B.pelvis)).normalize(); const fwd = new V3();
@@ -495,9 +521,23 @@
       const l1 = (wpb(B.L.thigh).distanceTo(wpb(B.L.calf)) + wpb(B.R.thigh).distanceTo(wpb(B.R.calf))) / 2, l2 = (wpb(B.L.calf).distanceTo(wpb(B.L.foot)) + wpb(B.R.calf).distanceTo(wpb(B.R.foot))) / 2;
       A.p.leg1 = l1; A.p.leg2 = l2; A.legL = l1 + l2; }
     tilt.updateMatrixWorld(true);
+    try { if (cfg.sword) giveSword(A); } catch (e) { console.warn('sword', e); }
     try { if (key === 'mehmed') buildLowerBody(A); } catch (e) { console.warn('lower', e); }
     A.shadow = blobShadow(Math.max(0.55, cfg.h * 0.32)); A.holder.add(A.shadow); A.shadow.position.y = 0.03;
     return A;
+  }
+
+  /* سيف مقوّس للأبطال التاريخيين اللي مجسمهم من غير سلاح */
+  function giveSword(A) {
+    const hand = A.B.R.hand, fore = A.B.R.fore; if (!hand || !fore) return;
+    A.holder.updateMatrixWorld(true); const sc = new V3(), hq = new Q4(), hp = new V3();
+    hand.matrixWorld.decompose(hp, hq, sc); const k = 1 / (sc.x || 1);
+    const g = new T.Group(), steel = new T.MeshStandardMaterial({ color: '#dfe6ee', metalness: .6, roughness: .3 }), gold = new T.MeshStandardMaterial({ color: '#caa445', metalness: .6, roughness: .4 });
+    const part = (w, h, d, m, y, z) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(0, y, z || 0); g.add(b); return b; };
+    part(.035, .16, .035, gold, 0); part(.05, .035, .2, gold, .09); part(.016, .42, .07, steel, .31); part(.016, .26, .065, steel, .63, .035).rotation.x = .24;
+    const fp = new V3().setFromMatrixPosition(fore.matrixWorld), dir = hp.clone().sub(fp).normalize(), fw = new V3(0, 0, 1).applyQuaternion(A.holder.getWorldQuaternion(new Q4()));
+    const up = fw.multiplyScalar(.85).addScaledVector(dir, .35).add(new V3(0, .25, 0)).normalize().applyQuaternion(hq.clone().invert());
+    g.quaternion.setFromUnitVectors(new V3(0, 1, 0), up); g.scale.setScalar(k); g.position.copy(dir.applyQuaternion(hq.invert())).multiplyScalar(.06 * k); g.traverse(o => { o.frustumCulled = false; }); hand.add(g);
   }
 
   /* ===== محمد الفاتح: إعادة بناء النص التحتاني — حوض وفخذ وركبة مفصلية وساق وكاحل وقدم =====

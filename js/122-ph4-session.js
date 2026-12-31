@@ -901,13 +901,10 @@ bool _bvhIntersectFirstHit(
   const _F = new V3(), _R = new V3();
   function heroAbility(S) {
     if (S.state !== 'play' || S.res) return; const H = S.hero, c = H.cfg, now = S.t;
-    if (H.mode === 'fly') { H.mode = 'ground'; return; } if (H.mode === 'climb') { H.mode = 'ground'; H.vel.set(0, 0, 0); return; }
+    if (H.mode === 'fly') { H.mode = 'ground'; return; } if (H.mode === 'zip') return; if (H.mode === 'climb' && (S.cdt.ab || 0) <= now) { webZip(S); return; }
     if ((S.cdt.ab || 0) > now) { flashMsg(S, 'القدرة في فترة التبريد'); return; }
-    if (c.mv === 'fly') { H.mode = 'fly'; H.vel.y = 6; H.onGround = false; flashMsg(S, 'الطيران مُفعّل — قفز = صعود'); }
-    else if (c.mv === 'climb') {
-      const B = S.B, p = H.pos; const dx0 = p.x - B.x0, dx1 = B.x1 - p.x, dz0 = p.z - B.z0, dz1 = B.z1 - p.z; const m = Math.min(dx0, dx1, dz0, dz1);
-      if (m > 4) { flashMsg(S, 'اقترب من حائط الملعب لتتسلّقه'); return; }
-      H.mode = 'climb'; H.wallN = m === dx0 ? new V3(1, 0, 0) : m === dx1 ? new V3(-1, 0, 0) : m === dz0 ? new V3(0, 0, 1) : new V3(0, 0, -1); H.vel.set(0, 0, 0); flashMsg(S, 'تسلّق الجدار: W/S صعود وهبوط');
+    if (c.mv === 'fly') { H.mode = 'fly'; H.vel.y = 8; H.onGround = false; H.flyTo = S.ground + 6.5; flashMsg(S, 'الطيران مُفعّل — قفز = صعود'); }
+    else if (c.mv === 'climb') { webZip(S);
     } else if (c.mv === 'speed') { H.burst = 4; S.cdt.ab = now + 7; flashMsg(S, '⚡ سرعة خارقة!'); }
     else if (c.mv === 'dash') { H.dashT = .28; S.cdt.ab = now + 2; }
     else if (c.mv === 'leap') { if (H.onGround) { H.vel.y = c.jump * 1.3; H.vel.x += Math.sin(H.yaw) * 9; H.vel.z += Math.cos(H.yaw) * 9; H.onGround = false; S.cdt.ab = now + 3; H.leapLand = true; } }
@@ -917,6 +914,7 @@ bool _bvhIntersectFirstHit(
     const H = S.hero, c = H.cfg, A = H.A, p = A.p, B = S.B, g = S.ground; if (H.hp <= 0) return;
     if (H.downT > 0) {   /* ساقط على الأرض: لا إدخال ولا حركة، ومحمي حتى يقف */
       H.downT -= dt; H.invT = Math.max(0, H.invT - dt); H.vel.set(0, 0, 0); p.spd = 0;
+      if (H.mode !== 'ground') H.mode = 'ground'; if (H.pos.y > g) H.pos.y = Math.max(g, H.pos.y - 14 * dt);   /* اتضرب وهو فوق: يقع */
       A.holder.position.copy(H.pos); A.holder.rotation.y = H.yaw;
       if (A.shadow) { A.shadow.position.y = (g - H.pos.y) + .03; A.shadow.visible = true; }
       PH4.applyPose(A); return;
@@ -948,9 +946,12 @@ bool _bvhIntersectFirstHit(
       if (H.pos.y <= g) { if (!H.onGround) AU.on && PH4._auBurst('land'); if (!H.onGround && H.leapLand) { H.leapLand = false; S.cam.shake = .9; spawnFx(S, 'flash', new V3(H.pos.x, g + .2, H.pos.z), .3, '#ffd9a0', 2.6); AU.on && PH4._auBurst('boom'); } H.pos.y = g; H.vel.y = 0; H.onGround = true; }
     } else if (H.mode === 'fly') {
       const fsp = (c.fly || 12) * slow * (KEYS.ShiftLeft ? 1.4 : 1); const tv = dir.multiplyScalar(fsp); H.vel.x = lerp(H.vel.x, tv.x, 1 - Math.exp(-5 * dt)); H.vel.z = lerp(H.vel.z, tv.z, 1 - Math.exp(-5 * dt));
-      let vy = (wantJump ? 1 : 0) - (wantDown ? 1 : 0); H.vel.y = lerp(H.vel.y, vy * 8 + (mag > .1 && S.cam.mode !== 'first' ? Math.sin(S.cam.pitch) * -fsp * .4 * 0 : 0), 1 - Math.exp(-4 * dt));
-      H.pos.x += H.vel.x * dt; H.pos.z += H.vel.z * dt; H.pos.y += H.vel.y * dt; const top = c.maxH || S.map.ceil;
+      let vy = (wantJump ? 1 : 0) - (wantDown ? 1 : 0); if (H.flyTo) { if (wantDown || H.pos.y >= H.flyTo) H.flyTo = 0; else vy = 1; } H.vel.y = lerp(H.vel.y, vy * 8 + (mag > .1 && S.cam.mode !== 'first' ? Math.sin(S.cam.pitch) * -fsp * .4 * 0 : 0), 1 - Math.exp(-4 * dt));
+      H.pos.x += H.vel.x * dt; H.pos.z += H.vel.z * dt; H.pos.y += H.vel.y * dt; const top = c.maxH || Math.min(S.map.ceil, g + 12);
       if (H.pos.y > top) { H.pos.y = top; H.vel.y = 0; } if (H.pos.y <= g + .02) { H.pos.y = g; H.vel.y = 0; if (!wantJump && vy < 0) { H.mode = 'ground'; H.onGround = true; } }
+    } else if (H.mode === 'zip') {
+      const z = H.zip; z.t += dt; const k = clamp(z.t / z.dur, 0, 1); H.pos.lerpVectors(z.from, z.to, k); H.pos.y += Math.sin(k * PI) * 2.4; H.A.p.act = 'shoot'; H.A.p.actT = .8;
+      if (k >= 1) { H.mode = 'climb'; H.wallN = z.n; H.A.p.act = null; H.pos.copy(z.to); }
     } else if (H.mode === 'climb') {
       const n = H.wallN, side = new V3(-n.z, 0, n.x); const up = iz, lat = (n.x ? ix * (n.x > 0 ? 1 : -1) * -1 : ix * (n.z > 0 ? -1 : 1) * -1) * 0; const sv = ix * 3.2, uv = iz * 4.2;
       H.pos.y += uv * dt; H.pos.addScaledVector(side, sv * dt * (n.x + n.z > 0 ? 1 : -1) * -1);
@@ -1168,6 +1169,7 @@ bool _bvhIntersectFirstHit(
     const H = S.hero; if (H.hp <= 0) return;
     if (H.downT > 0 || H.invT > 0) return;                              /* ساقط أو في مناعة النهوض */
     if (H.dodgeT > 0) { floatText(S, 'مراوغة!', 'miss'); return; }
+    if (H.shieldT > S.t) { floatText(S, 'الدرع صدّها!', 'miss'); return; }
     let dmg = Math.round((e.D.dmg || 10) * (BAL.enemyDmgK || 1));
     if (H.guard) {
       if (H.parryT > 0) {                                               /* صدّ مثالي: المهاجم يترنّح */
@@ -1193,7 +1195,7 @@ bool _bvhIntersectFirstHit(
     if (!spawnFxBone(S, 'flash', bodyBone(H.A, 'chest'), .16, '#ff8a8a', .28)) spawnFx(S, 'flash', new V3(H.pos.x, H.pos.y + H.cfg.h * .6, H.pos.z), .2, '#ffb3b3', .5);
     goreOnHeroHit(S, e);
     if (H.hp <= 0) { S.hero.A.p.dead = 0; S.dying = 0; }
-    else if (dmg >= 17 && !H.downT) knockdownHero(S);                   /* ضربة ثقيلة تُسقط البطل */
+    else if (dmg >= 17 && !H.downT && !airborne(S, H)) knockdownHero(S);                   /* ضربة ثقيلة تُسقط البطل */
   }
   /* =====================================================================
      v8: نظام القتال المركزي — كل أرقام التوازن هنا فقط (PH4.BALANCE)
@@ -1307,7 +1309,8 @@ bool _bvhIntersectFirstHit(
   }
   function heroStrike(S, kind) {
     if (S.state !== 'play' || S.res || S.paused || S.Q) return false; const H = S.hero; if (!H || H.hp <= 0) return false; const c = H.cfg;
-    if (heroBusy(S) || S.t < (H.atkLockT || 0)) { H.buf = { kind, t: S.t }; return false; }   /* Input Buffering: الضغطة بدري شوية بتتنفذ أول ما الضربة تخلص */
+    if (heroBusy(S) || S.t < (H.atkLockT || 0)) { H.buf = { kind, t: S.t }; return false; }
+    if (airborne(S, H)) { H.buf = null; return airThrow(S, kind); }   /* Input Buffering: الضغطة بدري شوية بتتنفذ أول ما الضربة تخلص */
     H.buf = null;
     /* مفيش ضرب في الهوا: لو مفيش هدف في المدى ما يبدأش الضربة أصلاً (لكل الأبطال) */
     if (!nearestEnemy(S, (BAL.strike[kind] || BAL.strike.punch).reach + 1.0, false)) { H.airSwing = (H.airSwing || 0) + 1; return false; }
@@ -1757,6 +1760,15 @@ bool _bvhIntersectFirstHit(
     if (e.cast) {
       const c = e.cast; c.t += dt; p.act = c.mv.pose; p.actT = clamp(c.t / c.wind, 0, 1); e.yaw = Math.atan2(dx, dz);
       if (c.t >= c.wind) { e.cast = null; p.actT = 1; try { duelRelease(S, e, c); } catch (er) { console.warn('duel ability', er); } }
+      return 0;
+    }
+    if (airborne(S, H)) {   /* مش طايله باليد: يستنى ويحدف عليه */
+      const L0 = DUEL_LEVEL[D.difficulty] || DUEL_LEVEL.medium; e.windup = null; e.atkCd = .5; e.dodgeT = 0;
+      if (e.castAt == null) e.castAt = S.t + L0.first;
+      if (e.throwAt == null) e.throwAt = S.t + 1.2;
+      if (S.t >= e.throwAt && fUp(S, H)) { e.throwAt = S.t + (D.difficulty === 'easy' ? 4 : D.difficulty === 'hard' ? 1.6 : 2.5) + Math.random(); p.act = 'shoot'; p.actT = 1; try { duelRelease(S, e, { mv: DM('shot', { n: 1, col: '#d9b27a', size: .22, fast: 1 }), dmg: Math.round(L0.dmg * .6) }); } catch (er) { } }
+      if (S.t >= e.castAt && S.t >= (S.duelCastLock || 0) && fUp(S, H)) duelCast(S, e, L0, dist);
+      if (dist > 8) { e.pos.x += ux * 3.5 * dt; e.pos.z += uz * 3.5 * dt; return 1; }
       return 0;
     }
     /* تفادي رد فعل على بداية ضربة البطل */
@@ -2683,8 +2695,14 @@ const DUEL_MOVES = {
   venom:    { mid: DM('dash', { col: '#7dff9a' }), s2: DM('pull', { col: '#111111' }), s3: DM('shot', { n: 3, col: '#1a1a22', size: .26, web: 1 }), ult: DM('slam', { R: 6.5, col: '#b967ff' }) },
   spider:   { mid: DM('shot', { n: 1, col: '#ffffff', size: .26, web: 1 }), s2: DM('pull', { col: '#ffffff' }), s3: DM('shot', { n: 3, col: '#ffffff', size: .2, web: 1 }), ult: DM('slam', { R: 6, col: '#eef6ff' }) },
   goblin:   { mid: DM('dash', { col: '#ff9f3c' }), s2: DM('shot', { n: 1, col: '#ff7a1a', size: .34 }), s3: DM('shot', { n: 3, col: '#ff7a1a', size: .24 }), ult: DM('cloud', { n: 4, col: '#ff7a1a' }) },
+  doom:     { mid: DM('beam', { from: 'hands', col: '#46ff8a' }), s2: DM('shot', { n: 3, col: '#3dff8a', size: .24 }), s3: DM('slam', { R: 5.2, col: '#8dffc0' }), ult: DM('beam', { from: 'hands', col: '#2bff77', long: 1 }) },
+  thor:     { mid: DM('shot', { n: 1, col: '#8fd8ff', size: .36, spin: 1 }), s2: DM('beam', { from: 'hands', col: '#bfe9ff' }), s3: DM('slam', { R: 5, col: '#8fd8ff' }), ult: DM('leap', { R: 6, col: '#dff4ff' }) },
+  black:    { mid: DM('shot', { n: 1, col: '#1a1a22', size: .26, web: 1 }), s2: DM('pull', { col: '#1a1a22' }), s3: DM('shot', { n: 3, col: '#1a1a22', size: .2, web: 1 }), ult: DM('slam', { R: 6, col: '#8a90a0' }) },
+  goku:     { mid: DM('beam', { from: 'hands', col: '#6fd3ff' }), s2: DM('teleport', { col: '#ffe95a' }), s3: DM('shot', { n: 3, col: '#6fd3ff', size: .26 }), ult: DM('beam', { from: 'hands', col: '#6fd3ff', long: 1 }) },
+  vegeta:   { mid: DM('beam', { from: 'hands', col: '#c58bff' }), s2: DM('shot', { n: 4, col: '#c58bff', size: .2 }), s3: DM('dash', { col: '#ffe95a' }), ult: DM('beam', { from: 'hands', col: '#ffe95a', long: 1 }) },
   joker:    { mid: DM('cloud', { n: 1, col: '#7dff4a' }), s2: DM('shot', { n: 1, col: '#8a2be2', size: .34 }), s3: DM('shot', { n: 3, col: '#ffffff', size: .18 }), ult: DM('slam', { R: 6, col: '#ff5a7a' }) }
 };
+for (const k of ['salah', 'mehmed', 'qutuz', 'baybars', 'osman', 'alparslan', 'tariq', 'tashfin']) DUEL_MOVES[k] = { mid: DM('dash', { col: '#ffd166' }), s2: DM('shot', { n: 3, col: '#c9a86a', size: .14, fast: 1 }), s3: DM('slam', { R: 4.4, col: '#ffd9a0' }), ult: DM('shot', { n: 6, col: '#ffd166', size: .16, fast: 1 }) };
 const DUEL_MOVES_DEF = { mid: DM('dash', { col: '#ffd166' }), s2: DM('shot', { n: 1, col: '#ffd166', size: .3 }), s3: DM('slam', { R: 4.5, col: '#ffd9a0' }), ult: DM('slam', { R: 6.5, col: '#ff8a3c' }) };
 function duelMoveName(k, slot) { const K = SKL[k] && SKL[k][slot]; return K ? K.ico + ' ' + K.n : (slot === 'ult' ? '🔥 القاضية' : '✨ قدرة خاصة'); }
 function duelWarn(S, name, big) {   /* اسم القدرة أعلى الشاشة (مش تحت الأزرار) */
@@ -2700,7 +2718,8 @@ function duelCast(S, e, L, dist) {
   e.lastSlot = slot;
   const gap = L.gap[0] + Math.random() * (L.gap[1] - L.gap[0]);
   e.castAt = S.t + gap; S.duelCastLock = S.t + L.wind + 1.1;   /* خصم واحد بس يستخدم قدرة في نفس اللحظة */
-  const mv = set[slot];
+  let mv = set[slot];
+  if (airborne(S, fUp(S, e.tgt) ? e.tgt : S.hero) && !/beam|shot|pull/.test(mv.t)) mv = DM('shot', { n: slot === 'ult' ? 3 : 1, col: mv.col, size: .4 });   /* هدف في الهوا: لازم حاجة بتتحدف */
   e.cast = { t: 0, wind: L.wind + (slot === 'ult' ? .35 : 0), mv, slot, dmg: Math.round(L.dmg * (slot === 'ult' ? 1.7 : 1)) };
   const st = e.duelStats; if (st) { st.abilities.push(slot); }
   duelWarn(S, duelMoveName(k, slot), slot === 'ult');
@@ -2772,7 +2791,7 @@ function duelRelease(S, e, c) {
       const b = H.yaw + Math.PI + (i - 1) * .9; e.pos.x = H.pos.x + Math.sin(b) * 1.5; e.pos.z = H.pos.z + Math.cos(b) * 1.5; e.yaw = Math.atan2(H.pos.x - e.pos.x, H.pos.z - e.pos.z); sfx(S, 'whoosh');
       /* ومضة تحذير قبل الضربة: فرصة للمراوغة */
       spawnFx(S, 'flash', eCenter(e), .28, m.col, 1.1);
-      later(S, .32, () => { if (alive() && Math.hypot(H.pos.x - e.pos.x, H.pos.z - e.pos.z) < 2.3) { e.A.p.act = 'punch'; duelHit(S, e, Math.round(c.dmg * (n > 1 ? .55 : 1)), H); } else if (alive()) floatText(S, 'أخطأك', 'miss'); });
+      later(S, .32, () => { if (alive() && Math.hypot(H.pos.x - e.pos.x, H.pos.z - e.pos.z) < 2.3 && !airborne(S, H)) { e.A.p.act = 'punch'; duelHit(S, e, Math.round(c.dmg * (n > 1 ? .55 : 1)), H); } else if (alive()) floatText(S, 'أخطأك', 'miss'); });
     });
   } else if (m.t === 'pull') {
     let got = false; const from = () => hand('R'); sfx(S, 'whoosh');
@@ -2784,7 +2803,7 @@ function duelRelease(S, e, c) {
     for (let i = 0; i < (m.n || 1); i++) later(S, i * .25, () => {
       if (S.state !== 'play') return; const at = H.pos.clone(); if (i) { at.x += (Math.random() - .5) * 4; at.z += (Math.random() - .5) * 4; } at.y = S.ground;
       shockwave(S, at, 1.8, '#ff3b30', .75, { dust: 0 });
-      later(S, .75, () => { if (S.state !== 'play') return; for (let j = 0; j < 8; j++) puff(S, at.clone().add(new V3((Math.random() - .5) * 2, .4 + Math.random() * 1.4, (Math.random() - .5) * 2)), m.col, .4, .8, 2); sfx(S, 'boom'); for (const f of friends(S)) if (Math.hypot(f.pos.x - at.x, f.pos.z - at.z) < 1.8) duelHit(S, e, Math.round(c.dmg * (m.n > 1 ? .7 : 1)), f); });
+      later(S, .75, () => { if (S.state !== 'play') return; for (let j = 0; j < 8; j++) puff(S, at.clone().add(new V3((Math.random() - .5) * 2, .4 + Math.random() * 1.4, (Math.random() - .5) * 2)), m.col, .4, .8, 2); sfx(S, 'boom'); for (const f of friends(S)) if (!airborne(S, f) && Math.hypot(f.pos.x - at.x, f.pos.z - at.z) < 1.8) duelHit(S, e, Math.round(c.dmg * (m.n > 1 ? .7 : 1)), f); });
     });
   }
 }
@@ -3348,6 +3367,67 @@ SW.duel = function (S, att, vic, FT, big) {
 })();
 
 /*ENDSWSKILLS*/
+/* =====================================================================
+   دكتور دوم + ثور + الأبطال التاريخيون + الطيران والتشبّث بالحوائط
+   ===================================================================== */
+/* البطل في الهواء (طيران / على حائط): اللكمات مش بتطوله، المقذوفات بس */
+function airborne(S, f) { return f === S.hero && f.pos.y - S.ground > 1.8 && (f.mode === 'fly' || f.mode === 'climb' || f.mode === 'zip'); }
+/* ضرب من الهواء: زر اللكمة/الركلة بيرمي مقذوف */
+function airThrow(S, kind) {
+  const H = S.hero, def = BAL.strike[kind] || BAL.strike.punch, cost = costOf(H.cfg, kind);
+  const t = skTarget(S, 30) || aliveEnemies(S)[0]; if (!t) return false;
+  if (H.en <= 0) { flashMsg(S, 'الطاقة خلصت — اشحن ⚡'); denyBtn(S, cost, kind); return false; }
+  faceTo(S, t.pos); H.atkLockT = S.t + .65; H.strikeT = 0; H.strikeDur = .4; H.A.p.act = 'punch'; H.A.p.hand = null; sfx(S, 'whoosh');
+  startPending(S, .14, () => {
+    if (H.hp <= 0 || !consumeEnergy(S, Math.min(cost, H.en))) return;
+    const from = boneW(S, 'R', 'hand'), k = H.cfg.atk;
+    const col = k === 'web' ? '#ffffff' : (k === 'slash' ? '#ffd166' : ((H.cfg.kitMid && H.cfg.kitMid.col) || '#ffe08a'));
+    orbProj(S, from, aimDir(S, from, t), { speed: 30, col, core: '#ffffff', size: .2, len: k === 'slash' ? .9 : 0, halo: 1, dmg: Math.round(def.base * (H.dmgK || 1) * .85), r: .7, life: 1.2, target: t, homing: 2.5 });
+  });
+  return true;
+}
+/* تنقّل بالشبك: خيط للحائط المقابل وتشبّث عليه */
+function webZip(S) {
+  const H = S.hero, B = S.B, p = H.pos;
+  const d = [p.x - B.x0, B.x1 - p.x, p.z - B.z0, B.z1 - p.z]; let w = d.indexOf(Math.min(...d));
+  w = w ^ 1;                                   /* الحائط المقابل لأقرب حائط */
+  const n = [new V3(1, 0, 0), new V3(-1, 0, 0), new V3(0, 0, 1), new V3(0, 0, -1)][w];
+  const to = new V3(n.x ? (n.x > 0 ? B.x0 + .45 : B.x1 - .45) : clamp(p.x, B.x0 + 1, B.x1 - 1), S.ground + Math.min(4.6, (S.map.wallTop || 7) - 1.6), n.z ? (n.z > 0 ? B.z0 + .45 : B.z1 - .45) : clamp(p.z, B.z0 + 1, B.z1 - 1));
+  const from = p.clone(), dur = clamp(from.distanceTo(to) / 24, .45, 1);
+  H.mode = 'zip'; H.zip = { t: 0, dur, from, to, n }; H.onGround = false; H.vel.set(0, 0, 0);
+  const anchor = to.clone().addScaledVector(n, -.45).setY(to.y + 1.6);
+  const col = heroKey(S) === 'spider' ? '#ffffff' : '#cfd3e6';
+  strand(S, () => boneW(S, 'R', 'hand'), () => anchor, col, dur + .1, .045);
+  S.cdt.ab = S.t + dur + 1.2; sfx(S, 'whoosh'); flashMsg(S, '🕸 تنقّل بالشبك');
+}
+/* ---- مقذوفات مشتركة ---- */
+function handBurst(S, col, n, dmg, gap) {
+  const t = skTarget(S, 24) || aliveEnemies(S)[0]; if (t) faceTo(S, t.pos); sfx(S, 'shot');
+  for (let i = 0; i < n; i++) later(S, i * (gap || .13), () => { if (S.state !== 'play' || S.hero.hp <= 0) return; const from = boneW(S, i % 2 ? 'L' : 'R', 'hand'); const tg = skTarget(S, 26) || t; orbProj(S, from, aimDir(S, from, tg), { speed: 30, col, core: '#ffffff', size: .28, len: 1, halo: 1, dmg, r: .65, life: 1, target: tg, homing: 2.5 }); spawnFx(S, 'flash', from, .2, col, .7); });
+}
+function strikeFromSky(S, col, dmg, R, max) {
+  const H = S.hero, list = aliveEnemies(S).filter(e => Math.hypot(e.pos.x - H.pos.x, e.pos.z - H.pos.z) < R).slice(0, max || 6);
+  list.forEach((e, i) => later(S, i * .12, () => { const top = eCenter(e).add(new V3(0, 9, 0)); bolt(S, top, eCenter(e), col, .35, .09); bolt(S, top, eCenter(e).add(new V3(.4, -.6, .2)), col, .3, .05); blast(S, eCenter(e), 2, col, dmg, 'mid', { stun: .9, knock: 1.6, shake: .4, dust: 4 }); sfx(S, 'boom'); }));
+  if (!list.length) shockwave(S, H.pos.clone().setY(S.ground), 4, col, .5, { dust: 8 });
+}
+/* ---------------- دكتور دوم ---------------- */
+SKL.doom = {
+  mid: { key: 'dm_gaunt', n: 'دفقة القفاز', ico: '🧤', cost: 30, cd: 5, pose: 'shoot', hit: .25, dur: .65, need: 'none', run(S) { handBurst(S, '#46ff8a', 2, 85, .1); } },
+  s2: { key: 'dm_field', n: 'درع القوة', ico: '🛡️', cost: 30, cd: 11, pose: 'raise', hit: .1, dur: .6, need: 'none', run(S) { const H = S.hero; H.shieldT = S.t + 4; const b = new T.Mesh(_sphGeo, mat('#3dff8a', true, .2)); b.scale.setScalar(H.cfg.h * .72); S.scene.add(b); addObj(S, { m: b, t: 0, life: 4, kind: 'watch', update() { b.position.set(H.pos.x, H.pos.y + H.cfg.h * .5, H.pos.z); b.material.opacity = .16 + Math.sin(this.t * 9) * .05; } }); sfx(S, 'shot'); flashMsg(S, '🛡 درع القوة — مفيش ضرر ٤ ثواني'); } },
+  s3: { key: 'dm_shock', n: 'صاعقة الدرع', ico: '⚡', cost: 30, cd: 8, pose: 'smash', hit: .3, dur: .9, need: 'none', run(S) { const H = S.hero, c = H.pos.clone().setY(H.pos.y + 1.2); for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 2; bolt(S, c, new V3(c.x + Math.cos(a) * 4.5, S.ground + .2, c.z + Math.sin(a) * 4.5), '#8dffc0', .4, .06); } blast(S, H.pos.clone().setY(S.ground + .6), 5, '#46ff8a', 160, 'mid', { stun: 1.4, knock: 2.4, shake: .7 }); sfx(S, 'boom'); } },
+  ult: { key: 'dm_sorcery', n: 'سحر فون دووم', ico: '🔮', cost: 70, cd: 14, pose: 'raise', hit: .35, dur: 1.4, need: 'none', run(S) { const H = S.hero; sfx(S, 'boom'); S.cam.shake = .6; const orbs = [0, 1, 2].map(i => { const m = new T.Mesh(_sphGeo, mat('#3dff8a', true, .9)); m.scale.setScalar(.3); S.scene.add(m); let next = .35 + i * .2; addObj(S, { m, t: 0, life: 3.2, kind: 'watch', update() { const a = this.t * 3 + i * PI * 2 / 3; m.position.set(H.pos.x + Math.cos(a) * 1.5, H.pos.y + 2.3, H.pos.z + Math.sin(a) * 1.5); if (this.t >= next) { next += .55; const e = skTarget(S, 26) || aliveEnemies(S)[0]; if (e) { const from = m.position.clone(); orbProj(S, from, aimDir(S, from, e), { speed: 24, col: '#3dff8a', core: '#eafff2', size: .22, halo: 1, dmg: 24, r: .7, life: 1.2, target: e, homing: 4 }); } } } }); return m; }); later(S, 1.1, () => { blast(S, H.pos.clone().setY(S.ground + .8), 6, '#2bff77', 130, 'ult', { knock: 3.5, stun: 1, shake: .8 }); }); } }
+};
+/* ---------------- ثور ---------------- */
+SKL.thor = {
+  mid: { key: 'th_hammer', n: 'رمية المطرقة', ico: '🔨', cost: 30, cd: 5, pose: 'shoot', hit: .25, dur: .65, need: 'none', run(S) { handBurst(S, '#8fd8ff', 1, 170); } },
+  s2: { key: 'th_bolt', n: 'صاعقة', ico: '🌩️', cost: 30, cd: 6, pose: 'raise', hit: .3, dur: .8, need: 'none', run(S) { strikeFromSky(S, '#bfe9ff', 180, 16, 1); } },
+  s3: { key: 'th_slam', n: 'ضربة الأرض', ico: '💫', cost: 30, cd: 7, pose: 'smash', hit: .3, dur: .9, need: 'none', run(S) { blast(S, S.hero.pos.clone().setY(S.ground + .5), 5, '#8fd8ff', 170, 'mid', { knock: 3.5, stun: .8, shake: .8 }); sfx(S, 'boom'); } },
+  ult: { key: 'th_storm', n: 'عاصفة الرعد', ico: '⛈️', cost: 70, cd: 14, pose: 'raise', hit: .4, dur: 1.5, need: 'none', run(S) { strikeFromSky(S, '#bfe9ff', 230, 30, 6); later(S, .7, () => strikeFromSky(S, '#dff4ff', 60, 30, 6)); } }
+};
+/* الأبطال التاريخيون: نفس طقم الفارس (نسخة لكل بطل عشان اختيار المهارة ما يتشاركش) */
+for (const k of ['qutuz', 'baybars', 'osman', 'alparslan', 'tariq', 'tashfin']) SKL[k] = Object.assign({}, SKL.salah);
+
+/*ENDNEWHEROES*/
 PH4._skTest = { SKL, useSkill };
 
 /* =====================================================================

@@ -2017,6 +2017,7 @@ const HG_CFG = {
   superman: { fam: 'valve', armK: 1.0,  hipDX: 8,  lean: .06, reach: .6, ankleAdj: 0 },
   batman:   { fam: 'ue',    armK: 1.0,  hipDX: 8,  lean: .08, reach: .6, ankleAdj: 0 },
   ironman:  { fam: 'ue',    armK: 1.0,  hipDX: 8,  lean: .06, reach: .6, ankleAdj: 0 },
+  doom:     { fam: 'valve2', armK: 1.0, hipDX: 8, lean: .06, reach: .6, ankleAdj: 0 },   /* Big Doom by Little Cammie — CC-BY-4.0 */
   qutuz:    { fam: 'ue', src: 'arab2', armK: 1.0, hipDX: 8, lean: .06, reach: .6, ankleAdj: 0, gear: 1, rc: { dark: '#1c2f58', gold: '#d3dae6', mix: .55 } },
   baybars:  { fam: 'ue', src: 'arab1', armK: 1.0, hipDX: 8, lean: .06, reach: .6, ankleAdj: 0, gear: 1, rc: { dark: '#35204f', gold: '#ecc65a', mix: .55 } },
   tariq:    { fam: 'ue', src: 'arab2', armK: 1.0, hipDX: 8, lean: .06, reach: .6, ankleAdj: 0, gear: 1, rc: { dark: '#25462d', gold: '#eadfc2', mix: .55 } },
@@ -2035,6 +2036,10 @@ const HG_FAM = {
   },
   valve: {
     pelvis: /Bip01_Pelvis_/, spine: [/Bip01_Spine_\d/, /Bip01_Spine1_/, /Bip01_Spine2_/, /Bip01_Spine4_/], neck: [/Bip01_Neck1_/], head: /Bip01_Head1_/,
+    side: (S, k) => new RegExp('Bip01_' + S + '_' + { clav: 'Clavicle_', up: 'UpperArm_', fore: 'Forearm_', hand: 'Hand_', thigh: 'Thigh_', calf: 'Calf_', foot: 'Foot_', toe: 'Toe0_' }[k]), L: 'L', R: 'R'
+  },
+  valve2: {
+    pelvis: /Bip01_Pelvis_/, spine: [/Bip01_Spine_\d/, /Bip01_Spine1_/, /Bip01_Spine2_/, /Bip01_Spine4_/], neck: [/Bip01_Neck1_/], head: /Bip01_Head_/,
     side: (S, k) => new RegExp('Bip01_' + S + '_' + { clav: 'Clavicle_', up: 'UpperArm_', fore: 'Forearm_', hand: 'Hand_', thigh: 'Thigh_', calf: 'Calf_', foot: 'Foot_', toe: 'Toe0_' }[k]), L: 'L', R: 'R'
   },
   mixamo: {
@@ -2342,6 +2347,7 @@ class GlbRig {
 GlbRig.prototype.applyLook = Rig3D.prototype.applyLook;
 /* ===== شخصيات تاريخية بموديلات GLB (محاربان عربيان + بربروسا) — تلوين وأسلحة ===== */
 function hgHex(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+window.__hgRecolor = (s, rc) => hgRecolor(s, rc);
 function hgRecolor(scene, rc) {
   scene.traverse(n => {
     if (!n.isMesh || !n.material || !n.material.map || !n.material.map.image) return;
