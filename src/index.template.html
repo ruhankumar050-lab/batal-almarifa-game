@@ -18,13 +18,13 @@
   <div id="boot-pct">0%</div>
 </div>
 <style id="boot-css">
-#boot-splash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(120% 90% at 50% 0%,#16224a 0%,#0a0e1c 62%,#06080f 100%);color:#f2e6c8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .35s ease}
+#boot-splash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#ffffff;color:#16224a;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .35s ease}
 #boot-splash.hide{opacity:0;pointer-events:none}
-#boot-logo{width:132px;height:132px;filter:drop-shadow(0 10px 28px rgba(245,197,66,.35));animation:bootFloat 2.6s ease-in-out infinite}
-#boot-name{font-weight:800;font-size:1.15rem;letter-spacing:.5px;color:#f5c542}
-#boot-bar{width:min(240px,62vw);height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
-#boot-fill{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#d9a21b,#f5c542,#ffe9a3);transition:width .25s ease}
-#boot-pct{font-variant-numeric:tabular-nums;font-size:.95rem;opacity:.85}
+#boot-logo{width:132px;height:132px;filter:drop-shadow(0 10px 24px rgba(20,34,74,.22));animation:bootFloat 2.6s ease-in-out infinite}
+#boot-name{font-weight:800;font-size:1.15rem;letter-spacing:.5px;color:#a97a00}
+#boot-bar{width:min(240px,62vw);height:8px;border-radius:99px;background:rgba(0,0,0,.10);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
+#boot-fill{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#b8860b,#d9a21b,#e9b93c);transition:width .25s ease}
+#boot-pct{font-variant-numeric:tabular-nums;font-size:.95rem;opacity:1}
 @keyframes bootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 </style>
 <div id="boot-error" role="alert" aria-live="assertive" style="display:none">
@@ -307,7 +307,51 @@
   setTimeout(start,60);
 })();
 </script>
-</body>
+<script>(function(){
+  if(window.__sb4pick) return; window.__sb4pick=1;
+  function call(name){
+    var t0=Date.now();
+    (function attempt(){
+      var B=window.BatalOnline;
+      if(B && typeof B[name]==='function'){ try{ B[name](); return; }catch(e){} }
+      if(Date.now()-t0<10000){ setTimeout(attempt,250); return; }
+      try{ alert('تعذر فتح اللعب الأونلاين — حدّث الصفحة وحاول تاني'); }catch(e){}
+    })();
+  }
+  function build(){
+    var m=document.querySelector('main.fl-wrap');
+    if(!m) return;
+    if(document.getElementById('sb4-pick')) return;
+    var h1=m.querySelector('h1');
+    if(!h1 || (h1.textContent||'').indexOf('أنت في أنهي مرحلة')<0) return;
+    var row=m.querySelector('.fl-row');
+    if(!row) return;
+    var wrap=document.createElement('div');
+    wrap.id='sb4-pick';
+    wrap.style.cssText='display:flex;gap:10px;margin:16px 0 6px;flex-wrap:wrap';
+    function mk(id,txt,bg,border){
+      var b=document.createElement('button');
+      b.type='button'; b.id=id; b.className='fl-big';
+      b.style.cssText='flex:1 1 150px;min-height:60px;border-radius:14px;cursor:pointer;font-family:inherit;font-weight:900;font-size:15px;color:#fff;background:'+bg+';border:1px solid '+border;
+      b.textContent=txt;
+      return b;
+    }
+    var b1=mk('sb4-on','⚔️ اللعب أونلاين','linear-gradient(135deg,#0e2a4e 0%,#0e6b6b 100%)','#d9b85e');
+    var b2=mk('sb4-join','🎟️ الدخول بكود','#16263a','#3a5675');
+    b1.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); call('openCreate'); },true);
+    b2.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); call('openJoin'); },true);
+    wrap.appendChild(b1); wrap.appendChild(b2);
+    var hint=document.createElement('p');
+    hint.id='sb4-hint';
+    hint.textContent='أو العب أوف لاين — اختار مرحلتك';
+    hint.style.cssText='text-align:center;font-size:13px;color:#9fb3c8;margin:6px 0 10px';
+    row.parentNode.insertBefore(wrap,row);
+    row.parentNode.insertBefore(hint,row);
+  }
+  try{ new MutationObserver(build).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
+  setInterval(build,1500);
+  if(document.readyState!=='loading') build();
+})();</script></body>
 </html>
 
 
