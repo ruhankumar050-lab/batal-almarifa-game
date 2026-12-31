@@ -38,7 +38,7 @@ if (LINKED) {
   let nRawLinked = 0;
   out = out.replace(/<script([^>]*\bid="(batal-(?:glbd|map)-[^"]+|batal-win-audio)")>@@RAW:([^@]+)@@<\/script>/g,
     (m, attrs, id, p) => { nRawLinked++; return `<script${attrs} data-src="${p}"></script>`; });
-  if (nRawLinked !== 34) throw new Error('expected 34 linked asset blocks, rewrote ' + nRawLinked);
+  if (nRawLinked !== 35) throw new Error('expected 35 linked asset blocks, rewrote ' + nRawLinked);
 }
 
 // 3. @@JSON / @@RAW tokens (inline build)
