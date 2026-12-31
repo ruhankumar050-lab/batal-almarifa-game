@@ -29248,7 +29248,7 @@ ${sum}<p style="margin-top:14px;font-size:11px;opacity:.6;text-align:center" dir
   function launchDuel() {
     const c = C(), app = c.app, cfg = duelCfg();
     if (!cfg.diff || !cfg.hero || !cfg.team || !cfg.count || (cfg.team === 'team' && !cfg.mates.length)) return false;
-    const pool = heroes().filter(k => k !== cfg.hero && !(cfg.team === 'team' && cfg.mates.includes(k)));
+    const pool = heroes().filter(k => DUEL_CATS.some(c => c[2].includes(k)) && k !== cfg.hero && !(cfg.team === 'team' && cfg.mates.includes(k)));
     /* العدد المختار = اللي في الحلبة في نفس الوقت، والموجة الجاية تظهر بعد ما الموجة كلها تقع */
     const enemies = pool.slice().sort(() => Math.random() - .5);
     let rows = []; try { const V = (window.__core && window.__core.V3) || window.V3_QUESTION_GRADE || null; const only = c.chosenSet(); const qs = (V && V.questions) || []; rows = qs.filter(q => q && (!only.size || only.has(q.lessonId || q.lesson)) && Array.isArray(q.options) && q.options.length >= 2).map(q => ({ prompt: q.prompt, options: q.options, answerKey: q.answerKey, explanation: q.explanation, lesson: q.lesson, lessonId: q.lessonId, unit: q.unit, id: q.id, subject: q.subject, grade: q.grade })); } catch (e) { rows = []; }
