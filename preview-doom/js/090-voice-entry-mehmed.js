@@ -1,0 +1,1 @@
+window.__ENTRY_B64=window.__ENTRY_B64||{};window.__ENTRY_B64["mehmed"]="assets/audio/voice/mehmed-entry.mp3";

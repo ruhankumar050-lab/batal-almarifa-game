@@ -1,0 +1,1 @@
+window.BATAL_AUDIO_ASSETS=window.BATAL_AUDIO_ASSETS||{};window.BATAL_AUDIO_ASSETS["audio/uploaded/ironman-repulsor-blast.mp3"]="assets/audio/242.mp3";

@@ -1,0 +1,1 @@
+window.__CALL_B64=window.__CALL_B64||{};window.__CALL_B64["salah"]="assets/audio/voice/salah-call.mp3";

@@ -1,0 +1,1 @@
+window.__CALL_B64=window.__CALL_B64||{};window.__CALL_B64["tariq"]="assets/audio/voice/tariq-call.mp3";

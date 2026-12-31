@@ -1,0 +1,1 @@
+window.__CALL_B64=window.__CALL_B64||{};window.__CALL_B64["tashfin"]="assets/audio/voice/tashfin-call.mp3";
