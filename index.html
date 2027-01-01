@@ -25432,7 +25432,8 @@ body.ph4-on{overflow:hidden}
     setCap(4, 'بحمّل الحلبة…'); /* التحميل كله بقى في شاشة البداية: من غير شاشة ولا نسبة تانية جوه اللعبة */
     try {
       const canvas = $('canvas.ph4c', root); const tier = (window.BQ && typeof BQ.tier === 'number') ? BQ.tier : 1;
-      S.tier = tier; S.renderer = new T.WebGLRenderer({ canvas, antialias: tier >= 2, powerPreference: 'high-performance', alpha: false, precision: (tier <= 0 && !window.__NOOPT) ? 'mediump' : 'highp' });
+      S.tier = tier; /* ?old=1 يرجّع الرسم القديم للمقارنة. مع الـpost المشهد بيترسم في هدف فيه MSAA، فـantialias الكانفاس شغل مكرر */
+      S.perf = !/[?&]old=1/.test(location.search); try { if (window.__FPS && localStorage.getItem('bm-perf-old') === '1') S.perf = false; } catch (e) { } S.renderer = new T.WebGLRenderer({ canvas, antialias: tier >= 2 && !(S.perf && !window.__NOGFX), powerPreference: 'high-performance', alpha: false, precision: (tier <= 0 && !window.__NOOPT) ? 'mediump' : 'highp' });
       S.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier <= 0 ? 1 : (tier >= 2 ? 2 : 1.5))); S.renderer.outputColorSpace = T.SRGBColorSpace; S.renderer.toneMapping = T.ACESFilmicToneMapping; S.renderer.toneMappingExposure = 1.05;
       S.scene = new T.Scene(); S.camera = new T.PerspectiveCamera(62, 16 / 9, .15, 900); S.scene.add(S.camera);
       S.scene.fog = new T.Fog(map.fog, map.fogD[0], map.fogD[1]);
@@ -25459,9 +25460,16 @@ body.ph4-on{overflow:hidden}
     S.last = performance.now(); S._minDt = 15.2; /* سقف 60 فريم: شاشات 90/120Hz لا تضاعف الحمل والحرارة */
     S.raf = requestAnimationFrame(function loop(now) { if (PH4.session() !== S || S.ended) return;
       if (!window.__NOOPT && now - S.last < S._minDt) { S.raf = requestAnimationFrame(loop); return; }
-      const rd = now - S.last, dt = Math.min(.08, rd / 1000); S.last = now; if (S._govTick && !document.hidden) S._govTick(rd); try { PH4.step(dt); } catch (e) { console.warn(e); } S.raf = requestAnimationFrame(loop); });
+      const rd = now - S.last, dt = Math.min(.08, rd / 1000); S.last = now; if (S._govTick && !document.hidden) S._govTick(rd); if (window.__FPS && !document.hidden) fpsTick(S, rd); try { PH4.step(dt); } catch (e) { console.warn(e); } S.raf = requestAnimationFrame(loop); });
     return S;
   };
+  function fpsTick(S, d) {
+    const F = S.fps || (S.fps = { n: 0, acc: 0, worst: 0, el: document.createElement('div') });
+    if (!F.el.parentNode) { F.el.style.cssText = 'position:absolute;top:60px;left:50%;transform:translateX(-50%);z-index:60;background:rgba(0,0,0,.7);color:#7dff9b;font:700 13px monospace;padding:3px 9px;border-radius:7px;pointer-events:auto;cursor:pointer;direction:ltr;white-space:nowrap'; S.root.appendChild(F.el);
+      F.el.onclick = () => { let old = false; try { old = localStorage.getItem('bm-perf-old') !== '1'; localStorage.setItem('bm-perf-old', old ? '1' : '0'); } catch (e) { } flashMsg(S, old ? 'المعركة الجاية هتشتغل بالرسم القديم (OLD)' : 'المعركة الجاية هتشتغل بالتحسينات (NEW)'); }; }
+    if (d > 1000) return; F.n++; F.acc += d; F.worst = Math.max(F.worst, d);
+    if (F.acc >= 1000) { F.el.textContent = (S.perf ? 'NEW ' : 'OLD ') + Math.round(F.n * 1000 / F.acc) + ' FPS | slowest ' + Math.round(F.worst) + 'ms'; F.n = 0; F.acc = 0; F.worst = 0; }
+  }
   PH4.layoutMap = async function (S) {   /* ضبط الأرضية والحدود */
     const m = S.map; S.B = m.bounds; S.ground = m.ground; if (m.scale) S.mapObj.scale.setScalar(m.scale); if (m.off) S.mapObj.position.set(m.off[0], m.off[1], m.off[2]); S.mapObj.updateMatrixWorld(true);
   };
@@ -26115,8 +26123,11 @@ bool _bvhIntersectFirstHit(
     const dim = kind === 'flash';
     if (dim) { let n = 0; for (let i = 0; i < S.fx.length; i++) if (S.fx[i].kind === 'flash') n++; if (n >= 8) return null; }
     const sz = dim ? Math.min(size || .5, .7) : (size || .5);
-    const m = new T.Mesh(_flashGeo, new T.MeshBasicMaterial({ color, transparent: true, opacity: dim ? .5 : .95, depthWrite: false, fog: false, blending: color === '#00e05a' ? T.NormalBlending : T.AdditiveBlending }));
-    m.position.copy(pos); m.scale.setScalar(sz); S.scene.add(m); const o = { m, t: 0, life, size: sz, kind }; S.fx.push(o); return o;
+    const blend = color === '#00e05a' ? T.NormalBlending : T.AdditiveBlending, op = dim ? .5 : .95;
+    let m = S.perf && S.fxPool && S.fxPool.pop();
+    if (m) { m.material.color.set(color); m.material.opacity = op; m.material.blending = blend; m.rotation.set(0, 0, 0); }
+    else m = new T.Mesh(_flashGeo, new T.MeshBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false, fog: false, blending: blend }));
+    m.userData.pooled = 1; m.position.copy(pos); m.scale.setScalar(sz); S.scene.add(m); const o = { m, t: 0, life, size: sz, kind }; S.fx.push(o); return o;
   }
   /* أثر الاصطدام على العظم نفسه: يُربط بالعظم فيتحرك مع الطرف بدل أن يبقى ملصقًا في نقطة ثابتة */
   function spawnFxBone(S, kind, bone, life, color, size, off) {
@@ -26137,7 +26148,7 @@ bool _bvhIntersectFirstHit(
   }
   function boneWorld(bone, out) { if (!bone) return null; bone.updateWorldMatrix(true, false); return (out || new V3()).setFromMatrixPosition(bone.matrixWorld); }
   function spawnBeam(S, a, b, color, life, r) { const m = new T.Mesh(_beamGeo, new T.MeshBasicMaterial({ color, transparent: true, opacity: .9, depthWrite: false, fog: false, blending: T.AdditiveBlending })); const L = a.distanceTo(b); m.position.copy(a).lerp(b, .5); m.scale.set(r || .08, L, r || .08); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), b.clone().sub(a).normalize()); S.scene.add(m); S.fx.push({ m, t: 0, life, kind: 'beam', size: r || .08 }); }
-  function updateFx(S, dt) { for (let i = S.fx.length - 1; i >= 0; i--) { const f = S.fx[i]; f.t += dt; const k = f.t / f.life; if (k >= 1) { if (f.bone) { try { f.bone.remove(f.m); } catch (e) { } } else S.scene.remove(f.m); f.m.material.dispose(); S.fx.splice(i, 1); continue; } f.m.material.opacity = (1 - k) * (f.kind === 'flash' ? .55 : .9); if (f.kind === 'flash') f.m.scale.setScalar(f.size * (1 + k * .8)); else if (f.kind === 'arc') { f.m.scale.setScalar(f.size * (1 + k * .35)); f.m.rotation.z -= .35; }
+  function updateFx(S, dt) { for (let i = S.fx.length - 1; i >= 0; i--) { const f = S.fx[i]; f.t += dt; const k = f.t / f.life; if (k >= 1) { if (f.bone) { try { f.bone.remove(f.m); } catch (e) { } } else S.scene.remove(f.m); if (S.perf && f.m.userData.pooled && !f.bone && (S.fxPool || (S.fxPool = [])).length < 24) S.fxPool.push(f.m); else f.m.material.dispose(); S.fx.splice(i, 1); continue; } f.m.material.opacity = (1 - k) * (f.kind === 'flash' ? .55 : .9); if (f.kind === 'flash') f.m.scale.setScalar(f.size * (1 + k * .8)); else if (f.kind === 'arc') { f.m.scale.setScalar(f.size * (1 + k * .35)); f.m.rotation.z -= .35; }
       else if (f.kind === 'slam') { const g = f.size + (f.grow - f.size) * k; f.m.scale.set(g, g, 1); }
       else f.m.scale.x = f.m.scale.z = f.size * (1 - k * .6); } }
 
@@ -27656,7 +27667,8 @@ function bolt(S, a, b, color, life, r, segs) {
   const MAXS = 72, grp = new T.Group(), pool = [];
   const mk = (col, op, add) => { const m = new T.Mesh(_cylGeo, new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false, fog: false, blending: add ? T.AdditiveBlending : T.NormalBlending })); m.renderOrder = 7; m.visible = false; grp.add(m); return m; };
   for (let i = 0; i < MAXS; i++) pool.push({ core: mk(coreCol, solid ? .95 : .38, false), glow: mk(glowCol, .62, !solid) });
-  const light = new T.PointLight(glowCol, 1.1, 13, 2); light.position.copy(b); grp.add(light);
+  /* نور واحد ثابت للبرق: إضافة وحذف الأنوار وسط المعركة بيخلّي المتصفح يعيد تجهيز كل الشيدرات (تهنيجة) */
+  const shared = S.perf && S.boltL, light = shared || new T.PointLight(glowCol, 1.1, 13, 2); light.color.set(glowCol); light.intensity = 1.1; light.position.copy(b); if (!shared) grp.add(light);
   const A = a.clone(), B = b.clone();
   const UP = new V3(0, 1, 0);
   const o = { m: grp, t: 0, life, kind: 'bolt', acc: 99, update(dt) {
@@ -27700,12 +27712,13 @@ function bolt(S, a, b, color, life, r, segs) {
           m.quaternion.setFromUnitVectors(q, d);
         }
       }
-      light.intensity = .9 + Math.random() * 1.1;
+      if (!shared || light.owner === o) light.intensity = .9 + Math.random() * 1.1;
     }
     const k = clamp(1 - o.t / o.life, 0, 1);
-    for (const it of pool) { it.core.material.opacity = .38 * k; it.glow.material.opacity = .62 * k; }
-    light.intensity *= (1 - dt * 6);
+    for (const it of pool) { it.core.material.opacity = (solid ? .95 : .38) * k; it.glow.material.opacity = .62 * k; }
+    if (!shared || light.owner === o) { light.intensity *= (1 - dt * 6); if (shared && o.t + dt * 2 >= o.life) light.intensity = 0; }
   } };
+  if (shared) light.owner = o;
   return addObj(S, o);
 }
 /* ------ موجة صدمة أرضية + غبار + شقوق ------ */
@@ -29761,6 +29774,7 @@ body.ph4-on #baAudioRoot{display:none!important}
     let w = 0, h = 0; const dirA = new V3(), prev = new V3(0, 0, -1); let pY = 0;
     const pass = (m, target) => { quad.material = m; R.setRenderTarget(target); R.render(sc, cam); };
     return {
+      target: main,
       render(dt, G) {
         R.getDrawingBufferSize(size); if (size.x !== w || size.y !== h) { w = size.x; h = size.y; main.setSize(w, h); b1.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); }
         R.info.autoReset = false; R.info.reset();
@@ -29840,7 +29854,14 @@ body.ph4-on #baAudioRoot{display:none!important}
     }
     if (tier >= 1) part('post', () => { if (!R.capabilities.isWebGL2) throw new Error('no webgl2'); G.post = makePost(S); });
     scanActors(S);
-    part('warm', () => R.compile(sc, S.camera));
+    part('warm', () => {
+      if (!S.perf) { R.compile(sc, S.camera); return; }
+      /* نجهّز شيدرات المشهد والمؤثرات بنفس إعدادات هدف الرسم، عشان أول قدرة ما تهنّجش */
+      const tmp = new T.Group(), geo = new T.SphereGeometry(.01, 4, 3);
+      for (const blend of [T.AdditiveBlending, T.NormalBlending]) for (const side of [T.FrontSide, T.DoubleSide]) for (const fog of [false, true]) tmp.add(new T.Mesh(geo, new T.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: blend, side, fog })));
+      tmp.position.y = -50; sc.add(tmp); if (!S.boltL) { S.boltL = new T.PointLight('#5b9dff', 0, 13, 2); sc.add(S.boltL); } if (G.post) R.setRenderTarget(G.post.target);
+      try { R.compile(sc, S.camera); } finally { R.setRenderTarget(null); sc.remove(tmp); geo.dispose(); }   /* الخامات ما بنعملش لها dispose عشان البرامج تفضل في الكاش */
+    });
   }
 
   function scanActors(S) {
@@ -29883,6 +29904,10 @@ body.ph4-on #baAudioRoot{display:none!important}
     render(S, dt) {
       const G = S.gfx; if (!G) { S.renderer.render(S.scene, S.camera); return; }
       try { update(S, dt); } catch (e) { if (!G.err) { G.err = String(e && e.stack || e); console.warn('gfx update', e); } }
+      const R = S.renderer;
+      if (S.perf && R.shadowMap.enabled) {   /* خريطة الظل تتحسب فريم وفريم: الفرق ١٦ مللي ثانية ومش ملحوظ. عند ٣٠ فريم نرجع لكل فريم */
+        if (S._minDt > 20) R.shadowMap.autoUpdate = true; else { R.shadowMap.autoUpdate = false; G.sf = !G.sf; R.shadowMap.needsUpdate = G.sf; }
+      }
       if (G.post) { try { G.post.render(dt, G); return; } catch (e) { console.warn('gfx post', e); G.post = null; S.renderer.setRenderTarget(null); } }
       S.renderer.render(S.scene, S.camera);
     },

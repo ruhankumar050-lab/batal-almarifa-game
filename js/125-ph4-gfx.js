@@ -190,6 +190,7 @@
     let w = 0, h = 0; const dirA = new V3(), prev = new V3(0, 0, -1); let pY = 0;
     const pass = (m, target) => { quad.material = m; R.setRenderTarget(target); R.render(sc, cam); };
     return {
+      target: main,
       render(dt, G) {
         R.getDrawingBufferSize(size); if (size.x !== w || size.y !== h) { w = size.x; h = size.y; main.setSize(w, h); b1.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); }
         R.info.autoReset = false; R.info.reset();
@@ -269,7 +270,14 @@
     }
     if (tier >= 1) part('post', () => { if (!R.capabilities.isWebGL2) throw new Error('no webgl2'); G.post = makePost(S); });
     scanActors(S);
-    part('warm', () => R.compile(sc, S.camera));
+    part('warm', () => {
+      if (!S.perf) { R.compile(sc, S.camera); return; }
+      /* نجهّز شيدرات المشهد والمؤثرات بنفس إعدادات هدف الرسم، عشان أول قدرة ما تهنّجش */
+      const tmp = new T.Group(), geo = new T.SphereGeometry(.01, 4, 3);
+      for (const blend of [T.AdditiveBlending, T.NormalBlending]) for (const side of [T.FrontSide, T.DoubleSide]) for (const fog of [false, true]) tmp.add(new T.Mesh(geo, new T.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: blend, side, fog })));
+      tmp.position.y = -50; sc.add(tmp); if (!S.boltL) { S.boltL = new T.PointLight('#5b9dff', 0, 13, 2); sc.add(S.boltL); } if (G.post) R.setRenderTarget(G.post.target);
+      try { R.compile(sc, S.camera); } finally { R.setRenderTarget(null); sc.remove(tmp); geo.dispose(); }   /* الخامات ما بنعملش لها dispose عشان البرامج تفضل في الكاش */
+    });
   }
 
   function scanActors(S) {
@@ -312,6 +320,10 @@
     render(S, dt) {
       const G = S.gfx; if (!G) { S.renderer.render(S.scene, S.camera); return; }
       try { update(S, dt); } catch (e) { if (!G.err) { G.err = String(e && e.stack || e); console.warn('gfx update', e); } }
+      const R = S.renderer;
+      if (S.perf && R.shadowMap.enabled) {   /* خريطة الظل تتحسب فريم وفريم: الفرق ١٦ مللي ثانية ومش ملحوظ. عند ٣٠ فريم نرجع لكل فريم */
+        if (S._minDt > 20) R.shadowMap.autoUpdate = true; else { R.shadowMap.autoUpdate = false; G.sf = !G.sf; R.shadowMap.needsUpdate = G.sf; }
+      }
       if (G.post) { try { G.post.render(dt, G); return; } catch (e) { console.warn('gfx post', e); G.post = null; S.renderer.setRenderTarget(null); } }
       S.renderer.render(S.scene, S.camera);
     },
