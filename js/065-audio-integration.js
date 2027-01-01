@@ -38,7 +38,26 @@ function __batalAudioBoot() {
     activeDialogue.clear();
   }
   const actorAliases = { pistol:'soldier', rifle:'soldier', knife:'soldier' };
+  /* أصوات الأبطال الجديدة: voices/<البطل>/<الموضع>.mp3 — بتتحمّل لكل بطل أول ما يتكلم (مش جوه الصفحة).
+     الأبطال اللي لسه ملهمش ملفات بيفضلوا على الأصوات القديمة. */
+  const HV = new Set(['batman','black','doom','goblin','goku','hulk','ironman','spider','superman','thor','vegeta','venom']);
+  const HV_SLOTS = ['ready','attack1','attack2','attack3','special','challenge','pain','defeat','victory'];
+  const HV_REMOTE = 'https://ruhankumar050-lab.github.io/batal-almarifa-game/voices/';
+  const HV_BASE = /^https?:$/.test(location.protocol) ? 'voices/' : HV_REMOTE;   /* ملف مفتوح من الجهاز: من النت */
+  const HV_PRIO = { pain: 1, attack1: 1, attack2: 1, attack3: 1, challenge: 2, ready: 3, special: 3, defeat: 4, victory: 5 };
+  const hvLoaded = new Map(), hvAttack = new Map(), hvLast = new Map();
+  let hvNow = null;
+  const hvUrl = (kind, slot) => HV_BASE + kind + '/' + slot + '.mp3';
+  function hvPreload(kind) {
+    if (hvLoaded.has(kind)) return; const list = HV_SLOTS.map(s => { const a = new Audio(); a.preload = 'auto'; a.src = hvUrl(kind, s); return a; }); hvLoaded.set(kind, list);
+  }
+  function hvBusy(prio) { return hvNow && !hvNow.a.paused && !hvNow.a.ended && hvNow.prio >= prio; }
   function clipFor(kind, event) {
+    if (HV.has(kind)) {
+      let slot = event;
+      if (event === 'attack') { const n = hvAttack.get(kind) || 0; hvAttack.set(kind, n + 1); slot = 'attack' + (n % 3 + 1); }
+      if (HV_SLOTS.includes(slot)) return { file: hvUrl(kind, slot), hv: { kind, slot } };
+    }
     const clips = bank[actorAliases[kind] || kind];
     if (!Array.isArray(clips)) return null;
     let choices = clips.filter(c => c.event === event);
@@ -52,6 +71,7 @@ function __batalAudioBoot() {
   }
   function playClip(clip, kind, event, gain) {
     if (!clip || !soundAllowed()) return false;
+    if (clip.hv) return playHv(clip.hv.kind, clip.hv.slot, gain);
     const now = performance.now();
     const eventKey = kind + ':' + event;
     if (now - (lastPlayed.get(eventKey) || 0) < 700) return true;
@@ -65,6 +85,31 @@ function __batalAudioBoot() {
     a.addEventListener('error', function () { if (activeDialogue.get(String(kind)) === a) activeDialogue.delete(String(kind)); console.warn('Missing dialogue asset:', clip.file); }, { once: true });
     a.play().catch(function (err) { console.warn('Dialogue playback blocked:', err && err.message); });
     return true;
+  }
+  function playHv(kind, slot, gain) {
+    if (!soundAllowed()) return false;
+    const prio = HV_PRIO[slot], now = performance.now();
+    if (hvBusy(slot === 'defeat' || slot === 'victory' ? prio : Math.max(prio, 2))) return false;   /* جملة شغالة: ما نقطعهاش */
+    hvPreload(kind);
+    if (hvNow) { try { hvNow.a.pause(); } catch (_) {} }
+    stopDialogue(kind);
+    const a = new Audio(hvUrl(kind, slot)); a.preload = 'auto'; a.volume = Math.max(0, Math.min(1, dialogueVolume * (slot === 'victory' ? 1 : (gain || 1))));
+    hvNow = { a, prio, kind, slot }; activeDialogue.set(String(kind), a); hvLast.set(kind + ':' + slot.replace(/\d/, ''), now);
+    a.addEventListener('ended', () => { if (activeDialogue.get(String(kind)) === a) activeDialogue.delete(String(kind)); }, { once: true });
+    a.addEventListener('error', () => { if (a.src !== HV_REMOTE + kind + '/' + slot + '.mp3') { a.src = HV_REMOTE + kind + '/' + slot + '.mp3'; a.play().catch(() => {}); } }, { once: true });
+    a.play().catch(err => console.warn('Hero voice blocked:', err && err.message));
+    return true;
+  }
+  /* ربط حدث اللعبة بموضع الصوت. بترجّع false = سيب الصوت القديم (نخرة/تأوّه) يشتغل */
+  function heroLine(k, e, gain) {
+    const now = performance.now(), since = s => now - (hvLast.get(k + ':' + s) || -1e9);
+    if (e === 'victory' || e === 'defeat') return playHv(k, e, gain) || true;
+    if (e === 'roar') return playHv(k, since('ready') > 30000 ? 'ready' : 'special', gain);
+    if (e === 'special') return playHv(k, 'special', gain);
+    if (e === 'challenge' || /guard|defend|block/.test(e)) return since('challenge') > 9000 && playHv(k, 'challenge', gain);
+    if (e === 'effort') { if (since('attack') < 8000 || hvBusy(1)) return false; return playHv(k, clipFor(k, 'attack').hv.slot, gain); }
+    if (/pain|knock|down/.test(e)) { if (since('pain') < 11000 || hvBusy(1)) return false; return playHv(k, 'pain', gain); }
+    return false;
   }
   function eventFor(type) {
     if (type === 'roar') return 'ready';
@@ -297,6 +342,13 @@ function __batalAudioBoot() {
     const e = String(type || '');
     const gain = opt && Number(opt.gain) || 1;
     if (['effort', 'special', 'roar'].includes(e)) { lastVoiceKind = k; if (k === 'ironman') lastIronAction = performance.now(); }
+    if (k === 'hulk' && /pain|knock|down/.test(e) && soundAllowed() && heroLine(k, e, gain)) return true;
+    if (HV.has(k) && (k !== 'hulk' || e === 'defeat' || e === 'challenge')) {
+      if (!soundAllowed()) return false;
+      if (k === 'hulk' && e === 'defeat') stopHulkLayer();
+      if (heroLine(k, e, gain)) return true;
+      return /pain|knock|down|getup|effort/.test(e) ? originalVoice(kind, type, opt) : false;
+    }
     /* 3.3: هالك — الزئير الأصلي أولًا بصوت واضح، ثم جملة الحوار العربية بعده (بدون تداخل) */
     if (k === 'hulk') {
       if (/pain|knock|down|getup/.test(e)) {
@@ -332,7 +384,7 @@ function __batalAudioBoot() {
       else role = null;
     }
     // طبقة زئير واحدة قصيرة فوق الكلام العربي لهالك؛ لا نكدّس مؤثرات صوتية إضافية معه.
-    if (e === 'victory') {
+    if (e === 'victory' && !HV.has(k)) {
       const actor = bank[actorAliases[k] || k];
       const lines = actor && actor.filter(c => c.event === 'victory');
       if (lines && lines.length > 1 && soundAllowed()) {

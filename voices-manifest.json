@@ -1,0 +1,732 @@
+{
+ "generated": "2027-01-01",
+ "source": "Gemini TTS via Instinct",
+ "slot_order": [
+  "ready",
+  "attack1",
+  "attack2",
+  "attack3",
+  "special",
+  "challenge",
+  "pain",
+  "defeat",
+  "victory"
+ ],
+ "audio_format": {
+  "container": "mp3",
+  "sample_rate": 24000,
+  "channels": 1,
+  "bitrate": "32k"
+ },
+ "note": "Partial set: 12 of 23 heroes. The rest follows. Missing slots fall back to pain/challenge in game code.",
+ "heroes": {
+  "batman": {
+   "voice": "Algenib",
+   "slots": {
+    "ready": {
+     "file": "voices/batman/ready.mp3",
+     "bytes": 72813,
+     "sha256": "f73eece8e3b0e754bbba3ff748c3e762cd266508022ea1276b9c08894d153685",
+     "text": "الخطة جاهزة، والمكان كله تحت عيني. أنا مش بحب الكلام، بس اللي بيقف قدامي بيتعلّم إن الصبر سلاح."
+    },
+    "attack1": {
+     "file": "voices/batman/attack1.mp3",
+     "bytes": 40173,
+     "sha256": "7d8f42d54ed0c3a6e603820576ac2bb5c44eda94c73f08340595e7edf4d07420",
+     "text": "الظل بيضرب الأول. خد الضربة دي وافتكر إنك مش شايفني أصلاً."
+    },
+    "attack2": {
+     "file": "voices/batman/attack2.mp3",
+     "bytes": 50733,
+     "sha256": "0d2cb0a50aaef8da01592cf45a86a28cf6983fa43330e18027add452444e27ae",
+     "text": "كل حركة عندك أنا درستها قبل ما تدخل. أنت بتضرب بالغريزة، وأنا بضرب بالتخطيط."
+    },
+    "attack3": {
+     "file": "voices/batman/attack3.mp3",
+     "bytes": 44301,
+     "sha256": "26b821de70b948aa918b11a7ecd820520c60a334d79358b9e0eb6e8021d49892",
+     "text": "الخوف مش عيب، العيب إنك تفضل واقف مكانك. قوم وكمّل."
+    },
+    "special": {
+     "file": "voices/batman/special.mp3",
+     "bytes": 49293,
+     "sha256": "7694b82833435224dd4845ed5a600ac315962dcac0b78cc1fe61d5e8db97457f",
+     "text": "أدواتي كلها على الطاولة، وأنت لسه بتفكر تبدأ. ضربة واحدة كفاية لو اتحسبت صح."
+    },
+    "challenge": {
+     "file": "voices/batman/challenge.mp3",
+     "bytes": 35661,
+     "sha256": "adb5ba823b19c41ceedd641606e0e7b3b9c57938bcc509b055a78a6c404290f5",
+     "text": "أنا مش بستعرض. أنا بستنى الغلطة، ولما تيجي مش بضيّعها."
+    },
+    "pain": {
+     "file": "voices/batman/pain.mp3",
+     "bytes": 33741,
+     "sha256": "4250740e1856282d4b31dfd826e6bb40d2cc35134d1e99569be4349bbb679c4d",
+     "text": "الضربة وصلت. الألم مش بيوقفني، بيخلّيني أراجع الخطة."
+    },
+    "defeat": {
+     "file": "voices/batman/defeat.mp3",
+     "bytes": 43821,
+     "sha256": "81da7f7c60abe3ca4aca6b6ab26b6bb4825dbaead65621dca98737e9ddfa7e60",
+     "text": "خسرت. الخطة كانت ناقصة، وهصلّحها. الفشل معلومة، مش نهاية."
+    },
+    "victory": {
+     "file": "voices/batman/victory.mp3",
+     "bytes": 85581,
+     "sha256": "afca21b8da194897bcd816ac1fc9f8b58a4bfa41d82871f09bc49ff0de5880cb",
+     "text": "الجولة خلصت، وباتمان هو اللي كسبها. مش بالقوة، بالتخطيط والصبر. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "black": {
+   "voice": "Puck",
+   "slots": {
+    "ready": {
+     "file": "voices/black/ready.mp3",
+     "bytes": 44973,
+     "sha256": "f2efeabe3f83003e5b3e5ca3654105754ea2b5cd01238b6a02556b4f8b6166c9",
+     "text": "جاهز لأي تحدي. أنا مش بحب الكلام كتير، بس لما بتحرك، بتحرك مرة واحدة وبس."
+    },
+    "attack1": {
+     "file": "voices/black/attack1.mp3",
+     "bytes": 35469,
+     "sha256": "554c1264f8a4db95b98a2a7fd5829a4f2cfc10c82027419fd7f4948b5b9d3477",
+     "text": "مش هتفلت مني. أنا مش بجري وراك، أنا بستناك في المكان اللي هتهرب له."
+    },
+    "attack2": {
+     "file": "voices/black/attack2.mp3",
+     "bytes": 42093,
+     "sha256": "a81abc098e672224d1536022a8f9402fb2771f516f55c14ed067e686f9f08ec0",
+     "text": "السرعة دي مش هتنفعك. الظل بيوصل قبل الصوت، وأنت لسه بتفكر تتحرك."
+    },
+    "attack3": {
+     "file": "voices/black/attack3.mp3",
+     "bytes": 44109,
+     "sha256": "461436c365239cc77f19de1804759978e37558530ce025c8ff7bde476a7aa548",
+     "text": "كل ضربة بتضربها بتقولي أنت مين. وكل حاجة قلتها، خلتني أعرف أخلص بسرعة."
+    },
+    "special": {
+     "file": "voices/black/special.mp3",
+     "bytes": 40173,
+     "sha256": "60a05af98376cf440d9f510055ec6aab0c66ba18874e6f3d8f595060fcdb6fe5",
+     "text": "الشبكة بتاعتك مش هتنفع. أنا اللي اتعلمت من الظلام، والظلام مش بيرحم حد."
+    },
+    "challenge": {
+     "file": "voices/black/challenge.mp3",
+     "bytes": 42573,
+     "sha256": "c382ed527ff3a94b45ff1309a04dba2a9df85075ba2feab89e4036ba6defa78b",
+     "text": "لسه واقف ولسه مكمل؟ كويس. أنا بحب اللي بيقاوم، بخلّي النهاية أحلى."
+    },
+    "pain": {
+     "file": "voices/black/pain.mp3",
+     "bytes": 27309,
+     "sha256": "71d65d5f564a529bf9fcdd5d3018ea48c572de7b1e84eca9fe67e145d7db66b5",
+     "text": "الضربة وصلت. مش هقعد أشتكي، بس هفتكرها."
+    },
+    "defeat": {
+     "file": "voices/black/defeat.mp3",
+     "bytes": 33453,
+     "sha256": "22a5a2657198fe00ee7aa92f302747c9e263af2f802631c2e9f2a195163779d5",
+     "text": "كسبت الجولة. أنا مبحبش أخسر، بس مبعرفش أزعل كتير."
+    },
+    "victory": {
+     "file": "voices/black/victory.mp3",
+     "bytes": 83949,
+     "sha256": "213a3a44696d5e92c991acb9490e1de1145aba4fdec02c7e5f81163cf0f3a860",
+     "text": "العنكبوت الأسود حسم المواجهة، والنتيجة كانت معروفة من الأول. أنا مبسوط إنك حاولت. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "doom": {
+   "voice": "Algenib",
+   "slots": {
+    "ready": {
+     "file": "voices/doom/ready.mp3",
+     "bytes": 44589,
+     "sha256": "9e1838c3e67fd70bba36b2a7ea5c58ec96418955e290e29becb44274bc714960",
+     "text": "دوم لا يطلب الإذن من أحد. أنا حاكم لاتفيريا، واللي بيقف قصادي بيتعلّم الأدب."
+    },
+    "attack1": {
+     "file": "voices/doom/attack1.mp3",
+     "bytes": 42861,
+     "sha256": "4adfaa39238949e016a51aaaff48180c0e07c6bd27423cee5841014a0dcf2bb2",
+     "text": "الطاقة في درعي متحسبة بالظبط. خد نصيبك، واشكر إنك لسه واقف."
+    },
+    "attack2": {
+     "file": "voices/doom/attack2.mp3",
+     "bytes": 54093,
+     "sha256": "337151826430ff94bb79eb6922f46391894877200f531968dabc1475e43c9aad",
+     "text": "إرادتي مش بتتعب، وعلمي أوسع من خيالك. أنت بتلعب وأنا ببني إمبراطورية."
+    },
+    "attack3": {
+     "file": "voices/doom/attack3.mp3",
+     "bytes": 40941,
+     "sha256": "96bdc26f20962b0ec0c5cf60eb7cd0d413e256a5a6b5cce331ae6cee01fa8cf8",
+     "text": "كل خطة بتعملها أنا شفتها قبلها. مفيش مفاجأة تفرق معايا."
+    },
+    "special": {
+     "file": "voices/doom/special.mp3",
+     "bytes": 28461,
+     "sha256": "847b12af2fb5833c0003f35053a343e73c38c9be5ce88336589ee8eaefd9ad2c",
+     "text": "شوف قوة مش من عندك… دي قوة من عند دوم!"
+    },
+    "challenge": {
+     "file": "voices/doom/challenge.mp3",
+     "bytes": 43341,
+     "sha256": "963b959d7e2113d7085ac9ada5bee72d35bd6d508d92aebcff863b1c2345fc85",
+     "text": "دوم مش بيتراجع، ودوم مش بيعتذر. دوم بس بيختار الوقت المناسب."
+    },
+    "pain": {
+     "file": "voices/doom/pain.mp3",
+     "bytes": 32973,
+     "sha256": "6d99fb5ef87c75f2e97e977b9a50dc92ee98643da612d2911ad613e0846d4490",
+     "text": "دوم لا يشتكي من الألم. دوم يسجّله في الحساب."
+    },
+    "defeat": {
+     "file": "voices/doom/defeat.mp3",
+     "bytes": 33453,
+     "sha256": "e9adec646109efe26c6555996f16418f520aee12664cb6fd3c03c7f6ef5a69b3",
+     "text": "دوم لم يُهزم، دوم انسحب لحساب الوقت. وسيعود."
+    },
+    "victory": {
+     "file": "voices/doom/victory.mp3",
+     "bytes": 76173,
+     "sha256": "2f072ecfe3996070ea27a1a8723336f7e19c9456de3c78679105f9b0fb6f46a1",
+     "text": "دوم انتصر، زي ما كان متوقع. النتيجة كانت مكتوبة قبل المواجهة. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "goblin": {
+   "voice": "Umbriel",
+   "slots": {
+    "ready": {
+     "file": "voices/goblin/ready.mp3",
+     "bytes": 30381,
+     "sha256": "2b16a41ba4ca197ee568133255178e556f6ca95f64d113a3f73c52607354f5e9",
+     "text": "هههه… شفت وشي؟ أنا مش خايف من حد، أنا بس بحب أشوف الناس بتخاف."
+    },
+    "attack1": {
+     "file": "voices/goblin/attack1.mp3",
+     "bytes": 22989,
+     "sha256": "f13d641a400261570f6995e999973e7ed196bdbdd6865cf386eab3be5031d3ef",
+     "text": "خد القنبلة دي، ومتنساش تضحك! الضحك أهم من الضربة."
+    },
+    "attack2": {
+     "file": "voices/goblin/attack2.mp3",
+     "bytes": 33261,
+     "sha256": "e23dfd3ee081be1c4577902e3a2a8eb50acea1eea6fee0f2fbc52db225fc5c84",
+     "text": "أنت بتفكر كتير، وده بيخليك بطيء. أنا مش بفكر أصلاً، وده اللي بيخلّيني أسرع."
+    },
+    "attack3": {
+     "file": "voices/goblin/attack3.mp3",
+     "bytes": 26829,
+     "sha256": "884f8f82b8b345d039b5cf27c835cfe0f6a6bdd23b712bfed11b8c53f278d635",
+     "text": "كل حاجة عندي خطة، وكل خطة فيها مفاجأة. المفاجأة مش دايماً حلوة."
+    },
+    "special": {
+     "file": "voices/goblin/special.mp3",
+     "bytes": 24333,
+     "sha256": "76381aaa3252f8b41edd714b5e27de0798ded958d74c5e8d5089b52e5d5b0b1b",
+     "text": "شوف الطيران ده! أنا بحلّق، وأنت لسه بتدور على رجليك!"
+    },
+    "challenge": {
+     "file": "voices/goblin/challenge.mp3",
+     "bytes": 26349,
+     "sha256": "2f71a2f4c338deb97802e7e4d30d7300d631787d6d5bebae86f36a7a775486cc",
+     "text": "أنا مبخفش من الموت، أنا صاحبه. جرب حاجة تانية."
+    },
+    "pain": {
+     "file": "voices/goblin/pain.mp3",
+     "bytes": 24909,
+     "sha256": "ab110984a8eb82cd3dbe5cc0655092b21a8554675d2420f224051642e8fc7742",
+     "text": "آهه! هههه… الضربة دي حلوة! خلّتني أضحك بجد!"
+    },
+    "defeat": {
+     "file": "voices/goblin/defeat.mp3",
+     "bytes": 25293,
+     "sha256": "ded353b5806a5d0f8e67f63b1a587bfa7499b87b8bd8a02a137ef3e0cc7fffd5",
+     "text": "خسرت؟ هههه… ده جزء من الخطة. الضحكة الجاية ليا."
+    },
+    "victory": {
+     "file": "voices/goblin/victory.mp3",
+     "bytes": 46509,
+     "sha256": "9c7b541dc7c5f4887ed7aa91483c301d1e82aaa20cc9eb9d946579a790842a7f",
+     "text": "هذه الجولة أصبحت ليا، والضحكة الأخيرة ليا أنا. جرين جوبلين كسب! انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "goku": {
+   "voice": "Fenrir",
+   "slots": {
+    "ready": {
+     "file": "voices/goku/ready.mp3",
+     "bytes": 34221,
+     "sha256": "43db4df4c86b014cbbb7a3528feefd11c27cca17bc6b21ebdf7d2cf2125dc8cf",
+     "text": "أنا غوكو! أنا مش بحب الخناق، بس لما حد يقف قدامي كده، بتحمس أوي. وريني قوتك الحقيقية!"
+    },
+    "attack1": {
+     "file": "voices/goku/attack1.mp3",
+     "bytes": 35949,
+     "sha256": "91d480dd8b7a1401246b13c4805e09226087e24e39faad2995cc5021d17b07c8",
+     "text": "خد دي… كامي هامي ها! أوه، لحظة، أنا كنت هضرب أقوى من كده، بس مش مهم، يلا نجرب تاني!"
+    },
+    "attack2": {
+     "file": "voices/goku/attack2.mp3",
+     "bytes": 24429,
+     "sha256": "7df72dbcd5ffa89e67fa824f0b0ac215397a2afdfbc750bf21b4dc2bc9c95e04",
+     "text": "انت سريع فعلاً! ده حلو أوي، ده بيخليني أشد حيلي. أنا لسه فيه كتير عندي."
+    },
+    "attack3": {
+     "file": "voices/goku/attack3.mp3",
+     "bytes": 23181,
+     "sha256": "bbe6c1034931c9b60f69355d0574e6d0c8d0654c780958586475e52e96fad040",
+     "text": "الضربة دي علمتني حاجة جديدة! أنا بحب المواجهات اللي تخلّيني أحس إني بتعلّم."
+    },
+    "special": {
+     "file": "voices/goku/special.mp3",
+     "bytes": 23469,
+     "sha256": "8189891872350483172c65e1d4071984cadeab6e669c73a7f5304973b9d8c05c",
+     "text": "طاقة الغضب… هأطلقها كلها! أنا مش بعرف أهدى لما الموضوع يبقى جامد كده!"
+    },
+    "challenge": {
+     "file": "voices/goku/challenge.mp3",
+     "bytes": 21549,
+     "sha256": "bd9d119b3480c8546ce1c454ea013aa4f89981e44a2f9d79457c35d11a1e93dc",
+     "text": "لسه فيه وقت أتدرب؟ أنا مش بتعب بسرعة. يلا بينا، أنا مستعد تاني!"
+    },
+    "pain": {
+     "file": "voices/goku/pain.mp3",
+     "bytes": 23469,
+     "sha256": "4b67abb8a8bc017a0c18c9b12aff3efd2499b4546dec77aa1d192bf65cf4a03d",
+     "text": "آه! ده وجع! أنت أقوى مما توقعت، وده بيحمسني أكتر!"
+    },
+    "defeat": {
+     "file": "voices/goku/defeat.mp3",
+     "bytes": 17709,
+     "sha256": "478d2e61d12bd5c9bac6e36810cbc1fbb93696a64bc4ea25747cecc314b1afec",
+     "text": "خسرت! بس أنا اتعلمت حاجة جديدة، وهاجي تاني أقوى."
+    },
+    "victory": {
+     "file": "voices/goku/victory.mp3",
+     "bytes": 50541,
+     "sha256": "c4995ae600256e069c8968dcc2d397361f5eec3f9326a2430bf34f06e9c36257",
+     "text": "كانت مواجهة جامدة أوي! أنا اتعلمت منها حاجة جديدة، وده أحلى حاجة في الدنيا. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "hulk": {
+   "voice": "Charon",
+   "slots": {
+    "ready": {
+     "file": "voices/hulk/ready.mp3",
+     "bytes": 54861,
+     "sha256": "e6c73b36ca74ef7597546cb63f201eeb1062d03b0c32bd729c727b0473bc2069",
+     "text": "هالك مش عايز يتخانق. هالك عايز يلعب. بس لو حد زعّل هالك… هالك هيبقى غضبان أوي."
+    },
+    "attack1": {
+     "file": "voices/hulk/attack1.mp3",
+     "bytes": 28653,
+     "sha256": "edadb099c63f2c1b26670bc8b67d308d93e22c7830528ca5051c0ce1a4825302",
+     "text": "هالك هيضرب! هالك مش بيحب اللي يقف قصاده كتير."
+    },
+    "attack2": {
+     "file": "voices/hulk/attack2.mp3",
+     "bytes": 30573,
+     "sha256": "ff465788e743f1b88b79939c5c1e5e04507bfa417f1896f5e1248929abf50127",
+     "text": "خد! هالك قالك تبعد، أنت مبعدتش. هالك هيفهمك بالتاني."
+    },
+    "attack3": {
+     "file": "voices/hulk/attack3.mp3",
+     "bytes": 41901,
+     "sha256": "c5658b7110c0ef0cf59f887b7e1e38d21c6d9b7219464eadd3ecad0a6b8515fb",
+     "text": "هالك قوي أوي! هالك بيكسر الحجر بإيده، متخلّنيش أكسرك."
+    },
+    "special": {
+     "file": "voices/hulk/special.mp3",
+     "bytes": 45453,
+     "sha256": "64696353dd6cbae2eb446ec636240b527fb6bda6bff80046d03a82a3c96172fa",
+     "text": "هالك هيقفز عالي! هالك هيقع على الأرض وهيّا هتتزحزح!"
+    },
+    "challenge": {
+     "file": "voices/hulk/challenge.mp3",
+     "bytes": 31341,
+     "sha256": "8dcec41d0868485a094192f76afc758a71842ee825374b18d9e654d09d8ede64",
+     "text": "هالك مش تعبان. هالك لسه فيه كتير. يلا تاني!"
+    },
+    "pain": {
+     "file": "voices/hulk/pain.mp3",
+     "bytes": 23661,
+     "sha256": "f8d81ac8a8a52e9d5a6671d2f5ff5f0219636a58867c7b7264ccc0dadc33a7e6",
+     "text": "آه! ده وجع! أنت زعّلت هالك!"
+    },
+    "defeat": {
+     "file": "voices/hulk/defeat.mp3",
+     "bytes": 36429,
+     "sha256": "5e1c2c6e2d5a763f26fe7040bd519cff206d9dbccefe775f3997787a6bda401b",
+     "text": "هالك وقع… هالك مش مبسوط. هالك هيرجع تاني، وهيبقى أقوى."
+    },
+    "victory": {
+     "file": "voices/hulk/victory.mp3",
+     "bytes": 81453,
+     "sha256": "23f17ac254e75241d59b10fdefa494e2afd70b064d6a95e0007c6fdb32958747",
+     "text": "هالك كسب! هالك مبسوط. هالك عايز يرتاح شوية دلوقتي. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "ironman": {
+   "voice": "Schedar",
+   "slots": {
+    "ready": {
+     "file": "voices/ironman/ready.mp3",
+     "bytes": 32781,
+     "sha256": "4023d57a80656846f9841890589917e2b04589dd112edd16f5f30e520d7cdef6",
+     "text": "الأنظمة كلها جاهزة، والدرع متصل بالكامل. أنا مش بضرب بالعضلات، أنا بضرب بالحسابات."
+    },
+    "attack1": {
+     "file": "voices/ironman/attack1.mp3",
+     "bytes": 29133,
+     "sha256": "81df4b1cf9e7621c01059656926055500890e8f67e58451f88eb78a4c51f20c3",
+     "text": "تم تحديد الهدف، والمسافة محسوبة. خد نبضة ريبالسور وافتكر إن دي أهدى واحدة عندي."
+    },
+    "attack2": {
+     "file": "voices/ironman/attack2.mp3",
+     "bytes": 27213,
+     "sha256": "2429afe1bce2204bbb4d0247d37514e1babdeb540b4766d2209a60eb483fc69b",
+     "text": "كل حركة بتعملها، الكمبيوتر بتاعي بيحسبها قبل ما تخلص. أنت بتلعب وأنا بشتغل."
+    },
+    "attack3": {
+     "file": "voices/ironman/attack3.mp3",
+     "bytes": 27501,
+     "sha256": "738d0a303487cd62dbf89cc2bb775a0f07da7ec8f77b641fa426af9afe5d3c0e",
+     "text": "الدرع استحمل الضربة، والطاقة لسه فوق النص. يعني أنا لسه في أفضل حالاتي."
+    },
+    "special": {
+     "file": "voices/ironman/special.mp3",
+     "bytes": 25293,
+     "sha256": "04d208617bb578504c4124d593c6351158d14f5314dd40495fc7f3a3b2e9996f",
+     "text": "شحن كامل، إطلاق! الريبلسور مش بيغلط، وبيروح على الهدف من أول مرة."
+    },
+    "challenge": {
+     "file": "voices/ironman/challenge.mp3",
+     "bytes": 30381,
+     "sha256": "718368c4eb2e4565a735818a27a525525ae3451426dd9b8f87856dc2da7fc161",
+     "text": "أنا مش بستعجل، أنا بستنى اللحظة الصح. ولما تيجي، بتفرق ثانية واحدة بس."
+    },
+    "pain": {
+     "file": "voices/ironman/pain.mp3",
+     "bytes": 18669,
+     "sha256": "9569dfc3bae164d5c078c5c4385c1c66eee35db4a774042f25112e2be71c9b78",
+     "text": "الدرع استقبل الضربة، والطاقة نزلت. لسه في احتياطي."
+    },
+    "defeat": {
+     "file": "voices/ironman/defeat.mp3",
+     "bytes": 22413,
+     "sha256": "e2a9b62471b6f8ca76f21c01c9ba7e302d11115e17afdff082b40eb415046846",
+     "text": "النظام اتقفل. أعيد التشغيل، وأراجع الأخطاء، وأرجع بنسخة أحسن."
+    },
+    "victory": {
+     "file": "voices/ironman/victory.mp3",
+     "bytes": 52269,
+     "sha256": "d562d79cfab31f60d5b96aed12209e574b272191756126c1d1db82fb6b554400",
+     "text": "المهمة خلصت بنجاح، والتقرير جاهز. أيرون مان أنهى الشغل من غير خسائر. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "spider": {
+   "voice": "Puck",
+   "slots": {
+    "ready": {
+     "file": "voices/spider/ready.mp3",
+     "bytes": 27501,
+     "sha256": "53ddc5db792c5012942c10e2fa085518f089d8376bdb9dd383aa3be47ff78f54",
+     "text": "يلا بينا، أنا جاهز. بس خليني أقولك حاجة: اللي بيستعجل في الضربة الأولى، هو اللي بيقع الأول."
+    },
+    "attack1": {
+     "file": "voices/spider/attack1.mp3",
+     "bytes": 23949,
+     "sha256": "bb871c1a90eb5f92afb476413b2977f6f1a27a143f8bb62a424de990349f52f0",
+     "text": "خد الشبكة دي وقوللي رأيك. أنا شخصيًا شايف إن الشغل النضيف أحسن من الصوت العالي."
+    },
+    "attack2": {
+     "file": "voices/spider/attack2.mp3",
+     "bytes": 28173,
+     "sha256": "72a623a8a3b5ae440ec1d554757f22927e102825e0648fedd19de85f3e0ef3f0",
+     "text": "مش هتسبقني بالسرعة دي يا صاحبي. أنا اتعلمت أستنى، واللي بيستنى بيكسب في الآخر."
+    },
+    "attack3": {
+     "file": "voices/spider/attack3.mp3",
+     "bytes": 30861,
+     "sha256": "e873ab0c39699c9ebf4ca840729345e987a0b7f1b5e47c12e4fd51384da1a5eb",
+     "text": "الضربة اللي فاتت كانت قريبة، بس مش كفاية. أنا بتحرك قبل ما تفكر، وده الفرق بينا."
+    },
+    "special": {
+     "file": "voices/spider/special.mp3",
+     "bytes": 28269,
+     "sha256": "4ee800c4dd0aa1cadee0e4963d95f239da4a940e180d7d5d8eccfc29b2bd6f89",
+     "text": "شبكة وانطلاق! شفت؟ المشكلة مش في القوة، المشكلة إنك مش بتفكر قبل ما تضرب."
+    },
+    "challenge": {
+     "file": "voices/spider/challenge.mp3",
+     "bytes": 27213,
+     "sha256": "23536b80ea80f9685184c2ad8e8557f3bf6cedd5eed26d64470436543e13b345",
+     "text": "أنا مش أقوى واحد في الأوضة، بس أنا اللي بفكر أسرع منكم كلكم. جرب تاني."
+    },
+    "pain": {
+     "file": "voices/spider/pain.mp3",
+     "bytes": 25101,
+     "sha256": "639006259ef05cb45b81ce57fa30503a340b75d9151244147b2e513dbb66f93b",
+     "text": "آه! الضربة دي وجعت بجد. بس مش أول مرة أقع، ومش آخر مرة أقوم."
+    },
+    "defeat": {
+     "file": "voices/spider/defeat.mp3",
+     "bytes": 22701,
+     "sha256": "3a2f04af70ca501afffab63d7b01bae6908f0a69cafe48ad4e5d2dc917d4b27d",
+     "text": "خسرت الجولة دي، ومش هحاول أبرّر. هحلّل الغلطة وأرجع أضرب صح."
+    },
+    "victory": {
+     "file": "voices/spider/victory.mp3",
+     "bytes": 52749,
+     "sha256": "c411747a85afe7eafb06cb40cf2a6e3f534652501de7a4d899c32f25d6c05afc",
+     "text": "الجولة خلصت وسبايدر مان كسبها. مش بالحظ، بالتخطيط والمرونة والسرعة. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "superman": {
+   "voice": "Algieba",
+   "slots": {
+    "ready": {
+     "file": "voices/superman/ready.mp3",
+     "bytes": 33933,
+     "sha256": "d3154cb554bde35b141e18e874ccb7216068ca714e2052c3a3a4227cb9718361",
+     "text": "أنا هنا عشان أحمي، مش عشان أستعرض. لو ناوي تضر حد، يبقى هتواجهني أنا."
+    },
+    "attack1": {
+     "file": "voices/superman/attack1.mp3",
+     "bytes": 41421,
+     "sha256": "f1febeabaa04850488063fadfa81365b4c909156a5dc2ff25872eecdbedfc5b1",
+     "text": "أنا بحاول أكون هادي، بس الضربة دي كانت لازم. لسه قدامك فرصة تنسحب."
+    },
+    "attack2": {
+     "file": "voices/superman/attack2.mp3",
+     "bytes": 35949,
+     "sha256": "c7e46be5286aa05a96698c875188a5061a8a70d2333ffe4d30a1222f64235688",
+     "text": "قوتي مش للتفاخر، قوتي عشان أوقف اللي بيأذي. متخلّنيش أستخدمها كلها."
+    },
+    "attack3": {
+     "file": "voices/superman/attack3.mp3",
+     "bytes": 29613,
+     "sha256": "89a7ef85c45b1bc539a6fc5ce5c556966aeeef238ff4ae7274f582b0a2bb0bf5",
+     "text": "كل مرة تضرب فيها، أنا بديك فرصة ترجع فيها عن كلامك. أنت لسه مختارتش."
+    },
+    "special": {
+     "file": "voices/superman/special.mp3",
+     "bytes": 33741,
+     "sha256": "c062cf0dc7571e173e130fb69b40762244c7cadfc3fd4e47ea27a71ff199701e",
+     "text": "النظر ده بيسخّن أكتر من أي حاجة شفتها. آخر تحذير: ابعد عن الطريق."
+    },
+    "challenge": {
+     "file": "voices/superman/challenge.mp3",
+     "bytes": 33453,
+     "sha256": "1aa60f532889ae00db6b25c1213e20d6c7dd603d587124125533690f0d1bfb3f",
+     "text": "أنا مش بخاف، وأنا مش بتعب. المشكلة الحقيقية إنك بتخسر وقتك."
+    },
+    "pain": {
+     "file": "voices/superman/pain.mp3",
+     "bytes": 22509,
+     "sha256": "3bd680e472f28b2233f7aa300a65b30d4d36d69d0507cf86c552dad3085e4d6e",
+     "text": "آه… الضربة دي ثقيلة، لكن مش كفاية تكسرني."
+    },
+    "defeat": {
+     "file": "voices/superman/defeat.mp3",
+     "bytes": 36429,
+     "sha256": "737301d0fb6b1eaf9b166197393a7a56a43bcb1287934c13031a6ca9592f2e9b",
+     "text": "خسرت المواجهة دي. الأقوى مش اللي بيكسب دايماً، الأقوى اللي بيعرف يوقف."
+    },
+    "victory": {
+     "file": "voices/superman/victory.mp3",
+     "bytes": 76749,
+     "sha256": "8bdec2b4aa525d089f73ff0f04f9197f9d8fd594a67c67f0e839e5152927719d",
+     "text": "المواجهة خلصت، وسوبرمان كسبها. القوة الحقيقية إنك تعرف تستخدمها صح. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "thor": {
+   "voice": "Orus",
+   "slots": {
+    "ready": {
+     "file": "voices/thor/ready.mp3",
+     "bytes": 48621,
+     "sha256": "98517c3db620599bdfdafd9e02de19f6111e73c20f637f8c7704f558b092b61c",
+     "text": "أنا ثور، ابن أودين، وحامي الأسجارد. أنا مش بحب أبدأ الخناق، بس اللي بيقف قصادي بيعرف إن الرعد مش بيهزّر."
+    },
+    "attack1": {
+     "file": "voices/thor/attack1.mp3",
+     "bytes": 34509,
+     "sha256": "a914a8f4f587cf9d793b9fc87c404ea999b7c205ae444f9eaf7839964f505286",
+     "text": "خد ضربة المطرقة دي، وحاسب على اللي جاي. أنا بضرب مرة واحدة، بس بتفضل في الدماغ."
+    },
+    "attack2": {
+     "file": "voices/thor/attack2.mp3",
+     "bytes": 33261,
+     "sha256": "a06a3b7772ee33c8f40ed2b11ad7804aafda50e222e7dbb50bc3fdc97dbfdb2c",
+     "text": "البرق بيستجيب ليا قبل ما أفكر. أنت بتتحرك، وأنا لسه واقف مكاني."
+    },
+    "attack3": {
+     "file": "voices/thor/attack3.mp3",
+     "bytes": 33069,
+     "sha256": "dea92a6988a1c64f0a214c5b42e2fb1f382f2709e87fe4b8cb64832b9ab32fd6",
+     "text": "شفت؟ العاصفة مش بتيجي بالسرعة، بتيجي بالقوة. وده الفرق بيني وبينك."
+    },
+    "special": {
+     "file": "voices/thor/special.mp3",
+     "bytes": 27021,
+     "sha256": "800573dcb86b80d5526973946427d06d2b869a8562dd9917ef85099523eb4c71",
+     "text": "كل قوة العاصفة في ضربة واحدة… استعد!"
+    },
+    "challenge": {
+     "file": "voices/thor/challenge.mp3",
+     "bytes": 30093,
+     "sha256": "4c7e342cddecda6be99ec976929e96526d437c8a0d52de3288ef466037a9c19c",
+     "text": "أنا مش بتعب، وأنا مش برجع. لو عايز تكسب، لازم تخلص الشغل بدري."
+    },
+    "pain": {
+     "file": "voices/thor/pain.mp3",
+     "bytes": 29709,
+     "sha256": "6c5ad772aed70aa458755b1d861fc2db4f34143a7882a171962cd7fef7a228e0",
+     "text": "آه! ضربة قوية… لكن ثور لا يسقط من ضربة واحدة."
+    },
+    "defeat": {
+     "file": "voices/thor/defeat.mp3",
+     "bytes": 27021,
+     "sha256": "79b52da4916a255c796ea34af4facbc6aff554225f7e69a49dda710e356bc65d",
+     "text": "سقطت اليوم، لكن المجد لا يُؤخذ في جولة واحدة."
+    },
+    "victory": {
+     "file": "voices/thor/victory.mp3",
+     "bytes": 74733,
+     "sha256": "781892e40c86700adc1f4cdd76377b7983f79f09116a0610b17e6b3ff36ee0c5",
+     "text": "انتصر ثور بقوة الرعد، والجولة دي كانت ليا من الأول. المجد للأسجارد. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "vegeta": {
+   "voice": "Alnilam",
+   "slots": {
+    "ready": {
+     "file": "voices/vegeta/ready.mp3",
+     "bytes": 44109,
+     "sha256": "8b732b1ea3a142afb7594cc5432a109ea4f390a0729321383233008001115a28",
+     "text": "أنا فيجيتا، أمير الساياجين. أنت مش محتاج تعرف حاجة تانية عني، غير إنك مش هتلمس مستوى قوتي الحقيقي."
+    },
+    "attack1": {
+     "file": "voices/vegeta/attack1.mp3",
+     "bytes": 29133,
+     "sha256": "35358dbf4360e80f1bf8fab1c9961b62618f66dfab8279ffd7b191d5a6f1f392",
+     "text": "خد جاليك جان على وشك، وافتكر مين اللي ضربك. أنا مش بضرب مرتين على نفس المكان."
+    },
+    "attack2": {
+     "file": "voices/vegeta/attack2.mp3",
+     "bytes": 25581,
+     "sha256": "a238fd3e5418d2da9af169ddbe72b2467c176b1bedb0fe2101aa6d74b8bb9825",
+     "text": "ده كل اللي عندك؟ أنا شفت أقوى منك وأنا لسه صغير. متضيّعش وقتي."
+    },
+    "attack3": {
+     "file": "voices/vegeta/attack3.mp3",
+     "bytes": 34509,
+     "sha256": "8a58c16817911295d21a4f476ed10cfa22fb21110d6396fdb5b0437162c21b16",
+     "text": "تحركاتك بطيئة، وقراراتك أبطأ. أنا خلصت الجولة من أول دقيقة، وأنا بس بستنى النهاية."
+    },
+    "special": {
+     "file": "voices/vegeta/special.mp3",
+     "bytes": 32781,
+     "sha256": "c1e2476f8198c158a0bcd18f0a7efe480238e44778fd89d8966ef7ef644d6eed",
+     "text": "شوف الفرق بينا… فاينال فلاش! أنا مش بتحمس، أنا بس بخلص الشغل بسرعة."
+    },
+    "challenge": {
+     "file": "voices/vegeta/challenge.mp3",
+     "bytes": 28653,
+     "sha256": "8a9f4dabe11f12441f9b66755df58b821155ca52f231dfc2d9b0b5488b619c0a",
+     "text": "مش هسمح لحد يسبقني، ولا حتى يجاريي. أنا الأول، وأنت اللي ورايا."
+    },
+    "pain": {
+     "file": "voices/vegeta/pain.mp3",
+     "bytes": 17613,
+     "sha256": "17de02346747c9daf51e439a403f5f5f6f1d8f60b0440710a2f242daba5699cb",
+     "text": "آه… مش ممكن. ده مش هيحصل تاني."
+    },
+    "defeat": {
+     "file": "voices/vegeta/defeat.mp3",
+     "bytes": 23949,
+     "sha256": "4465f56cba2da8f986ed14985de4514532abb03cb3d3b8111639df064e0858db",
+     "text": "كسبت الجولة دي. استمتع بيها، لأنها آخر مرة."
+    },
+    "victory": {
+     "file": "voices/vegeta/victory.mp3",
+     "bytes": 53901,
+     "sha256": "465ca29b39dd4dfdeff681cce7da11b7be51eff9880105567c1f0c5be3fe3f56",
+     "text": "ده الطبيعي، مش إنجاز. أنا من الأول كنت أعلى منك مستوى، والنتيجة كانت معروفة. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "venom": {
+   "voice": "Rasalgethi",
+   "slots": {
+    "ready": {
+     "file": "voices/venom/ready.mp3",
+     "bytes": 49389,
+     "sha256": "07806e39ad35a14f9746607d9278e17d39bab43cf9943c94ad49f8c697dc623c",
+     "text": "إحنا مش واحد… إحنا اتنين. الجسم ده بيشيلنا، والعقل اللي بتكلم معاه مش بتاعنا."
+    },
+    "attack1": {
+     "file": "voices/venom/attack1.mp3",
+     "bytes": 51213,
+     "sha256": "52c9252c5382b1794eeeb5fa277c3541c24d24d1fb912518ec1d75cabe88adfe",
+     "text": "إحنا جوعانين، وأنت أقرب حاجة. مش هتسمع صوت الخطوة، هتسمع الصوت بس."
+    },
+    "attack2": {
+     "file": "voices/venom/attack2.mp3",
+     "bytes": 37869,
+     "sha256": "413afbb57bdb81099d3391a8008f80c9207330c841ac59a2b7df212372896601",
+     "text": "إحنا مش بنهرب، إحنا بنستنى. الظلام بيشتغل لصالحنا."
+    },
+    "attack3": {
+     "file": "voices/venom/attack3.mp3",
+     "bytes": 47181,
+     "sha256": "ad538e2bbdbb9b2f62cec7795eb0ac549ed0b34a71f164259b4ede66ca175eb1",
+     "text": "كل مرة تضرب فيها، إحنا بنكبر شوية. أنت بتقوّينا وإنت فاكر إنك بتضربنا."
+    },
+    "special": {
+     "file": "voices/venom/special.mp3",
+     "bytes": 33261,
+     "sha256": "c467ad69d7e0bac2ec4a144682c6f5bf4918923d775493ce1c3ce51624bf380e",
+     "text": "صرخة الفوضى… إحنا هنسمّعك صوتنا من جوه دماغك!"
+    },
+    "challenge": {
+     "file": "voices/venom/challenge.mp3",
+     "bytes": 39213,
+     "sha256": "e308f78cb54da96a245f0e30cb343410124aea59c8fa6b7990f51faa53e1d6d0",
+     "text": "إحنا مش بنخاف من الوجع. الوجع ده اللي بيخلّينا نفضل عايشين."
+    },
+    "pain": {
+     "file": "voices/venom/pain.mp3",
+     "bytes": 31053,
+     "sha256": "f258772471cc93bc06a7507a91a07ea1d9a16933920d74ff1224ccaf31892be4",
+     "text": "إحنا اتوجعنا… وده بيخلّينا جوعانين أكتر."
+    },
+    "defeat": {
+     "file": "voices/venom/defeat.mp3",
+     "bytes": 28941,
+     "sha256": "017cab7ee4afc617bf19535899edbeb1710458922628185b68dc88e471c69901",
+     "text": "إحنا انسحبنا… الجسم ده تعب، بس إحنا لسه جواه."
+    },
+    "victory": {
+     "file": "voices/venom/victory.mp3",
+     "bytes": 81549,
+     "sha256": "8d507009b13b569daeacf0dcec2aa40e5c4007b286bbdaf291a1425b7481b90d",
+     "text": "فينوم سيطر على المواجهة، وأنت خلصت قبل ما تبدأ. إحنا كسبنا. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  }
+ }
+}

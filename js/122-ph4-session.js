@@ -84,7 +84,7 @@
       if (map.id === 'stadium') { PH4._buildCrowd(S, S.mapObj, tier <= 0 ? 700 : (tier >= 2 ? 2600 : 1500)); PH4._buildMatch(S); }
       await buildStory(S); try { buildCover(S); } catch (e) { console.warn('cover', e); } PH4._optimize(S); PH4.gfx && PH4.gfx.setup(S);
     } catch (e) { console.warn('PH4 start failed', e); S.root.querySelector('#ph4cap').textContent = 'تعذر تشغيل وضع 3D على هذا الجهاز: ' + (e && e.message || e); S.state = 'failed'; setTimeout(() => PH4.stop(), 3500); return S; }
-    setCap(100, 'جاهز!'); bind(S); resize(S); S.state = S.duelOn ? 'play' : 'intro'; S.introT = 0; setTimeout(() => { try { _capEl.classList.remove('on'); } catch (e) { } }, 260); updateHudStatic(S);
+    setCap(100, 'جاهز!'); bind(S); resize(S); S.state = S.duelOn ? 'play' : 'intro'; S.introT = 0; if (S.duelOn) setTimeout(() => { try { S.state === 'play' && heroVoice(S, 'roar', 1); } catch (e) { } }, 500); setTimeout(() => { try { _capEl.classList.remove('on'); } catch (e) { } }, 260); updateHudStatic(S);
     try { if (!S.duelOn && /^(salah|qutuz|baybars|mehmed|osman|alparslan|tariq|tashfin)$/.test(opts.hero || '') && opts.entrance !== false && window.WFX && WFX.horse3dPrewarm) { WFX.horse3dPrewarm(); S._entWait = performance.now(); S.state = 'entrWait'; } } catch (e) { }
     if (S.duelOn) {
       const H = S.hero, e = S.enemies[0];
@@ -1123,7 +1123,7 @@ bool _bvhIntersectFirstHit(
     /* بند 12: وضعية العدو تعرف من أي جهة جاءت الضربة */
     if (e.A && e.A.p && e.hitDir) { const wy = e.yaw || 0; e.A.p.hitDir = Math.atan2(e.hitDir.x, e.hitDir.z) - wy; }
     if (!opts.ally) { floatText(S, '-' + Math.round(dmg), 'dmg'); S.cam.shake = Math.max(S.cam.shake, opts.shake || .5); AU.on && PH4._auBurst(opts.sound || 'hit', heroKey(S)); }
-    if (PH4._auVoice && S.t - (e.vT || -9) > .6) { e.vT = S.t; PH4._auVoice(foeVoice(S, e), e.hp <= 0 ? 'painHeavy' : (dmg >= 150 ? 'painHeavy' : 'pain'), .8); }
+    if (PH4._auVoice && S.t - (e.vT || -9) > .6) { e.vT = S.t; PH4._auVoice(foeVoice(S, e), e.hp <= 0 ? (e.duel ? 'defeat' : 'painHeavy') : (dmg >= 150 ? 'painHeavy' : 'pain'), .8); }
     if (e.boss) maybeBossPhase(S, e);
     if (e.hp <= 0) { if (opts.killLaunch || opts.launch) { try { launchEnemy(S, e, opts.killLaunch || opts.launch); } catch (er) { } } killEnemy(S, e); }
     else if (opts.launch && !(e.downT > 0)) launchEnemy(S, e, opts.launch);
@@ -1236,7 +1236,7 @@ bool _bvhIntersectFirstHit(
   const costOf = (c, kind) => (c.costs && c.costs[kind] != null) ? c.costs[kind] : BAL.cost[kind];
   function calcDmg(e, raw, tier) { let d = raw; if (e.boss) d *= (BAL.bossMult[tier] != null ? BAL.bossMult[tier] : 1); return Math.max(1, Math.round(d)); }
   const heroKey = S => (S.hero && S.hero.A && S.hero.A.key) || '';
-  const foeVoice = (S, e) => e.boss ? (S.map.story.villain || 'joker') : 'sold';
+  const foeVoice = (S, e) => (e.duel && e.duel.key) ? e.duel.key : e.boss ? (S.map.story.villain || 'joker') : 'sold';
   function heroVoice(S, ev, gain) { const H = S.hero; if (!H) return; if (S.t - (H.vT || -9) < BAL.voiceGap && ev === 'effort') return; if (ev === 'effort') H.vT = S.t; PH4._auVoice && PH4._auVoice(heroKey(S), ev, gain); }
 
   /* هدف داخل المدى ومن الجهة الأمامية فقط (مع مساعدة بسيطة لتدوير البطل نحو أقرب عدو بجانبه) */
@@ -1387,7 +1387,7 @@ bool _bvhIntersectFirstHit(
     if (!H || S.state !== 'play' || S.res || S.paused || S.Q || H.hp <= 0 || H.downT > 0) return false;
     if (H.guard) return true;
     if (H.en <= 0) { flashMsg(S, 'لا طاقة للصدّ — اشحن ⚡'); denyBtn(S, 1, 'punch'); return false; }
-    H.guard = true; H.guardT = 0; H.parryT = GUARD.parry;
+    H.guard = true; H.guardT = 0; H.parryT = GUARD.parry; heroVoice(S, 'challenge', .9);
     H.A.p.act = 'guard'; H.A.p.actT = 0; H.strikeT = -1; H.pend = null;
     AU.on && PH4._auBurst('whoosh');
     return true;
@@ -2091,7 +2091,7 @@ bool _bvhIntersectFirstHit(
 
   /* ---------------- نهاية اللعبة ---------------- */
   function endGame(S, win) {
-    if (S.state === 'end') return; S.state = 'end'; try { if (S.duelTimer) { clearInterval(S.duelTimer); S.duelTimer = null; } } catch (e) { } S.Q = null; try { const hh = S.hero; if (win && hh && hh.hp > 0 && /^(salah|qutuz|baybars|mehmed|osman|alparslan|tariq|tashfin)$/.test(heroKey(S))) { S.sheath = 0; hh.A.p.act = 'sheath'; hh.A.p.actT = 0; hh.A.p.spd = 0; } } catch (e) { } $('#ph4q', S.root).style.display = 'none'; AU.on && PH4._auCrowd(win ? 'cheer' : 'off'); try { win && heroVoice(S, 'victory', 1); } catch (e) { }
+    if (S.state === 'end') return; S.state = 'end'; try { if (S.duelTimer) { clearInterval(S.duelTimer); S.duelTimer = null; } } catch (e) { } S.Q = null; try { const hh = S.hero; if (win && hh && hh.hp > 0 && /^(salah|qutuz|baybars|mehmed|osman|alparslan|tariq|tashfin)$/.test(heroKey(S))) { S.sheath = 0; hh.A.p.act = 'sheath'; hh.A.p.actT = 0; hh.A.p.spd = 0; } } catch (e) { } $('#ph4q', S.root).style.display = 'none'; AU.on && PH4._auCrowd(win ? 'cheer' : 'off'); try { heroVoice(S, win ? 'victory' : 'defeat', 1); } catch (e) { }
     const sc = S.score, tot = sc.c + sc.w, acc = tot ? Math.round(sc.c / tot * 100) : 0;
     let xp = 0; try { const P = window.PH3_PROG; if (!S.duelOn && P && P.addXP) { xp = sc.c * 10 + (win ? 120 : 15); P.addXP(xp, 'مغامرة 3D'); P.mode && P.mode('story3d'); } } catch (e) { }
     const weak = Object.entries(sc.byLesson).filter(([k, v]) => v.w > 0).sort((a, b) => b[1].w - a[1].w).slice(0, 4);
@@ -2805,7 +2805,7 @@ function duelRelease(S, e, c) {
       const from = hand(i % 2 ? 'L' : 'R'), spd = m.fast ? 17 : 11.5;
       const to = hc(); if (n > 1) { to.x += (Math.random() - .5) * 1.4; to.z += (Math.random() - .5) * 1.4; }
       const vel = to.sub(from).normalize().multiplyScalar(spd);
-      const bat = (e.duel || e.kit || {}).key === 'batman';
+      const bat = (e.duel || e.kit || {}).key === 'batman'; PH4._auVoice && e.duel && PH4._auVoice(e.duel.key, 'effort', .8);
       const ball = bat ? batarangMesh() : new T.Mesh(_sphGeo, mat(m.col, false, 1));
       if (!bat) { ball.scale.setScalar(m.size); if (m.spin) ball.scale.set(m.size * 1.8, m.size * .3, m.size); const halo = new T.Mesh(_sphGeo, mat(m.col === '#1a1a22' ? '#8a7dff' : m.col, true, .35)); halo.scale.setScalar(2); ball.add(halo); }
       ball.position.copy(from);
