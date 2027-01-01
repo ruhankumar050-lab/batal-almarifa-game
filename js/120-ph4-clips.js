@@ -473,7 +473,11 @@
     const g = await parseGLB(buf), scene = g.scene;
     if (cfg.dropMat) { const rm = []; scene.traverse(n => { if (n.isMesh && n.material && cfg.dropMat.test([].concat(n.material).map(m => m && m.name).join('|'))) rm.push(n); }); rm.forEach(n => n.parent && n.parent.remove(n)); }
     bindPose(scene);
-    try { if (cfg.rc && window.__hgRecolor) window.__hgRecolor(scene, cfg.rc); if (cfg.tint) scene.traverse(n => { if (!n.isMesh || !n.material) return; const dark = m => { const c = m.clone(), im = c.map && c.map.image; if (im && im.width) { const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const x = cv.getContext('2d'); x.filter = 'grayscale(1) brightness(.34) contrast(1.15)'; x.drawImage(im, 0, 0); const t = c.map.clone(); t.source = new T.Source(cv); t.needsUpdate = true; c.map = t; if (c.emissiveMap) c.emissiveMap = t; } if (c.color) c.color.multiply(new T.Color(im ? '#c9d2ea' : cfg.tint)); return c; }; n.material = Array.isArray(n.material) ? n.material.map(dark) : dark(n.material); }); } catch (e) { console.warn('tint', key, e); }
+    try { if (cfg.rc && window.__hgRecolor) window.__hgRecolor(scene, cfg.rc);
+      /* التاريخيين: خاماتهم معدنية وغامقة جدًا فبتطلع سودا من غير انعكاسات — نقلّل المعدنية ونفتّح الألوان */
+      if (cfg.fam === 'ue') scene.traverse(n => { if (!n.isMesh || !n.material) return; const lift = m => { const c = m.clone(); if ('metalness' in c) { c.metalness = Math.min(c.metalness, .25); c.metalnessMap = null; c.roughness = Math.max(c.roughness, .62); } if (c.map && c.emissive) { c.emissiveMap = c.map; c.emissive.setRGB(1, 1, 1); c.emissiveIntensity = .32; } if (c.color) c.color.multiplyScalar(1.25); c.needsUpdate = true; return c; }; n.material = Array.isArray(n.material) ? n.material.map(lift) : lift(n.material); });
+    } catch (e) { }
+    try { if (cfg.tint) scene.traverse(n => { if (!n.isMesh || !n.material) return; const dark = m => { const c = m.clone(), im = c.map && c.map.image; if (im && im.width) { const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const x = cv.getContext('2d'); x.filter = 'grayscale(1) brightness(.34) contrast(1.15)'; x.drawImage(im, 0, 0); const t = c.map.clone(); t.source = new T.Source(cv); t.needsUpdate = true; c.map = t; if (c.emissiveMap) c.emissiveMap = t; } if (c.color) c.color.multiply(new T.Color(im ? '#c9d2ea' : cfg.tint)); return c; }; n.material = Array.isArray(n.material) ? n.material.map(dark) : dark(n.material); }); } catch (e) { console.warn('tint', key, e); }
     const B = getBones(scene, cfg.fam); if (!okBones(B)) throw new Error('bones missing ' + key);
     const wp = b => new V3().setFromMatrixPosition(b.matrixWorld);
     const up = wp(B.head).sub(wp(B.pelvis)).normalize(); const fwd = new V3();
@@ -573,7 +577,7 @@
       }
       pos.setXYZ(i, p.x, p.y, p.z);
     }
-    pos.needsUpdate = true; try { mesh.geometry.computeVertexNormals(); } catch (e) { }
+    pos.needsUpdate = true; try { mesh.geometry.deleteAttribute('normal'); mesh.geometry.computeVertexNormals(); } catch (e) { }   /* النورمالز المضغوطة (Int8) بتفيض وتطلع سودا */
     const lw = wpos(B.L.thigh).distanceTo(wpos(B.L.calf)) + wpos(B.L.calf).distanceTo(wpos(B.L.foot));
     const rT = lw * .088, rS = lw * .074, rK = rT * .96;   /* الفخذ والساق بنفس السماكة تقريبًا، والركبة مفصل طبيعي مش كورة بارزة */
     const matSkin = new T.MeshStandardMaterial({ color: '#2a2e38', roughness: .88, metalness: .04 });

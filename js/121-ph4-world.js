@@ -47,8 +47,22 @@
     try { L.voice(kind, event, { gain: gain || 1 }); AU.stats.voice++; AU.stats.byName['voice:' + kind + ':' + event] = (AU.stats.byName['voice:' + kind + ':' + event] || 0) + 1; return true; } catch (e) { return false; }
   }
   const STEPKIND = { hulk: 'hulkStep' };
+  const WEBH = { spider: 1, black: 1, venom: 1 }, ENERGY = { superman: 1, ironman: 1, goku: 1, vegeta: 1, doom: 1, thor: 1, thanos: 1 };
+  /* صوت الشبكة: «ثويب» — هسهسة سريعة بتنزل من حادّة لناعمة */
+  function webSound() {
+    const c = AU.ctx, t = c.currentTime;
+    for (const [at, f0, f1, vol, dur] of [[0, 6500, 1800, .5, .13], [.07, 3800, 900, .3, .2]]) {
+      const s = c.createBufferSource(); s.buffer = AU.noise; const h = c.createBiquadFilter(); h.type = 'bandpass'; h.Q.value = 5; h.frequency.setValueAtTime(f0, t + at); h.frequency.exponentialRampToValueAtTime(f1, t + at + dur);
+      const w = c.createBiquadFilter(); w.type = 'highpass'; w.frequency.value = 900; const g = c.createGain(); g.gain.setValueAtTime(.001, t + at); g.gain.exponentialRampToValueAtTime(vol * 2.4, t + at + .015); g.gain.exponentialRampToValueAtTime(.001, t + at + dur);
+      s.connect(h); h.connect(w); w.connect(g); g.connect(AU.master); s.start(t + at, Math.random()); s.stop(t + at + dur + .02);
+    }
+    AU.stats.synth++;
+  }
   function auBurst(kind, ctxInfo) {
     if (!AU.on) return;
+    if (kind === 'shot' && WEBH[ctxInfo]) kind = 'web'; else if (kind === 'shot' && ENERGY[ctxInfo]) kind = 'beam';
+    if (kind === 'web') { if (AU.ctx) webSound(); else libPlay('whoosh', ctxInfo); return; }
+    if (kind === 'kibeam') libPlay('beam', ctxInfo);
     if (kind === 'step' && ctxInfo && STEPKIND[ctxInfo]) { const L = LIB(); if (L) { try { L.play(STEPKIND[ctxInfo], .55); AU.stats.lib++; return; } catch (e) { } } }
     if (libPlay(kind, ctxInfo)) return;
     if (!AU.ctx) return; AU.stats.synth++; const c = AU.ctx, t = c.currentTime;

@@ -808,6 +808,7 @@ bool _bvhIntersectFirstHit(
     S.paused = true; S.root.appendChild(d);
   }
   /* وقت السؤال وشاشة النتيجة: ما فيش حاجة تغطيهم */
+  { const st2 = document.createElement('style'); st2.textContent = '#ph4energy.compact .en-charge{display:inline-block!important;width:calc(50% - 4px)!important;margin:3px 2px 0!important;min-height:30px!important;padding:1px 3px!important;font-size:10px!important;line-height:1.25;vertical-align:top}*:not(html){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'; document.head.appendChild(st2); }
   { const st = document.createElement('style'); st.textContent = '.ph4-asking #ph4energy,.ph4-asking #ph4warn,.ph4-asking .ph4-float,.ph4-asking #ph4cap,.ph4-asking #ph4team,.ph4-over #ph4team,.ph4-over #ph4energy,.ph4-over #ph4warn,.ph4-over .ph4-float,.ph4-over #ph4cap,.ph4-over #ph4boss,.ph4-over #ph4mini,.ph4-over #ph4foehp,.ph4-asking #ph4foehp{visibility:hidden!important}@media (orientation:portrait){#ph4cap{bottom:44%!important;font-size:16px!important}#ph4warn{top:262px!important}}'; document.head.appendChild(st); }
   PH4.step = function (dt) {
     const S = PH4.session(); if (!S || S.paused || S.state === 'failed') return;
@@ -964,14 +965,20 @@ bool _bvhIntersectFirstHit(
       const z = H.zip; z.t += dt; const k = clamp(z.t / z.dur, 0, 1); H.pos.lerpVectors(z.from, z.to, k); H.pos.y += Math.sin(k * PI) * 2.4; H.A.p.act = 'shoot'; H.A.p.actT = .8;
       if (k >= 1) { H.mode = 'climb'; H.wallN = z.n; H.A.p.act = null; H.pos.copy(z.to); }
     } else if (H.mode === 'climb') {
-      const n = H.wallN, side = new V3(-n.z, 0, n.x); const up = iz, lat = (n.x ? ix * (n.x > 0 ? 1 : -1) * -1 : ix * (n.z > 0 ? -1 : 1) * -1) * 0; const sv = ix * 3.2, uv = iz * 4.2;
-      H.pos.y += uv * dt; H.pos.addScaledVector(side, sv * dt * (n.x + n.z > 0 ? 1 : -1) * -1);
-      H.pos.x = n.x ? (n.x > 0 ? B.x0 + .45 : B.x1 - .45) : H.pos.x; H.pos.z = n.z ? (n.z > 0 ? B.z0 + .45 : B.z1 - .45) : H.pos.z;
-      if (H.pos.y <= g + .02) { H.pos.y = g; H.mode = 'ground'; H.onGround = true; } if (H.pos.y > S.map.wallTop) H.pos.y = S.map.wallTop;
+      const n = H.wallN, side = new V3(-n.z, 0, n.x); const sv = ix * 3.2, uv = iz * 4.2;
+      if (Math.abs(sv) + Math.abs(uv) > .05) {
+        const old = H.pos.clone(); H.pos.y = Math.min(g + (S.map.wallTop || 7), H.pos.y + uv * dt); H.pos.addScaledVector(side, -sv * dt);
+        const ox = H.pos.x + n.x * 2.5, oz = H.pos.z + n.z * 2.5, h = bodyHit(S, ox, H.pos.y, oz, n.clone().negate());
+        if (h && h.distance < 6) { H.pos.x = ox - n.x * (h.distance - .5); H.pos.z = oz - n.z * (h.distance - .5);
+          if (h.face) { const fn = h.face.normal.clone().transformDirection(h.object.matrixWorld); fn.y = 0; if (fn.length() > .6) { fn.normalize(); if (fn.dot(n) < 0) fn.negate(); n.lerp(fn, .25).normalize(); } } }
+        else H.pos.copy(old);   /* مفيش سطح: ما نتسلقش على الهوا */
+      }
+      if (H.pos.y <= g + .02) { H.pos.y = g; H.mode = 'ground'; H.onGround = true; }
       if (wantJump) { H.mode = 'ground'; H.vel.set(n.x * 5, 6, n.z * 5); H.onGround = false; }
     }
     /* حدود الملعب (الجدران لا تُخترق) */
-    const ex = H.mode === 'fly' ? 5 : 0; H.pos.x = clamp(H.pos.x, B.x0 - ex, B.x1 + ex); H.pos.z = clamp(H.pos.z, B.z0 - ex, B.z1 + ex);
+    if (H.mode !== 'climb' && H.mode !== 'zip') { const ex = H.mode === 'fly' ? 5 : 0, x0 = B.x0 - ex, x1 = B.x1 + ex, z0 = B.z0 - ex, z1 = B.z1 + ex, back = 14 * dt;   /* راجع من المدرج: بينزل تدريجي بدل ما يقفز */
+      if (H.pos.x > x1) H.pos.x = Math.max(x1, H.pos.x - back); if (H.pos.x < x0) H.pos.x = Math.min(x0, H.pos.x + back); if (H.pos.z > z1) H.pos.z = Math.max(z1, H.pos.z - back); if (H.pos.z < z0) H.pos.z = Math.min(z0, H.pos.z + back); }
     pushCover(S, H.pos, .45, false, H); updateHide(S);
     /* الأعداء أجسام صلبة */
     for (const e of S.enemies) { if (!e.active || e.dead > .5 || !e.A.holder.visible) continue; const dx = H.pos.x - e.pos.x, dz = H.pos.z - e.pos.z, d = Math.hypot(dx, dz), R = .95; if (d < R && d > .001 && Math.abs(H.pos.y - e.pos.y) < 2) { H.pos.x += dx / d * (R - d); H.pos.z += dz / d * (R - d); } }
@@ -1312,7 +1319,7 @@ bool _bvhIntersectFirstHit(
         H.yaw = Math.atan2(best.pos.x - H.pos.x, best.pos.z - H.pos.z);
         try { S.cam.yaw = ang(S.cam.yaw, Math.atan2(-(best.pos.x - H.pos.x), -(best.pos.z - H.pos.z)), .55); } catch (e2) { }
         const pp = H.A.p; pp.act = st.act; pp.actT = 0; H.strikeT = 0; H.strikeDur = .3;
-        H.pos.x += Math.sin(H.yaw) * .16; H.pos.z += Math.cos(H.yaw) * .16;
+        lungeTo(S, H.A, H.pos, best.pos, contactOf(st.act, heroKey(S)), .09, 1.9);
         damageEnemy(S, best, calcDmg(best, base * st.k, 'strike'), { knock: .7, shake: .35, size: .55, hitstop: .04, hitPart: 'chest', sound: 'punch', tier: 'strike' });
         floatText(S, 'سلسلة ×' + used.size, 'info');
       });
@@ -1335,13 +1342,11 @@ bool _bvhIntersectFirstHit(
     const d0f = fv || def, QK = .68;   /* تسريع الضربة: الحركة واللمس والتهدئة */
     const dd = { base: d0f.base, reach: d0f.reach, hitAt: d0f.hitAt * QK, cd: d0f.cd * QK, dur: d0f.dur * QK };
     const p = H.A.p; p.act = kind === 'kick' ? 'kick' : (kind === 'heavy' ? 'fheavy' : (fv ? fv.act : (isCounter ? 'fcross' : 'punch'))); p.hand = (kind === 'punch' && BAL.punchHand[heroKey(S)]) || null; H.strikeT = 0; H.strikeDur = dd.dur; H.atkLockT = S.t + dd.cd;
-    /* خطوة داخول على الهدف بدل الاندفاع: البطل يقرب لحدّ مدى الضربة ويضرب من مكانه، فما يعدّيش الهدف ويضرب هوا */
-    { const tg0 = nearestEnemy(S, dd.reach + 1.5, true);
-      if (tg0) { const ddx = tg0.pos.x - H.pos.x, ddz = tg0.pos.z - H.pos.z, d0 = Math.hypot(ddx, ddz) || 1;
-        const want = d0 - dd.reach * .92;
-        if (want > .04) { const stp = Math.min(want, heroKey(S) === 'hulk' ? .40 : .30);
-          H.pos.x += ddx / d0 * stp; H.pos.z += ddz / d0 * stp; try { H.A.holder.position.copy(H.pos); } catch (e) { } } } }
-    const push = heroKey(S) === 'hulk' ? .6 : 1.2;   /* دفعة بسيطة للوزن بس */
+    /* خطوة داخول على الهدف لحد ما الإيد/الرجل تلمسه فعلًا */
+    { const tg0 = nearestEnemy(S, dd.reach + 1.5, true) || nearestEnemy(S, dd.reach + 1.0, false);
+      if (tg0) H.yaw = Math.atan2(tg0.pos.x - H.pos.x, tg0.pos.z - H.pos.z);
+      if (tg0) lungeTo(S, H.A, H.pos, tg0.pos, contactOf(kind, heroKey(S)), Math.max(.07, (isCounter ? .06 : dd.hitAt) * .9), 2.2); }
+    const push = heroKey(S) === 'hulk' ? .3 : .4;   /* دفعة بسيطة للوزن بس */
     H.vel.x += Math.sin(H.yaw) * push; H.vel.z += Math.cos(H.yaw) * push;
     AU.on && PH4._auBurst('whoosh'); heroVoice(S, 'effort', .8);
     if (fv && fv.lunge) { H.vel.x += Math.sin(H.yaw) * fv.lunge; H.vel.z += Math.cos(H.yaw) * fv.lunge; }   /* اندفاعة خطوة مع الضربة تعطي وزنًا */
@@ -1478,7 +1483,7 @@ bool _bvhIntersectFirstHit(
     switch (kind) {
       case 'web':   /* شبكة من اليد + لصقة على الصدر */
         strand(S, () => handW(S, 'R'), tgt, '#f4f8ff', .55, .032, { sag: 1 }); strand(S, () => handW(S, 'L'), tgt, '#dfe9ff', .48, .02, { sag: 1 });
-        webSplat(S, t0, '#f2f7ff'); spawnFx(S, 'flash', tgt(), .26, '#ffffff', .8); sfx(S, 'whoosh'); break;
+        webSplat(S, t0, '#f2f7ff'); spawnFx(S, 'flash', tgt(), .26, '#ffffff', .8); sfx(S, 'web'); break;
       case 'dome':  /* قبة شبكات: خيوط إلى كل الأعداء القريبين */
         { let n = 0; for (const e of aliveEnemies(S)) { if (n >= 4) break; const d = Math.hypot(e.pos.x - H.pos.x, e.pos.z - H.pos.z); if (d > 7) continue; n++;
             strand(S, () => handW(S, n % 2 ? 'R' : 'L'), () => new V3(e.pos.x, e.pos.y + (e.cfgH || 1.8) * .55, e.pos.z), '#f4f8ff', .6, .028, { sag: 1 }); webSplat(S, e, '#eef6ff'); } }
@@ -1507,8 +1512,8 @@ bool _bvhIntersectFirstHit(
         for (let i = 0; i < 3; i++) later(S, i * .1, () => { slamRing(S, H.pos.x, S.ground + .6 + i * .3, H.pos.z, col, 4.5, .5); });
         spawnFx(S, 'flash', tgt(), .3, col, 1.2); sfx(S, 'whoosh'); break;
       case 'rang':   /* باترانج: قوس طائر */
-        { const m = new T.Mesh(new T.TorusGeometry(.34, .05, 6, 20), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: .95, fog: false })); m.position.copy(at); S.scene.add(m);
-          const o = { m, t: 0, life: .45, update(dt) { const k = clamp(this.t / this.life, 0, 1); m.position.lerpVectors(at, tgt(), k); m.rotation.x += dt * 18; m.rotation.y += dt * 12; }, onEnd() { spawnFx(S, 'flash', tgt(), .22, col, .8); } };
+        { const m = batarangMesh(); m.position.copy(at); S.scene.add(m);
+          const o = { m, t: 0, life: .45, update(dt) { const k = clamp(this.t / this.life, 0, 1); m.position.lerpVectors(at, tgt(), k); m.rotation.y += dt * 24; }, onEnd() { spawnFx(S, 'flash', tgt(), .22, col, .8); } };
           SK(S).obj.push(o); } sfx(S, 'whoosh'); break;
       case 'dark':   /* ضربة من الظلام */
         spawnFx(S, 'flash', tgt(), .45, col, 2.0 * big); slamRing(S, t0.pos.x, S.ground, t0.pos.z, col, 5, .55); sfx(S, 'boom'); break;
@@ -1642,10 +1647,10 @@ bool _bvhIntersectFirstHit(
       addObj(S, { m: g, t: 0, life: .6, kind: 'abeam', update() { if (!alive()) { g.visible = false; return; } setBeam(b, srcs[0](), eCenter(t), .075); if (!done && this.t > .12) { done = true; allyHit(S, t, dmg); } } });
       sfx(S, 'beam');
     } else if (mv.t === 'shot' || mv.t === 'cloud' || mv.t === 'pull') {
-      const ball = new T.Mesh(_sphGeo, mat(mv.col, false, 1)); ball.scale.setScalar(mv.size || .3); ball.position.copy(hand('R')); let done = false;
+      const bat = (m.duel || m.kit || {}).key === 'batman'; const ball = bat ? batarangMesh() : new T.Mesh(_sphGeo, mat(mv.col, false, 1)); if (!bat) ball.scale.setScalar(mv.size || .3); ball.position.copy(hand('R')); let done = false;
       addObj(S, { m: ball, t: 0, life: 1.4, kind: 'ashot', update(dt) {
         if (done || !alive()) { ball.visible = false; return; }
-        const to = eCenter(t).sub(ball.position), d = to.length(); if (d < .6) { done = true; ball.visible = false; spawnFx(S, 'flash', eCenter(t), .22, mv.col, 1); allyHit(S, t, dmg, .5);
+        if (bat) ball.rotation.y += dt * 22; const to = eCenter(t).sub(ball.position), d = to.length(); if (d < .6) { done = true; ball.visible = false; spawnFx(S, 'flash', eCenter(t), .22, mv.col, 1); allyHit(S, t, dmg, .5);
           if (mv.t === 'pull') { const dx = m.pos.x - t.pos.x, dz = m.pos.z - t.pos.z, l = Math.hypot(dx, dz) || 1, k = Math.max(0, l - 2); t.pos.x += dx / l * k * .7; t.pos.z += dz / l * k * .7; } return; }
         ball.position.addScaledVector(to.normalize(), Math.min(d, 16 * dt));
       } });
@@ -1799,12 +1804,13 @@ bool _bvhIntersectFirstHit(
       return 1.5;
     }
     /* حافظ على مسافة الضربة */
-    const want = 2.05; let spd = 0;
-    if (dist > want + .55) { const v = 3.9; e.pos.x += ux * v * dt; e.pos.z += uz * v * dt; spd = 1.1; }
-    else if (dist < want - .5) { const v = 2.7; e.pos.x -= ux * v * dt; e.pos.z -= uz * v * dt; spd = .8; }
+    const want = 1.4; let spd = 0;
+    if (dist > want + .3) { const v = 3.9; e.pos.x += ux * v * dt; e.pos.z += uz * v * dt; spd = 1.1; }
+    else if (dist < want - .35) { const v = 2.7; e.pos.x -= ux * v * dt; e.pos.z -= uz * v * dt; spd = .8; }
     /* ضربة في الـwindup */
     if (e.windup != null) {
       e.windup -= dt; p.act = e.mv || 'stab'; p.actT = clamp(1 - e.windup / (e.D.windup || .5), 0, .95);
+      if (e.windup < .22 && dist > 1.1 && dist < 2.85) { const st2 = Math.min(dist - 1.1, 8 * dt); e.pos.x += ux * st2; e.pos.z += uz * st2; }
       if (e.windup <= 0) {
         e.windup = null; p.actT = 1; e.atkCd = .5; st.sw = (st.sw||0)+1; st.lastD = +dist.toFixed(2);
         if (dist < 2.85 && !(H.dodgeT > 0) && Math.abs(H.pos.y - e.pos.y) < 2.4) { hurtFriend(S, e, H); st.hits++; }
@@ -1864,7 +1870,7 @@ bool _bvhIntersectFirstHit(
         continue;
       } else if (A.body && (A.body.rotation.x || A.body.rotation.z)) { A.body.rotation.x *= .75; A.body.rotation.z *= .75; if (Math.abs(A.body.rotation.x) < .003) { A.body.rotation.x = 0; A.body.rotation.z = 0; } }
       if (e.thr && e.hp > 0 && goreThrowUpdate(S, e, dt)) { PH4.applyPose(A); continue; }
-      if (e.hp <= 0) { const CK = PH4.clipsOn && window.__PH4_CLIPS; if (CK && !(e.dead > 0)) { const bx = Math.sin(e.yaw), bz = Math.cos(e.yaw); p.deathBack = ((H.pos.x - e.pos.x) * bx + (H.pos.z - e.pos.z) * bz) < 0; } e.dead = Math.min(1, e.dead + dt * (CK ? .48 : 1.6)); p.dead = CK ? e.dead : sstep(e.dead); p.spd = 0; p.act = null; A.holder.rotation.y = e.yaw; PH4.applyPose(A); continue; }
+      if (e.hp <= 0) { if (e._frozen) continue; if (e.dead >= 1 && (e.deadFor = (e.deadFor || 0) + dt) > 4 && !e.thr) { e._frozen = 1; A.holder.traverse(o => { if (o.isMesh) o.castShadow = false; if (o.skeleton) o.skeleton.update = function () { }; }); continue; } const CK = PH4.clipsOn && window.__PH4_CLIPS; if (CK && !(e.dead > 0)) { const bx = Math.sin(e.yaw), bz = Math.cos(e.yaw); p.deathBack = ((H.pos.x - e.pos.x) * bx + (H.pos.z - e.pos.z) * bz) < 0; } e.dead = Math.min(1, e.dead + dt * (CK ? .48 : 1.6)); p.dead = CK ? e.dead : sstep(e.dead); p.spd = 0; p.act = null; A.holder.rotation.y = e.yaw; PH4.applyPose(A); continue; }
       if (e.downT > 0) {   /* ساقط ← ثبات ← نهوض: لا هجوم ولا حركة، ومناعة أثناء النهوض */
         e.downT -= dt; e.invT = Math.max(0, e.invT - dt); p.spd = 0; p.act = null;
         A.holder.rotation.y = e.yaw; if (A.shadow) A.shadow.position.y = .03;
@@ -1912,6 +1918,7 @@ bool _bvhIntersectFirstHit(
           if (e.windup != null) {
             if (!frozen) e.windup -= dt;
             p.act = e.mv || 'stab'; p.hand = e.mv === 'jab' ? 'L' : null; p.actT = clamp(1 - e.windup / (e.D.windup || .6), 0, .95);
+            if (!frozen && e.windup < .25 && dist > 1.15 && dist < reach + .4) { const st2 = Math.min(dist - 1.15, 7 * dt); e.pos.x += dx / dist * st2; e.pos.z += dz / dist * st2; }
             if (e.windup <= 0) { e.windup = null; p.actT = 1; e.atkCd = e.D.atkCd || 1.5;
               if (dist < reach + .12 && Math.abs(H.pos.y - e.pos.y) < 2.4 && !(H.dodgeT > 0)) { if (H.mode === 'fly' && H.pos.y - e.pos.y > 2.6) floatText(S, 'خارج المتناول', 'miss'); else damagePlayer(S, e); } else floatText(S, 'أخطأك', 'miss'); }
           } else if (dist > reach) {
@@ -2138,6 +2145,12 @@ ${weak.length ? '<p>دروس تحتاج مراجعة: ' + weak.map(([k, v]) => e
     const B = S.B; want.x = clamp(want.x, B.x0 - 8, B.x1 + 8); want.z = clamp(want.z, B.z0 - 6, B.z1 + 6); want.y = clamp(want.y, S.ground + .35, S.map.ceil + 12);
     /* منع دخول الكاميرا في الجدران والأجسام، ومنع اختباء البطل خلف عائق */
     if (C.mode !== 'first') { const kk = camClear(S, head, want); if (kk < 1) want.copy(head).lerp(want, kk); }
+    /* متعلّق/برّه الحلبة: الكاميرا ما تدخلش جوّه المدرج */
+    if (C.mode !== 'first' && (H.mode === 'climb' || H.mode === 'zip' || H.pos.x < S.B.x0 || H.pos.x > S.B.x1 || H.pos.z < S.B.z0 || H.pos.z > S.B.z1)) {
+      const o = new V3(H.pos.x, H.pos.y + 1.3, H.pos.z);
+      if (H.mode === 'climb') { o.addScaledVector(H.wallN, .6); want.copy(o).addScaledVector(H.wallN, 8).y += 2.2; look.copy(o); C.yaw = Math.atan2(H.wallN.x, H.wallN.z); }
+      const d = want.clone().sub(o), L = d.length(); if (L > .5) { d.divideScalar(L); const h = wallHit(S, o.x, o.y, o.z, d); if (h && h.distance < L + .4) want.copy(o).addScaledVector(d, Math.max(.8, h.distance - .4)); }
+    }
     cam.position.lerp(want, C.mode === 'first' ? 1 : k); cam.lookAt(look);
   }
 
@@ -2430,7 +2443,7 @@ SKL.spider = {
     run(S) {
       const H = S.hero, tgt = skTarget(S, 22); if (tgt) faceTo(S, tgt.pos);
       const from = boneW(S, 'R', 'hand'); const dir = tgt ? eCenter(tgt).sub(from).normalize() : fwdOf(S).setY(.05).normalize();
-      sfx(S, 'whoosh'); const web = new T.Mesh(_sphGeo, mat('#ffffff', false, 1)); web.scale.setScalar(.3);
+      sfx(S, 'web'); const web = new T.Mesh(_sphGeo, mat('#ffffff', false, 1)); web.scale.setScalar(.3);
       let hand = () => boneW(S, 'R', 'hand'); const head = { v: from.clone() };
       const p = proj(S, { pos: from.clone(), vel: dir.clone().multiplyScalar(27), r: .55, life: .9, mesh: web, trailCol: '#ffffff', trailSize: .12, target: tgt, homing: tgt ? 3 : 0,
         onHit(e, pr) { const st = strand(S, hand, () => eCenter(e), '#f4f8ff', 3, .045); st.life = 3; e.slowT = Math.max(e.slowT || 0, 3.2); dmgTo(S, e, 100, 'mid', { knock: .8, col: '#ffffff', size: .3 }); spawnFx(S, 'flash', pr.pos.clone(), .18, '#ffffff', .35); sfx(S, 'hit'); },
@@ -2584,10 +2597,31 @@ function puff(S, pos, col, size, life, grow) { const m = new T.Mesh(_sphGeo, mat
 function blast(S, pos, R, col, dmg, tier, o) { o = o || {}; spawnFx(S, 'flash', pos.clone(), .3, col, R * .45); shockwave(S, new V3(pos.x, S.ground, pos.z), R, col, .5, { dust: o.dust == null ? 8 : o.dust, dustCol: o.dustCol }); sfx(S, 'boom'); S.cam.shake = Math.max(S.cam.shake, o.shake || .4); for (const e of aliveEnemies(S)) { if (Math.hypot(e.pos.x - pos.x, e.pos.z - pos.z) < R + eRad(e) * .5 && Math.abs(e.pos.y - pos.y) < 4.5) { dmgTo(S, e, dmg, tier || 'mid', { knock: o.knock || 2.5, col, shake: .4, size: .8 }); if (o.stun) e.stunT = Math.max(e.stunT || 0, o.stun); if (o.slow) e.slowT = Math.max(e.slowT || 0, o.slow); } } }
 function meleeCone(S, reach, dmg, tier, o) { o = o || {}; const H = S.hero, f = fwdOf(S); let n = 0; for (const e of aliveEnemies(S)) { const dx = e.pos.x - H.pos.x, dz = e.pos.z - H.pos.z, d = Math.hypot(dx, dz); if (d <= reach + eRad(e) * .4 && (d < 1.1 || (f.x * dx + f.z * dz) / (d || 1) > (o.cos == null ? .35 : o.cos)) && Math.abs(e.pos.y - H.pos.y) < 3) { n++; dmgTo(S, e, dmg, tier, { knock: o.knock || 1.6, col: o.col, shake: o.shake || .3, size: o.size || .6 }); if (o.stun) e.stunT = Math.max(e.stunT || 0, o.stun); if (o.fx) o.fx(e); } } return n; }
 function dashHero(S, dist, dur, o) { o = o || {}; const H = S.hero, f = fwdOf(S), st = H.pos.clone(), hit = new Set(); driveHero(S, dur, (dt, k) => { H.pos.x = st.x + f.x * dist * k; H.pos.z = st.z + f.z * dist * k; H.pos.y = S.ground + (o.lift || 0) * Math.sin(k * PI); H.vel.set(0, 0, 0); H.onGround = !(o.lift); H.A.p.act = o.act || 'kick'; H.A.p.actT = o.actT == null ? .55 : o.actT; H.strikeT = 0; H.strikeDur = dur + .3; o.tick && o.tick(dt, k); for (const e of aliveEnemies(S)) { if (hit.has(e)) continue; if (Math.hypot(e.pos.x - H.pos.x, e.pos.z - H.pos.z) < (o.rad || 1.7) && Math.abs(e.pos.y - H.pos.y) < 3) { hit.add(e); o.onHit && o.onHit(e); } } }, () => { H.pos.y = S.ground; H.onGround = true; H.A.p.act = null; H.strikeT = -1; o.end && o.end(); }); }
-function orbProj(S, from, dir, o) { const g = new T.Group(); const core = new T.Mesh(_sphGeo, mat(o.core || '#fff', true, 1)); core.scale.setScalar(o.size || .3); g.add(core); if (o.halo) { const h = new T.Mesh(_sphGeo, mat(o.col, true, .35)); h.scale.setScalar((o.size || .3) * 2); g.add(h); } if (o.len) core.scale.set(o.size * .6, o.size * .6, o.len);
+function orbProj(S, from, dir, o) { const g = new T.Group(); const core = new T.Mesh(_sphGeo, mat(o.core || '#fff', true, 1)); core.scale.setScalar(o.size || .3); if (o.mesh) g.add(o.mesh); else g.add(core); if (o.halo) { const h = new T.Mesh(_sphGeo, mat(o.col, true, .35)); h.scale.setScalar((o.size || .3) * 2); g.add(h); } if (o.len) core.scale.set(o.size * .6, o.size * .6, o.len);
   return proj(S, { pos: from.clone(), vel: dir.clone().normalize().multiplyScalar(o.speed || 24), r: o.r || .6, life: o.life || 1.2, mesh: g, orient: !!o.len, trailCol: o.col, trailSize: (o.size || .3) * .7, grav: o.grav || 0, target: o.target, homing: o.homing || 0, spin: o.spin, onHit: (e, p) => { dmgTo(S, e, o.dmg, o.tier || 'mid', { knock: o.knock || 1.8, col: o.col, size: .6 }); spawnFx(S, 'flash', p.pos.clone(), .2, o.col, .6); sfx(S, 'hit'); o.then && o.then(e, p); }, onGround: p => { o.ground && o.ground(p); } }); }
 function aimDir(S, from, tgt) { return tgt ? eCenter(tgt).sub(from).normalize() : fwdOf(S).setY(.03).normalize(); }
 function eyeW(S, side) { const h = headW(S), f = fwdOf(S); return h.add(new V3(f.z * .09 * side, -.02, -f.x * .09 * side)).addScaledVector(f, .22); }
+/* باتارانج بشكل الخفاش (بدل الكورة) */
+const _batGeo = (() => { let g; return () => { if (g) return g; const s = new T.Shape(); s.moveTo(0, .09); s.lineTo(.05, .17); s.lineTo(.09, .08); s.quadraticCurveTo(.3, .2, .52, .06); s.quadraticCurveTo(.36, 0, .34, -.13); s.quadraticCurveTo(.23, -.03, .14, -.13); s.quadraticCurveTo(.08, -.05, 0, -.2); s.quadraticCurveTo(-.08, -.05, -.14, -.13); s.quadraticCurveTo(-.23, -.03, -.34, -.13); s.quadraticCurveTo(-.36, 0, -.52, .06); s.quadraticCurveTo(-.3, .2, -.09, .08); s.lineTo(-.05, .17); s.closePath(); g = new T.ExtrudeGeometry(s, { depth: .04, bevelEnabled: false }); g.center(); return g; }; })();
+function batarangMesh(k) {
+  const g = new T.Group(), m = new T.Mesh(_batGeo(), mat('#14161c', false, 1)), rim = new T.Mesh(_batGeo(), mat('#8a7dff', true, .45));
+  m.rotation.x = PI / 2; rim.rotation.x = PI / 2; rim.scale.set(1.18, 1.25, .6); g.add(rim, m); g.scale.setScalar(k || 1.15); return g;
+}
+/* انزلاق سريع لحد مسافة التلامس عشان الضربة تلمس فعلًا */
+function lungeTo(S, A, pos, tp, contact, dur, max) {
+  const dx = tp.x - pos.x, dz = tp.z - pos.z, d = Math.hypot(dx, dz) || 1, go = Math.min(max, d - contact); if (go <= .04) return;
+  const ux = dx / d, uz = dz / d; let done = 0;
+  addObj(S, { m: new T.Group(), t: 0, life: dur + .05, kind: 'lunge', update() { const k = clamp(this.t / dur, 0, 1), st = go * k - done; done += st; if (Math.hypot(tp.x - pos.x, tp.z - pos.z) > contact) { pos.x += ux * st; pos.z += uz * st; try { A.holder.position.copy(pos); } catch (e) { } } } });
+}
+const contactOf = (kind, hk) => (kind === 'kick' ? 1.2 : 1.0) + (SWORD_SEQ[hk] ? .3 : 0) + (hk === 'hulk' ? .3 : 0);
+/* سطح حقيقي من مجسم الساحة (حائط أو مدرج) */
+const _wrc = new T.Raycaster();
+function wallHit(S, x, y, z, dir) {
+  if (!S.mapObj) return null; _wrc.set(new V3(x, y, z), dir); _wrc.far = 90;
+  const h = _wrc.intersectObject(S.mapObj, true).find(q => q.distance > .6 && q.object.visible); return h || null;
+}
+/* أقرب سطح لجسم البطل كله (رجل/صدر/راس) عشان ما يغطسش جوه بروز */
+function bodyHit(S, x, feet, z, dir) { let best = null; for (const dy of [.3, 1.1, 1.8]) { const h = wallHit(S, x, feet + dy, z, dir); if (h && (!best || h.distance < best.distance)) best = h; } return best; }
 function beamMesh(col, r) { const m = new T.Mesh(_cylGeo, mat(col, false, .95)); m.renderOrder = 6; return m; }
 function setBeam(m, a, b, r) { const L = a.distanceTo(b); m.position.copy(a).lerp(b, .5); m.scale.set(r, L, r); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), b.clone().sub(a).normalize()); }
 function missileMesh(col) { const g = new T.Group(); const b = new T.Mesh(new T.CylinderGeometry(.09, .09, .6, 8), new T.MeshStandardMaterial({ color: '#c9ced6', metalness: .8, roughness: .35 })); b.rotation.x = PI / 2; const n = new T.Mesh(new T.ConeGeometry(.09, .22, 8), new T.MeshStandardMaterial({ color: col || '#e23', metalness: .5, roughness: .4 })); n.rotation.x = PI / 2; n.position.z = .4; const fl = new T.Mesh(_sphGeo, mat('#ffb347', true, .9)); fl.scale.set(.1, .1, .25); fl.position.z = -.38; g.add(b, n, fl); return g; }
@@ -2600,7 +2634,7 @@ SKL.superman = {
   mid: { key: 'su_dash', n: 'اندفاع جوي', ico: '🦅', cost: 30, cd: 6, pose: 'smash', hit: .2, dur: .7, reach: 9, run(S) { const H = S.hero; const t = skTarget(S, 12); if (t) faceTo(S, t.pos); sfx(S, 'whoosh'); const hit = new Set(); dashHero(S, t ? clamp(Math.hypot(t.pos.x - H.pos.x, t.pos.z - H.pos.z), 4, 12) : 8, .38, { lift: 1.2, act: 'smash', actT: .5, rad: 1.8, tick: () => { speedLines(S, H.pos, fwdOf(S), '#aee0ff', 2); }, onHit: e => { dmgTo(S, e, 150, 'mid', { knock: 3.5, col: '#aee0ff', shake: .5, size: .9 }); const p = eCenter(e); shockwave(S, p.setY(S.ground), 3, '#aee0ff', .4, { dust: 6 }); sfx(S, 'boom'); } }); } },
   s2: { key: 'su_heat', n: 'رؤية الحرارة', ico: '👁️', cost: 30, cd: 6, pose: 'shoot', hit: .3, dur: 1.0, run(S) { const H = S.hero; const t = skTarget(S, 18); if (t) faceTo(S, t.pos); const bl = beamMesh('#ff3b2f'), br = beamMesh('#ff3b2f'), glow = new T.Mesh(_sphGeo, mat('#ffb04a', true, .9)); const g = new T.Group(); g.add(bl, br, glow); const DUR = .9; sfx(S, 'shot'); let tk = 0; const ob = { m: g, t: 0, life: DUR, kind: 'heat', update(dt) { const tg = skTarget(S, 18) || t; const a1 = eyeW(S, 1), a2 = eyeW(S, -1); const end = tg ? eCenter(tg) : a1.clone().addScaledVector(fwdOf(S), 14); const aim = end.clone().sub(a1).normalize(); const far = a1.clone().addScaledVector(aim, Math.min(a1.distanceTo(end), 18)); setBeam(bl, a1, far, .075); setBeam(br, a2, far, .075); glow.position.copy(far); glow.scale.setScalar(.35 + Math.random() * .15); tk += dt; if (tk > .15) { tk = 0; for (const e of aliveEnemies(S)) { const c = eCenter(e), ab = far.clone().sub(a1), L = ab.length(), ap = c.clone().sub(a1), u = clamp(ap.dot(ab) / (L * L), 0, 1), q = a1.clone().addScaledVector(ab, u); if (q.distanceTo(c) < .9 + eRad(e) * .5) dmgTo(S, e, 24, 'mid', { knock: .2, col: '#ff6a3a', size: .45, shake: .1 }); } } } }; addObj(S, ob); H.A.p.act = 'shoot'; H.strikeT = 0; H.strikeDur = DUR; } },
   s3: { key: 'su_land', n: 'هبوط مدوٍّ', ico: '💫', cost: 30, cd: 7, pose: 'smash', hit: .2, dur: 1.2, run(S) { const H = S.hero, st = H.pos.clone(); sfx(S, 'whoosh'); driveHero(S, .95, (dt, k) => { H.pos.y = S.ground + Math.sin(Math.min(k / .6, 1) * PI / 2) * 7 * (k < .6 ? 1 : 1 - (k - .6) / .4); H.pos.x = st.x; H.pos.z = st.z; H.vel.set(0, 0, 0); H.onGround = false; H.A.p.act = k < .6 ? 'raise' : 'smash'; H.A.p.actT = k < .6 ? k / .6 : (k - .6) / .4; H.strikeT = 0; H.strikeDur = 1.2; if (k > .6) speedLines(S, H.pos, new V3(0, -1, 0), '#aee0ff', 2); }, () => { H.pos.y = S.ground; H.onGround = true; blast(S, H.pos.clone(), 6.5, '#aee0ff', 190, 'mid', { knock: 4, shake: .9, stun: .9 }); }); } },
-  ult: { key: 'su_sweep', n: 'عاصفة الحرارة', ico: '🔥', cost: 70, cd: 13, pose: 'shoot', hit: .4, dur: 2.2, run(S) { const H = S.hero; const t = skTarget(S, 18); if (t) faceTo(S, t.pos); const bl = beamMesh('#ff2a1a'), br = beamMesh('#ff2a1a'), glow = new T.Mesh(_sphGeo, mat('#ffd27a', true, .9)); const g = new T.Group(); g.add(bl, br, glow); const DUR = 1.9; const base = H.yaw; sfx(S, 'boom'); S.cam.shake = Math.max(S.cam.shake, .5); let tk = 0, n = 0; driveHero(S, DUR, (dt, k) => { H.yaw = base + Math.sin(k * PI * 2) * .55; H.vel.set(0, 0, 0); H.A.p.act = 'shoot'; H.A.p.actT = .6; H.strikeT = 0; H.strikeDur = DUR + .3; }, () => { }); const ob = { m: g, t: 0, life: DUR, kind: 'heat', update(dt) { const a1 = eyeW(S, 1), a2 = eyeW(S, -1), f = fwdOf(S); const far = a1.clone().addScaledVector(f, 15); far.y = S.ground + .3; setBeam(bl, a1, far, .12); setBeam(br, a2, far, .12); glow.position.copy(far); glow.scale.setScalar(.7); tk += dt; if (Math.random() < .5) spawnFx(S, 'flash', far.clone(), .2, '#ff7a2a', .8); if (tk > .2) { tk = 0; for (const e of aliveEnemies(S)) { const c = eCenter(e), ab = far.clone().sub(a1), L = ab.length(), ap = c.clone().sub(a1), u = clamp(ap.dot(ab) / (L * L), 0, 1), q = a1.clone().addScaledVector(ab, u); if (Math.hypot(q.x - c.x, q.z - c.z) < 1.2 + eRad(e) * .5) { dmgTo(S, e, 270 / 9, 'ult', { knock: .3, col: '#ff6a3a', size: .55, shake: .15 }); } } } } }; addObj(S, ob); } }
+  ult: { key: 'su_sweep', n: 'عاصفة الحرارة', ico: '🔥', cost: 70, cd: 13, pose: 'shoot', hit: .4, dur: 2.2, run(S) { const H = S.hero; const t = skTarget(S, 18); if (t) faceTo(S, t.pos); const bl = beamMesh('#ff2a1a'), br = beamMesh('#ff2a1a'), glow = new T.Mesh(_sphGeo, mat('#ffd27a', true, .9)); const g = new T.Group(); g.add(bl, br, glow); const DUR = 1.9; const base = H.yaw; sfx(S, 'beam'); S.cam.shake = Math.max(S.cam.shake, .5); let tk = 0, n = 0; driveHero(S, DUR, (dt, k) => { H.yaw = base + Math.sin(k * PI * 2) * .55; H.vel.set(0, 0, 0); H.A.p.act = 'shoot'; H.A.p.actT = .6; H.strikeT = 0; H.strikeDur = DUR + .3; }, () => { }); const ob = { m: g, t: 0, life: DUR, kind: 'heat', update(dt) { const a1 = eyeW(S, 1), a2 = eyeW(S, -1), f = fwdOf(S); const far = a1.clone().addScaledVector(f, 15); far.y = S.ground + .3; setBeam(bl, a1, far, .12); setBeam(br, a2, far, .12); glow.position.copy(far); glow.scale.setScalar(.7); tk += dt; if (Math.random() < .5) spawnFx(S, 'flash', far.clone(), .2, '#ff7a2a', .8); if (tk > .2) { tk = 0; for (const e of aliveEnemies(S)) { const c = eCenter(e), ab = far.clone().sub(a1), L = ab.length(), ap = c.clone().sub(a1), u = clamp(ap.dot(ab) / (L * L), 0, 1), q = a1.clone().addScaledVector(ab, u); if (Math.hypot(q.x - c.x, q.z - c.z) < 1.2 + eRad(e) * .5) { dmgTo(S, e, 270 / 9, 'ult', { knock: .3, col: '#ff6a3a', size: .55, shake: .15 }); } } } } }; addObj(S, ob); } }
 };
 /* =========================== آيرون مان =========================== */
 SKL.ironman = {
@@ -2611,7 +2645,7 @@ SKL.ironman = {
 };
 /* =========================== باتمان =========================== */
 SKL.batman = {
-  mid: { key: 'bt_rang', n: 'باترانج مرتد', ico: '🦇', cost: 30, cd: 5, pose: 'shoot', hit: .25, dur: .55, run(S) { const H = S.hero; const t = skTarget(S, 20); if (t) faceTo(S, t.pos); sfx(S, 'whoosh'); const from = boneW(S, 'R', 'hand'); const m = new T.Mesh(new T.ExtrudeGeometry((() => { const s = new T.Shape(); s.moveTo(-.4, 0); s.lineTo(0, .12); s.lineTo(.4, 0); s.lineTo(.12, .08); s.lineTo(0, -.18); s.lineTo(-.12, .08); s.closePath(); return s; })(), { depth: .03, bevelEnabled: false }), new T.MeshStandardMaterial({ color: '#2b2f38', metalness: .7, roughness: .4 })); m.rotation.x = PI / 2; const g = new T.Group(); g.add(m); let back = false; const pr = proj(S, { pos: from.clone(), vel: aimDir(S, from, t).multiplyScalar(26), r: .6, life: 1.6, mesh: g, spin: 0, pierce: true, groundY: -9, onHit: (e) => { dmgTo(S, e, 60, 'mid', { knock: .6, col: '#c9ced6', size: .45 }); e.stunT = Math.max(e.stunT || 0, 1.0); }, onTick(p, dt) { m.rotation.z += dt * 30; if (!back && p.t > .55) { back = true; p.hit.clear(); } if (back) { const to = boneW(S, 'R', 'hand').sub(p.pos); p.vel.copy(to.normalize().multiplyScalar(26)); if (to.length() < 1) p.t = 99; } } }); } },
+  mid: { key: 'bt_rang', n: 'باترانج مرتد', ico: '🦇', cost: 30, cd: 5, pose: 'shoot', hit: .25, dur: .55, run(S) { const H = S.hero; const t = skTarget(S, 20); if (t) faceTo(S, t.pos); sfx(S, 'whoosh'); const from = boneW(S, 'R', 'hand'); const g = batarangMesh(), m = g; let back = false; const pr = proj(S, { pos: from.clone(), vel: aimDir(S, from, t).multiplyScalar(26), r: .6, life: 1.6, mesh: g, spin: 0, pierce: true, groundY: -9, onHit: (e) => { dmgTo(S, e, 60, 'mid', { knock: .6, col: '#c9ced6', size: .45 }); e.stunT = Math.max(e.stunT || 0, 1.0); }, onTick(p, dt) { m.rotation.z += dt * 30; if (!back && p.t > .55) { back = true; p.hit.clear(); } if (back) { const to = boneW(S, 'R', 'hand').sub(p.pos); p.vel.copy(to.normalize().multiplyScalar(26)); if (to.length() < 1) p.t = 99; } } }); } },
   s2: { key: 'bt_smoke', n: 'قنبلة دخان وهجوم خلفي', ico: '💨', cost: 30, cd: 7, pose: 'smash', hit: .15, dur: .8, need: 'none', run(S) { const H = S.hero; const t = skTarget(S, 12); sfx(S, 'whoosh'); for (let i = 0; i < 8; i++) puff(S, H.pos.clone().add(new V3(rnd(-.6, .6), .6 + rnd(0, 1), rnd(-.6, .6))), '#4a4e57', .7, 1.1, 3); if (t) { const f = new V3(Math.sin(t.yaw || 0), 0, Math.cos(t.yaw || 0)); const to = t.pos.clone().addScaledVector(f, -1.5); H.pos.set(to.x, S.ground, to.z); faceTo(S, t.pos); } for (let i = 0; i < 6; i++) puff(S, H.pos.clone().add(new V3(rnd(-.5, .5), .5 + rnd(0, 1.2), rnd(-.5, .5))), '#4a4e57', .6, .9, 3); H.A.p.act = 'punch'; H.strikeT = 0; H.strikeDur = .5; later(S, .15, () => { meleeCone(S, 3.2, 140, 'mid', { knock: 2.4, col: '#8a7dff', stun: .8 }); sfx(S, 'hit'); }); } },
   s3: { key: 'bt_grapple', n: 'خطّاف السحب', ico: '🪝', cost: 30, cd: 7, pose: 'shoot', hit: .25, dur: .8, run(S) { const H = S.hero; const t = skTarget(S, 18); if (t) faceTo(S, t.pos); sfx(S, 'whoosh'); const hand = () => boneW(S, 'R', 'hand'); const hookM = new T.Mesh(new T.OctahedronGeometry(.2), mat('#cfd3da', false, 1)); const pr = proj(S, { pos: hand(), vel: aimDir(S, hand(), t).multiplyScalar(30), r: .6, life: .7, mesh: hookM, trailCol: '#aaaaaa', trailSize: .12, onHit: (e, p) => { dmgTo(S, e, 80, 'mid', { knock: 0, col: '#cfd3da', size: .5 }); const rope = strand(S, hand, () => eCenter(e), '#222', .55, .04); const st = e.pos.clone(); const tgt = H.pos.clone().addScaledVector(fwdOf(S), 1.7); addObj(S, { m: new T.Group(), t: 0, life: .5, kind: 'pull', update(dt) { const k = clamp(this.t / .45, 0, 1); e.pos.x = lerp(st.x, tgt.x, k); e.pos.z = lerp(st.z, tgt.z, k); } }); e.stunT = Math.max(e.stunT || 0, 1.2); later(S, .5, () => { restartAct(S, 'punch'); H.strikeDur = .4; meleeCone(S, 3, 90, 'mid', { knock: 2, col: '#cfd3da' }); sfx(S, 'hit'); }); } }); strand(S, hand, () => pr.pos, '#222', .7, .035); } },
   ult: { key: 'bt_dark', n: 'سلسلة الظلام', ico: '🌑', cost: 70, cd: 14, reach: 14, pose: 'punch', hit: .2, dur: 2.0, run(S) { const H = S.hero; const t = skTarget(S, 14); if (!t) { return; } sfx(S, 'boom'); for (let i = 0; i < 4; i++) later(S, i * .42, () => { if (S.state !== 'play' || H.hp <= 0 || t.hp <= 0) return; const a = i * PI / 2 + rnd(0, .6); for (let k = 0; k < 6; k++) puff(S, H.pos.clone().add(new V3(rnd(-.4, .4), .5 + rnd(0, 1.2), rnd(-.4, .4))), '#2a2540', .55, .7, 3); H.pos.set(t.pos.x + Math.cos(a) * 1.6, S.ground, t.pos.z + Math.sin(a) * 1.6); faceTo(S, t.pos); restartAct(S, i % 2 ? 'kick' : 'punch', i % 2 ? null : 'L'); H.strikeDur = .5; sfx(S, 'hit'); dmgTo(S, t, i === 3 ? 100 : 55, 'ult', { knock: i === 3 ? 4 : .5, col: '#8a7dff', size: .7, shake: .3 }); spawnFx(S, 'flash', eCenter(t), .2, '#8a7dff', .55); }); } }
@@ -2677,7 +2711,7 @@ PH4.duelFx = function (S, att, vic, flightT) {
       case 'hulk': { const r = new T.Mesh(_rockGeo, new T.MeshStandardMaterial({ color: '#7d746a', roughness: 1, flatShading: true })); arc(r, 22, 9, () => hit('#c9b79c', 3.6, 14)); break; }
       case 'superman': { const bl = beamMesh('#ff3b2f'), br = beamMesh('#ff3b2f'), g = new T.Group(); g.add(bl, br); addObj(S, { m: g, t: 0, life: .7, update() { const h = head(), f = new V3(Math.sin(att.yaw), 0, Math.cos(att.yaw)); const a1 = h.clone().add(new V3(f.z * .09, -.02, -f.x * .09)), a2 = h.clone().add(new V3(-f.z * .09, -.02, f.x * .09)); setBeam(bl, a1, to, .07); setBeam(br, a2, to, .07); } }); later(S, .15, () => hit('#ff6a3a', 2.4, 2)); break; }
       case 'ironman': { const m = missileMesh('#e23'); line(m, () => hit('#ffae42', 3.2, 8), true); break; }
-      case 'batman': { const g = new T.Group(); const m = new T.Mesh(new T.OctahedronGeometry(.28), new T.MeshStandardMaterial({ color: '#2b2f38', metalness: .7 })); m.scale.set(1.6, .25, 1); g.add(m); const pr = line(g, () => hit('#8a7dff', 2.2, 2)); pr.spin = 0; addObj(S, { m: new T.Group(), t: 0, life: FT, update() { m.rotation.y += .5; } }); break; }
+      case 'batman': { const g = new T.Group(), m = batarangMesh(); g.add(m); const pr = line(g, () => hit('#8a7dff', 2.2, 2)); pr.spin = 0; addObj(S, { m: new T.Group(), t: 0, life: FT, update(dt) { m.rotation.y += dt * 24; } }); break; }
       case 'joker': { const can = new T.Mesh(new T.CylinderGeometry(.14, .14, .4, 8), new T.MeshStandardMaterial({ color: '#8a2be2' })); arc(can, 18, 10, () => { hit('#7dff4a', 2.4, 2); for (let i = 0; i < 7; i++) puff(S, to.clone().add(new V3(rnd(-1, 1), rnd(-.5, .6), rnd(-1, 1))), '#7dff4a', .8, 1.4, 2); }); break; }
       case 'venom': { for (let i = 0; i < 3; i++) { const tip = new T.Mesh(_sphGeo, mat('#0a0a0a', false, 1)); tip.scale.setScalar(.16); const off = new V3(rnd(-1, 1), rnd(-.4, .8), rnd(-1, 1)); const p = proj(S, { pos: from.clone(), vel: dir.clone().multiplyScalar(spd).add(off), r: .01, life: FT, mesh: tip, groundY: -9, onEnd: () => { if (i === 0) hit('#7dff9a', 2.4, 3); } }); strand(S, () => from.clone(), () => p.pos, '#0a0a0a', FT, .06); } break; }
       case 'goblin': { const pk = new T.Mesh(_sphGeo, new T.MeshStandardMaterial({ color: '#ff7a1a', emissive: '#aa3300', emissiveIntensity: .6 })); pk.scale.set(.28, .24, .28); arc(pk, 20, 8, () => hit('#ff7a1a', 3.2, 6)); break; }
@@ -2771,15 +2805,17 @@ function duelRelease(S, e, c) {
       const from = hand(i % 2 ? 'L' : 'R'), spd = m.fast ? 17 : 11.5;
       const to = hc(); if (n > 1) { to.x += (Math.random() - .5) * 1.4; to.z += (Math.random() - .5) * 1.4; }
       const vel = to.sub(from).normalize().multiplyScalar(spd);
-      const ball = new T.Mesh(_sphGeo, mat(m.col, false, 1)); ball.scale.setScalar(m.size); if (m.spin) ball.scale.set(m.size * 1.8, m.size * .3, m.size);
-      const halo = new T.Mesh(_sphGeo, mat(m.col === '#2b2f38' || m.col === '#1a1a22' ? '#8a7dff' : m.col, true, .35)); halo.scale.setScalar(2); ball.add(halo); ball.position.copy(from);
+      const bat = (e.duel || e.kit || {}).key === 'batman';
+      const ball = bat ? batarangMesh() : new T.Mesh(_sphGeo, mat(m.col, false, 1));
+      if (!bat) { ball.scale.setScalar(m.size); if (m.spin) ball.scale.set(m.size * 1.8, m.size * .3, m.size); const halo = new T.Mesh(_sphGeo, mat(m.col === '#1a1a22' ? '#8a7dff' : m.col, true, .35)); halo.scale.setScalar(2); ball.add(halo); }
+      ball.position.copy(from);
       let done = false;
       addObj(S, { m: ball, t: 0, life: 1.7, kind: 'eshot', update(dt) {
-        if (done) return; ball.position.addScaledVector(vel, dt); if (m.spin) ball.rotation.y += dt * 22;
+        if (done) return; ball.position.addScaledVector(vel, dt); if (m.spin || bat) ball.rotation.y += dt * 22;
         for (const f of friends(S)) { if (Math.hypot(ball.position.x - f.pos.x, ball.position.z - f.pos.z) < .7 && Math.abs(ball.position.y - (f.pos.y + tall(f) * .55)) < 1.15) { done = true; ball.visible = false; spawnFx(S, 'flash', ball.position.clone(), .25, m.col, 1.2); duelHit(S, e, Math.round(c.dmg * (n > 1 ? .5 : 1)), f); break; } }
       } });
       if (m.web) strand(S, () => hand(i % 2 ? 'L' : 'R'), () => ball.position.clone(), m.col, .5, .03, { sag: .5 });
-      sfx(S, 'whoosh');
+      sfx(S, m.web ? 'web' : 'whoosh');
     });
   } else if (m.t === 'slam' || m.t === 'leap') {
     const wave = () => {
@@ -3344,7 +3380,7 @@ SW.duel = function (S, att, vic, FT, big) {
     const ob = { m: g, t: 0, life: 3.4, kind: 'dome', update(dt) { const k = clamp(ob.t / .45, 0, 1); g.scale.setScalar(Math.max(.2, lerp(.2, R, 1 - Math.pow(1 - k, 3)))); floor.material.opacity = ob.t > 2.6 ? clamp((3.4 - ob.t) / .8, 0, 1) * .28 : .28; for (const e of aliveEnemies(S)) { if (Math.hypot(e.pos.x - c.x, e.pos.z - c.z) < g.scale.x) { e.slowT = Math.max(e.slowT || 0, .6); if (!hasHit.has(e)) { hasHit.add(e); e.stunT = Math.max(e.stunT || 0, 2.5); wrap(S, e, 2.5); dmgTo(S, e, 270, 'ult', { knock: .6, col: '#ffffff', shake: .6, size: 1 }); } } } } };
     addObj(S, ob); shockwave(S, c, R, '#ffffff', .6, { dust: 10, dustCol: '#e6f0ff' });
   };
-  const W = (key, n, ico, cost, cd, dur, hit, run) => ({ key, n, ico, cost, cd, pose: 'shoot', hit, dur, need: 'none', web: 1, run: function (S) { if (!SW.ready) { flashMsg(S, 'نظام الشبكة غير جاهز بعد'); return; } run(S); wsIdle(S); } });
+  const W = (key, n, ico, cost, cd, dur, hit, run) => ({ key, n, ico, cost, cd, pose: 'shoot', hit, dur, need: 'none', web: 1, run: function (S) { if (!SW.ready) { flashMsg(S, 'نظام الشبكة غير جاهز بعد'); return; } sfx(S, 'web'); run(S); wsIdle(S); } });
   const WEB_LIST = [
     W('sp_lash', 'سوط الخيط', '〰️', 10, 1.1, .3, .18, S => { const H = S.hero, t = wsT(S, 11), at = t || wsFake(S, wsAhead(S, 8)); SW.cast(S, 'Attach', { owner: H, toFn: v => SW.pt(at, 'chest', v), hold: .3, onArrive: () => { SW.cast(S, 'Impact', { target: at, R: .6 }); if (t && t.hp > 0) { wsHit(S, t, 55, 'mid', { knock: 1.2 }); sfx(S, 'hit'); } } }); }),
     W('sp_tug', 'شدّة الخيط', '🪝', 10, 1.4, .35, .2, S => { const H = S.hero, t = wsT(S, 11); if (!t) { SW.cast(S, 'Shoot', { owner: H, toFn: v => v.copy(wsAhead(S, 8)) }); return; } const f = fwdOf(S), dest = new V3(H.pos.x + f.x * 1.6, 0, H.pos.z + f.z * 1.6);
@@ -3365,8 +3401,7 @@ SW.duel = function (S, att, vic, FT, big) {
     W('sp_shield', 'درع شبكي', '🛡️', 30, 12, .5, .2, S => { const H = S.hero; H.webShieldT = S.t + 4; SW.cast(S, 'Shield', { owner: H, life: 4 }); flashMsg(S, 'درع الشبكة: -65% من الضرر لمدة 4 ث'); sfx(S, 'whoosh'); }),
     W('sp_bounce', 'وسادة الشبكة', '🦘', 30, 8, .6, .3, S => { const H = S.hero; SW.cast(S, 'Bounce', { owner: H, life: 1.6 }); later(S, .28, () => { if (S.state !== 'play') return; H.vel.y = 16; H.onGround = false; sfx(S, 'whoosh'); shockwave(S, H.pos, 3, '#ffffff', .4, { dust: 4 }); for (const e of aliveEnemies(S)) if (Math.hypot(e.pos.x - H.pos.x, e.pos.z - H.pos.z) < 3) wsHit(S, e, 45, 'mid', { knock: 2 }); }); }),
     W('sp_glide', 'انزلاق الشبكة', '🪂', 30, 9, .5, .2, S => { const H = S.hero, prev = !!H.glide; if (H.onGround) { H.vel.y = 10; H.onGround = false; } H.glide = true; SW.cast(S, 'Glide', { owner: H, life: 2.8 }); later(S, 2.8, () => { H.glide = prev; }); flashMsg(S, 'انزلاق بالشبكة 2.8 ث'); }),
-    W('sp_climb', 'تسلّق ثم نزول', '🧗', 30, 9, .5, .2, S => { const H = S.hero, f = fwdOf(S), g = S.ground, anchor = new V3(H.pos.x + f.x * 1.2, g + 11, H.pos.z + f.z * 1.2);
-      SW.cast(S, 'Climb', { owner: H, anchor, hold: 1.0, onArrive: () => { driveHero(S, .9, (dt, k) => { H.pos.y = g + swEase(k) * 4.5; H.vel.set(0, 0, 0); H.onGround = false; H.A.p.act = 'shoot'; H.A.p.actT = k; }, () => { later(S, .25, () => { if (S.state !== 'play') return; SW.cast(S, 'Rappel', { owner: H, anchor, hold: .9, onArrive: () => { driveHero(S, .8, (dt, k) => { H.pos.y = g + 4.5 * (1 - k * k); H.vel.set(0, 0, 0); H.onGround = false; H.A.p.act = 'kick'; H.A.p.actT = k; }, () => { H.pos.y = g; H.onGround = true; H.A.p.act = null; shockwave(S, H.pos, 3.2, '#ffffff', .45, { dust: 6 }); sfx(S, 'hit'); for (const e of aliveEnemies(S)) if (Math.hypot(e.pos.x - H.pos.x, e.pos.z - H.pos.z) < 3.4) wsHit(S, e, 110, 'mid', { knock: 2.5 }); }); } }); }); }); } }); }),
+    W('sp_climb', 'تسلّق الحيطة', '🧗', 30, 9, .5, .2, S => { webZip(S); }),
     W('sp_rescue', 'نجدة شبكية', '🆘', 30, 14, .5, .2, S => { const H = S.hero, anchor = new V3(H.pos.x, S.ground + 10, H.pos.z); SW.cast(S, 'Rescue', { owner: H, target: H, anchor, hold: .9, onArrive: () => { H.hp = Math.min(H.hpMax, H.hp + H.hpMax * .2); H.webShieldT = S.t + 1.6; updateHudLive(S); flashMsg(S, 'الشبكة أنقذتك: +20% صحة'); } }); })
   ];
   /* فينوم: نفس مهارات الشبكة + التقييد والتأرجح والقبة كخيارات (بستايل أسود سميك بأورام) */
@@ -3396,23 +3431,25 @@ function airThrow(S, kind) {
     if (H.hp <= 0 || !consumeEnergy(S, Math.min(cost, H.en))) return;
     const from = boneW(S, 'R', 'hand'), k = H.cfg.atk;
     const col = k === 'web' ? '#ffffff' : (k === 'slash' ? '#ffd166' : ((H.cfg.kitMid && H.cfg.kitMid.col) || '#ffe08a'));
-    orbProj(S, from, aimDir(S, from, t), { speed: 30, col, core: '#ffffff', size: .2, len: k === 'slash' ? .9 : 0, halo: 1, dmg: Math.round(def.base * (H.dmgK || 1) * .85), r: .7, life: 1.2, target: t, homing: 2.5 });
+    const bm = heroKey(S) === 'batman' ? batarangMesh() : null; if (bm) addObj(S, { m: new T.Group(), t: 0, life: 1.2, update(dt) { bm.rotation.y += dt * 24; } });
+    orbProj(S, from, aimDir(S, from, t), { mesh: bm, speed: 30, col, core: '#ffffff', size: .2, len: k === 'slash' ? .9 : 0, halo: bm ? 0 : 1, dmg: Math.round(def.base * (H.dmgK || 1) * .85), r: .7, life: 1.2, target: t, homing: 2.5 });
   });
   return true;
 }
 /* تنقّل بالشبك: خيط للحائط المقابل وتشبّث عليه */
 function webZip(S) {
-  const H = S.hero, B = S.B, p = H.pos;
-  const d = [p.x - B.x0, B.x1 - p.x, p.z - B.z0, B.z1 - p.z]; let w = d.indexOf(Math.min(...d));
-  w = w ^ 1;                                   /* الحائط المقابل لأقرب حائط */
-  const n = [new V3(1, 0, 0), new V3(-1, 0, 0), new V3(0, 0, 1), new V3(0, 0, -1)][w];
-  const to = new V3(n.x ? (n.x > 0 ? B.x0 + .45 : B.x1 - .45) : clamp(p.x, B.x0 + 1, B.x1 - 1), S.ground + Math.min(4.6, (S.map.wallTop || 7) - 1.6), n.z ? (n.z > 0 ? B.z0 + .45 : B.z1 - .45) : clamp(p.z, B.z0 + 1, B.z1 - 1));
+  const H = S.hero, p = H.pos, g = S.ground;
+  let dx = -p.x, dz = -p.z; if (Math.hypot(dx, dz) < 3) { dx = Math.sin(H.yaw); dz = Math.cos(H.yaw); }
+  const dir = new V3(dx, 0, dz).normalize(); let h = null;
+  let ty = 0; for (const y of [Math.min(4.6, (S.map.wallTop || 7) - 1.6), 3, 2, 1]) { h = bodyHit(S, p.x, g + y, p.z, dir); if (h) { ty = g + y; break; } }
+  if (!h) { flashMsg(S, 'مفيش حيطة قدامك'); return; }
+  const n = dir.clone().negate(); const to = new V3(p.x, ty, p.z).addScaledVector(dir, h.distance - .5);
   const from = p.clone(), dur = clamp(from.distanceTo(to) / 24, .45, 1);
   H.mode = 'zip'; H.zip = { t: 0, dur, from, to, n }; H.onGround = false; H.vel.set(0, 0, 0);
-  const anchor = to.clone().addScaledVector(n, -.45).setY(to.y + 1.6);
+  const anchor = h.point.clone().addScaledVector(n, .05);
   const col = heroKey(S) === 'spider' ? '#ffffff' : '#cfd3e6';
   strand(S, () => boneW(S, 'R', 'hand'), () => anchor, col, dur + .1, .045);
-  S.cdt.ab = S.t + dur + 1.2; sfx(S, 'whoosh'); flashMsg(S, '🕸 تنقّل بالشبك');
+  S.cdt.ab = S.t + dur + 1.2; sfx(S, 'web'); flashMsg(S, '🕸 تنقّل بالشبك');
 }
 /* ---- مقذوفات مشتركة ---- */
 function handBurst(S, col, n, dmg, gap) {
@@ -3493,14 +3530,14 @@ function gStainMat(G, pal) { let m = G.sm.get(pal.m); if (!m) { m = new T.MeshBa
 function goreSpray(S, p, dir, n, pal, o) {
   if (!pal) return; o = o || {}; const G = GR(S); n = Math.min(n, 22); const sp = o.speed || 4.6;
   for (let i = 0; i < n; i++) {
-    if (G.drops.length > 150) { const d = G.drops.shift(); S.scene.remove(d.m); }
+    if (G.drops.length > 70) { const d = G.drops.shift(); S.scene.remove(d.m); }
     const m = new T.Mesh(_gSph, gDropMat(G, pal)); const r = rnd(.012, .034) * (o.sz || 1); m.scale.set(r, r, r); m.position.copy(p).add(new V3(rnd(-.04, .04), rnd(-.04, .04), rnd(-.04, .04)));
     const v = new V3(dir.x + rnd(-.7, .7), dir.y * .4 + rnd(-.1, .9), dir.z + rnd(-.7, .7)).normalize().multiplyScalar(rnd(.35, 1) * sp);
     S.scene.add(m); G.drops.push({ m, v, life: rnd(.6, 1.5), pal, r });
   }
 }
 function goreStain(S, x, y, z, r, pal) {
-  if (!pal) return; const G = GR(S); if (G.stains.length > 80) { const s = G.stains.shift(); S.scene.remove(s); }
+  if (!pal) return; const G = GR(S); if (G.stains.length > 36) { const s = G.stains.shift(); S.scene.remove(s); }
   const m = new T.Mesh(_gCir, gStainMat(G, pal)); m.rotation.x = -PI / 2; m.rotation.z = rnd(0, PI); m.scale.set(r, r * rnd(.55, 1), r); m.position.set(x, y + .012 + (G.n++ % 40) * .0004, z); S.scene.add(m); G.stains.push(m);
   const hl = new T.Mesh(_gCir, new T.MeshBasicMaterial({ color: pal.m, transparent: true, opacity: .8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); hl.scale.set(.62, .62, .62); hl.position.z = .001; m.add(hl);
 }
