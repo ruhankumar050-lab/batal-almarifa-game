@@ -36,7 +36,7 @@
  <div class="ph4-top">
   <div class="ph4-card ph4-hp"><b id="ph4hn">البطل</b><div class="ph4-bar"><i id="ph4hb"></i></div><small id="ph4st"></small></div>
   <div class="ph4-card ph4-obj" id="ph4obj"></div>
-  <div class="ph4-btns"><button class="ph4-b" id="ph4cam" title="الكاميرا (C)">📷</button><button class="ph4-b" id="ph4lock" title="تثبيت الهدف (T)">🎯</button><button class="ph4-b" id="ph4snd" title="الصوت (M)">🔊</button><button class="ph4-b" id="ph4ex" title="خروج (Esc)">✖</button></div>
+  <div class="ph4-btns"><button class="ph4-b" id="ph4cam" title="الكاميرا (C)">📷</button><button class="ph4-b" id="ph4lock" title="تثبيت الهدف (T)">🎯</button><button class="ph4-b" id="ph4snd" title="الصوت (M)">🔊</button><button class="ph4-b" id="ph4ex" title="خروج (Esc)">✖</button><button class="ph4-b" id="ph4smooth" title="وضع السلاسة">🚀</button></div>
  </div>
  <div id="ph4q"><div class="ph4-card"><div class="ph4-tm" id="ph4tm"><i></i></div><h3 id="ph4qt"></h3><div class="ph4-opts" id="ph4qo"></div><div class="ph4-ex" id="ph4qx"></div></div></div>
  <div id="ph4cap"></div>
@@ -84,7 +84,7 @@
       if (map.id === 'stadium') { PH4._buildCrowd(S, S.mapObj, tier <= 0 ? 700 : (tier >= 2 ? 2600 : 1500)); PH4._buildMatch(S); }
       await buildStory(S); try { buildCover(S); } catch (e) { console.warn('cover', e); } PH4._optimize(S); PH4.gfx && PH4.gfx.setup(S);
     } catch (e) { console.warn('PH4 start failed', e); S.root.querySelector('#ph4cap').textContent = 'تعذر تشغيل وضع 3D على هذا الجهاز: ' + (e && e.message || e); S.state = 'failed'; setTimeout(() => PH4.stop(), 3500); return S; }
-    window.PHX && PHX.load(); setCap(100, 'جاهز!'); bind(S); resize(S); S.state = S.duelOn ? 'play' : 'intro'; S.introT = 0; if (S.duelOn) setTimeout(() => { try { S.state === 'play' && heroVoice(S, 'roar', 1); } catch (e) { } }, 500); setTimeout(() => { try { _capEl.classList.remove('on'); } catch (e) { } }, 260); updateHudStatic(S);
+    window.PHX && PHX.load(); setCap(100, 'جاهز!'); bind(S); applySmooth(S, smoothOn()); resize(S); S.state = S.duelOn ? 'play' : 'intro'; S.introT = 0; if (S.duelOn) setTimeout(() => { try { S.state === 'play' && heroVoice(S, 'roar', 1); } catch (e) { } }, 500); setTimeout(() => { try { _capEl.classList.remove('on'); } catch (e) { } }, 260); updateHudStatic(S);
     try { if (!S.duelOn && /^(salah|qutuz|baybars|mehmed|osman|alparslan|tariq|tashfin)$/.test(opts.hero || '') && opts.entrance !== false && window.WFX && WFX.horse3dPrewarm) { WFX.horse3dPrewarm(); S._entWait = performance.now(); S.state = 'entrWait'; } } catch (e) { }
     if (S.duelOn) {
       const H = S.hero, e = S.enemies[0];
@@ -233,6 +233,13 @@
     }
   }
   function unbind(S) { (S.listeners || []).forEach(([t, e, f, o]) => t.removeEventListener(e, f, o)); S.listeners = []; for (const k in KEYS) KEYS[k] = 0; }
+  /* وضع السلاسة (اختياري، مقفول افتراضيًا): دقة رسم أقل سِنّة مقابل فريمات أعلى */
+  function smoothOn() { try { return localStorage.getItem('bm-smooth') === '1'; } catch (e) { return false; } }
+  function applySmooth(S, on) {
+    if (S._pr0 == null) S._pr0 = S.renderer.getPixelRatio();
+    S.renderer.setPixelRatio(on ? Math.min(S._pr0, 1.15) : S._pr0);
+    const b = S.root.querySelector('#ph4smooth'); if (b) { b.style.outline = on ? '2px solid #5cff8a' : ''; b.onclick = () => { const v = !smoothOn(); try { localStorage.setItem('bm-smooth', v ? '1' : '0'); } catch (e) { } applySmooth(S, v); resize(S); flashMsg(S, v ? '🚀 وضع السلاسة: شغال' : 'وضع السلاسة: مقفول'); }; }
+  }
   function resize(S) { const w = S.root.clientWidth || innerWidth, h = S.root.clientHeight || innerHeight; S.renderer.setSize(w, h, false); S.camera.aspect = w / h; S.camera.fov = w / h < 1 ? 74 : 62; S.camera.updateProjectionMatrix(); }
   function keyPress(S, c) {
     if (c === 'KeyB') { PH4.debug = !PH4.debug; flashMsg(S, PH4.debug ? 'Debug: مناطق الإصابة ظاهرة' : 'Debug: مخفي'); } else if (c === 'KeyC') cycleCam(S); else if (c === 'KeyT') toggleLock(S); else if (c === 'KeyM') toggleSound(S); else if (c === 'KeyF') heroAbility(S); else if (c === 'Escape') confirmExit(S);
@@ -835,7 +842,7 @@ bool _bvhIntersectFirstHit(
   }
   function renderFrame(S, dt, intro) {
     if (S.state === 'intro') { /* الكاميرا مُدارة من الإخراج */ }
-    if (!S.noRender) { PH4.motion && PH4.motion.before(S, dt); if (PH4.gfx) PH4.gfx.render(S, dt); else S.renderer.render(S.scene, S.camera); PH4.motion && PH4.motion.after(S); }
+    if (!S.noRender) { PH4.motion && PH4.motion.before(S, dt); if (PH4.gfx) PH4.gfx.render(S, dt); else S.renderer.render(S.scene, S.camera); PH4.motion && PH4.motion.after(S); window.PHX && PHX.draw(S, dt); }
     S.acc += dt; if (S.acc > .1) { S.acc = 0; drawMini(S); }
   }
 
@@ -1097,6 +1104,7 @@ bool _bvhIntersectFirstHit(
     if (lethal && !opts.ally) { hs = Math.max(hs, .16); S._slow = .6; }
     if (!opts.ally) S._hs = Math.max(S._hs || 0, hs);
     e.hp = Math.max(0, e.hp - dmg); e.flash = .3;
+    if (window.PHX && (lethal || dmg >= 90 || opts.tier === 'ult')) PHX.fx(S, 'ToonHit', e.pos, lethal ? .42 : .3, 1.2);
     /* خصم المصارعة: وهو بيجهّز قدرة (أو لسه متضرب من شوية) الضربة بتنقص صحته بس من غير ما تقطعه أو توقعه */
     let armored = false;
     if (e.duel && e.hp > 0 && !opts.ally) {
@@ -2028,7 +2036,7 @@ bool _bvhIntersectFirstHit(
   function resolveCorrect(S) {
     const Q = S.Q, e = Q.e; showExplain(S, true);
     /* الإجابة الصحيحة تشحن المورد فقط: لا ضرر ولا ضربة ولا أي هجوم على الخصم */
-    if (Q.reward === 'hp') { const H = S.hero, b = H.hp; H.hp = Math.min(H.hpMax, H.hp + H.hpMax * .3); floatText(S, '+' + Math.round(H.hp - b) + ' ❤', 'energy'); updateHudLive(S); } else grantEnergy(S, BAL.chargeGain); if (e && !e.qDone) e.qDone = true;
+    if (Q.reward === 'hp') { const H = S.hero, b = H.hp; H.hp = Math.min(H.hpMax, H.hp + H.hpMax * .3); window.PHX && PHX.fx(S, 'Cure1', H.pos, .5, .4); floatText(S, '+' + Math.round(H.hp - b) + ' ❤', 'energy'); updateHudLive(S); } else grantEnergy(S, BAL.chargeGain); if (e && !e.qDone) e.qDone = true;
     Q.keep = true; Q.done = true; S.hold = 1.7;
   }
   function resolveWrong(S, timeout) {
@@ -2404,7 +2412,8 @@ function crackDecal(S, pos, R, n) {
 }
 function shockwave(S, pos, R, color, life, o2) {
   o2 = o2 || {}; const m = new T.Mesh(_ringGeo, mat(color, color !== '#00e05a' && color !== '#00c853' && color !== '#7dffb0', .9)); m.rotation.x = -Math.PI / 2; m.position.set(pos.x, S.ground + .08, pos.z); m.scale.setScalar(.3); m.renderOrder = 4;
-  if (R >= 2 && window.PHX) PHX.debris(S, pos, Math.min(12, Math.round(R * 2)), Math.min(1.6, R / 4));
+  if (R >= 2 && window.PHX) PHX.fx(S, 'Blow1', pos, Math.min(.5, .1 + R * .06), .6);
+    if (R >= 2 && window.PHX) PHX.debris(S, pos, Math.min(12, Math.round(R * 2)), Math.min(1.6, R / 4));
     const ob = { m, t: 0, life, kind: 'shock', R, update(dt) { const k = clamp(ob.t / life, 0, 1); const r = lerp(.3, R, 1 - Math.pow(1 - k, 2)); m.scale.setScalar(r); m.material.opacity = (1 - k) * .9; ob.r = r; } }; addObj(S, ob);
   for (let i = 0; i < (o2.dust == null ? 14 : o2.dust); i++) { const a = Math.random() * PI * 2, sp = rnd(2.5, 6) * (R / 5); const d = new T.Mesh(_sphGeo, mat(o2.dustCol || '#b9a98a', false, .75)); d.scale.setScalar(rnd(.14, .34)); d.position.set(pos.x, S.ground + .2, pos.z); addObj(S, { m: d, t: 0, life: rnd(.5, .95), kind: 'dust', vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, vy: rnd(1.5, 4.2), update(dt) { d.position.x += this.vx * dt; d.position.z += this.vz * dt; this.vy -= 9 * dt; d.position.y = Math.max(S.ground + .1, d.position.y + this.vy * dt); d.material.opacity = clamp(.75 * (1 - this.t / this.life), 0, 1); } }); }
   if (o2.cracks) crackDecal(S, pos, R, o2.cracks);

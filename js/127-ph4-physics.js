@@ -9,11 +9,13 @@
   const REMOTE = 'https://cdn.jsdelivr.net/gh/ruhankumar050-lab/batal-almarifa-game@feature/doom-roster-flight/vendor/';
   const PHX = window.PHX = { J: null, nav: false, err: '' };
   const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.appendChild(s); });
-  const lib = name => (/^https?:$/.test(location.protocol) ? script('vendor/' + name).catch(() => script(REMOTE + name)) : script(REMOTE + name));
+  const lib = name => (/^https?:$/.test(location.protocol) ? script('vendor/' + name).then(() => 'vendor/').catch(() => script(REMOTE + name).then(() => REMOTE)) : script(REMOTE + name).then(() => REMOTE));
+  let ekBase = '';
   let loading = null;
   PHX.load = function () {
     return loading || (loading = Promise.all([
       lib('jolt.js').then(() => window.JoltInit()).then(J => { PHX.J = J; }).catch(e => { PHX.err += ' jolt:' + e.message; }),
+      lib('ek/effekseer.min.js').then(base => new Promise((ok, no) => { ekBase = base + 'ek/'; window.effekseer.initRuntime(ekBase + 'effekseer.wasm', ok, no); })).then(() => { PHX.ek = true; }).catch(e => { PHX.err += ' ek:' + ((e && e.message) || e); }),
       lib('recast.js').then(() => window.RecastNav.init()).then(() => { PHX.nav = true; }).catch(e => { PHX.err += ' recast:' + e.message; })
     ]));
   };
@@ -142,7 +144,33 @@
       }
     } catch (e) { PHX.err += ' step:' + e.message; W.dead = 1; }
   };
-  PHX.dispose = function (S) { const W = S._phx; S._phx = null; if (W && W.jolt) { try { PHX.J.destroy(W.jolt); } catch (e) { } } const n = S._nav; S._nav = null; if (n && n.mesh) { try { n.query.destroy(); n.mesh.destroy(); } catch (e) { } } };
+  PHX.dispose = function (S) { if (S._ek) { try { window.effekseer.releaseContext(S._ek.ctx); } catch (e) { } S._ek = null; } const W = S._phx; S._phx = null; if (W && W.jolt) { try { PHX.J.destroy(W.jolt); } catch (e) { } } const n = S._nav; S._nav = null; if (n && n.mesh) { try { n.query.destroy(); n.mesh.destroy(); } catch (e) { } } };
+
+  /* ---------- مؤثرات Effekseer (انفجار، ضربة، علاج) — بتترسم فوق المشهد ---------- */
+  const EFFECTS = ['Blow1', 'ToonHit', 'Cure1'];
+  function makeEk(S) {
+    const ctx = window.effekseer.createContext(); ctx.init(S.renderer.getContext()); const E = { ctx, fx: {}, live: [], last: {} };
+    for (const n of EFFECTS) { const ef = ctx.loadEffect(ekBase + n + '.efkefc', 1, () => { E.fx[n] = ef; }, (m, p) => { PHX.err += ' efx:' + p; }); }
+    return E;
+  }
+  PHX.fx = function (S, name, pos, scale, dy) {
+    if (!PHX.ek || !S.renderer) return;
+    try {
+      const E = S._ek || (S._ek = makeEk(S)), ef = E.fx[name]; if (!ef) return;
+      if (S.t - (E.last[name] || -9) < .18) return; E.last[name] = S.t;
+      while (E.live.length >= 4) { const h = E.live.shift(); try { h.h.stop(); } catch (e) { } }   /* سقف عشان الفريمات */
+      const h = E.ctx.play(ef, pos.x, pos.y + (dy || 0), pos.z); if (!h) return; h.setScale(scale, scale, scale); E.live.push({ h, t: 0 });
+    } catch (e) { PHX.err += ' fx:' + e.message; PHX.ek = false; }
+  };
+  PHX.draw = function (S, dt) {
+    if (!S._ek && PHX.ek && S.renderer) { try { S._ek = makeEk(S); S.renderer.resetState(); } catch (e) { PHX.err += ' ek:' + e.message; PHX.ek = false; } }
+    const E = S._ek; if (!E || !E.live.length) return;
+    try {
+      for (const l of E.live) l.t += dt; E.live = E.live.filter(l => { if (l.t > 2.5) { try { l.h.stop(); } catch (e) { } return false; } return true; });
+      const cam = S.camera, r = S.renderer; r.resetState(); r.setRenderTarget(null);
+      E.ctx.update(Math.min(dt, .05) * 60); E.ctx.setProjectionMatrix(cam.projectionMatrix.elements); E.ctx.setCameraMatrix(cam.matrixWorldInverse.elements); E.ctx.draw(); r.resetState();
+    } catch (e) { PHX.err += ' draw:' + e.message; S._ek = null; PHX.ek = false; }
+  };
 
   /* ---------- مسارات الأعداء (Recast) ---------- */
   function buildNav(S) {
