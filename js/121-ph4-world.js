@@ -30,7 +30,7 @@
      السبب الجذري لغياب الأصوات سابقًا: لم يكن أي سطر في وضع 3D يستدعي Sfx؛ كان يستخدم توليفًا آليًا فقط.
      الآن كل حدث يمرّ على المكتبة المسجّلة أولًا، ولا يعود للتوليف الآلي إلا حيث لا يوجد ملف مسجّل (الخطوات/القفز/الهبوط). */
   const LIB = () => { try { return (typeof Sfx !== 'undefined' && Sfx && typeof Sfx.play === 'function') ? Sfx : null; } catch (e) { return null; } };
-  const LIBMAP = { hit: ['punch', .95], punch: ['punch', .95], kick: ['punch', 1.05], whoosh: ['whoosh', .8], shot: ['gun', .85], boom: ['hitMassive', 1], ok: ['correct', .9], bad: ['wrong', .9], tick: ['click', .5], en: ['success', .7], beam: ['laser', .9], slash: ['sword', .9], metal: ['metal', .9], uihit: ['hit', .9] };
+  const LIBMAP = { hit: ['punch', .95], punch: ['punch', .95], kick: ['punch', 1.05], whoosh: ['whoosh', .8], shot: ['gun', .85], boom: ['hitMassive', 1], ok: ['correct', .9], bad: ['wrong', .9], tick: ['click', .5], en: ['success', .7], beam: ['laser', .9], slash: ['sword', .9], metal: ['metal', .9], uihit: ['hit', .9], jump: ['jump', .6], land: ['land', .8] };
   AU.stats = AU.stats || { lib: 0, synth: 0, voice: 0, byName: {} };
   function libPlay(kind, hero) {
     const L = LIB(); if (!L || !AU.on) return false;
@@ -63,6 +63,7 @@
     if (kind === 'shot' && WEBH[ctxInfo]) kind = 'web'; else if (kind === 'shot' && ENERGY[ctxInfo]) kind = 'beam';
     if (kind === 'web') { if (AU.ctx) webSound(); else libPlay('whoosh', ctxInfo); return; }
     if (kind === 'kibeam') libPlay('beam', ctxInfo);
+    if (kind === 'thunder' || kind === 'kicharge') { const L = LIB(); if (L && L.fx) L.fx(kind === 'thunder' ? 'thunder' : 'charge'); }
     if (kind === 'step' && ctxInfo && STEPKIND[ctxInfo]) { const L = LIB(); if (L) { try { L.play(STEPKIND[ctxInfo], .55); AU.stats.lib++; return; } catch (e) { } } }
     if (libPlay(kind, ctxInfo)) return;
     if (!AU.ctx) return; AU.stats.synth++; const c = AU.ctx, t = c.currentTime;

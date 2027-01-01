@@ -2108,7 +2108,7 @@ bool _bvhIntersectFirstHit(
 
   /* ---------------- نهاية اللعبة ---------------- */
   function endGame(S, win) {
-    if (S.state === 'end') return; S.state = 'end'; try { if (S.duelTimer) { clearInterval(S.duelTimer); S.duelTimer = null; } } catch (e) { } S.Q = null; try { const hh = S.hero; if (win && hh && hh.hp > 0 && /^(salah|qutuz|baybars|mehmed|osman|alparslan|tariq|tashfin)$/.test(heroKey(S))) { S.sheath = 0; hh.A.p.act = 'sheath'; hh.A.p.actT = 0; hh.A.p.spd = 0; } } catch (e) { } $('#ph4q', S.root).style.display = 'none'; AU.on && PH4._auCrowd(win ? 'cheer' : 'off'); try { heroVoice(S, win ? 'victory' : 'defeat', 1); } catch (e) { }
+    if (S.state === 'end') return; S.state = 'end'; try { if (S.duelTimer) { clearInterval(S.duelTimer); S.duelTimer = null; } } catch (e) { } S.Q = null; try { const hh = S.hero; if (win && hh && hh.hp > 0 && /^(salah|qutuz|baybars|mehmed|osman|alparslan|tariq|tashfin)$/.test(heroKey(S))) { S.sheath = 0; hh.A.p.act = 'sheath'; hh.A.p.actT = 0; hh.A.p.spd = 0; } } catch (e) { } $('#ph4q', S.root).style.display = 'none'; AU.on && PH4._auCrowd(win ? 'cheer' : 'off'); try { heroVoice(S, win ? 'victory' : 'defeat', 1); } catch (e) { } try { if (window.Sfx || typeof Sfx !== 'undefined') { if (win) { Sfx.fx('win'); Sfx.fx('crowd'); } else Sfx.fx('lose'); } } catch (e) { }
     const sc = S.score, tot = sc.c + sc.w, acc = tot ? Math.round(sc.c / tot * 100) : 0;
     let xp = 0; try { const P = window.PH3_PROG; if (!S.duelOn && P && P.addXP) { xp = sc.c * 10 + (win ? 120 : 15); P.addXP(xp, 'مغامرة 3D'); P.mode && P.mode('story3d'); } } catch (e) { }
     const weak = Object.entries(sc.byLesson).filter(([k, v]) => v.w > 0).sort((a, b) => b[1].w - a[1].w).slice(0, 4);
