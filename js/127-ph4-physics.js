@@ -6,7 +6,7 @@
    ===================================================================== */
 (function () {
   'use strict';
-  const REMOTE = 'https://cdn.jsdelivr.net/gh/ruhankumar050-lab/batal-almarifa-game@feature/doom-roster-flight/vendor/';
+  const REMOTE = 'https://cdn.jsdelivr.net/gh/ruhankumar050-lab/batal-almarifa-game@752fb93f0955351da31340a51de0d5fe151f2eda/vendor/';
   const PHX = window.PHX = { J: null, nav: false, err: '' };
   const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.appendChild(s); });
   const lib = name => (/^https?:$/.test(location.protocol) ? script('vendor/' + name).then(() => 'vendor/').catch(() => script(REMOTE + name).then(() => REMOTE)) : script(REMOTE + name).then(() => REMOTE));
