@@ -1181,8 +1181,17 @@ bool _bvhIntersectFirstHit(
     H.A.p.ko = { t: 0, id: 'death_from_the_front', fall: KNOCK.fall, hold: KNOCK.hold, up: KNOCK.up };
     H.A.p.act = null; floatText(S, 'سقطت!', 'info'); S.cam.shake = Math.max(S.cam.shake, .8);
   }
+  /* الجثث بتاكل ذاكرة كارت الشاشة مع كل موجة: نسيب آخر ٦ ونشيل الأقدم */
+  function pruneCorpses(S) {
+    const dead = S.enemies.filter(x => x.duel && x.hp <= 0 && !x._gone);
+    while (dead.length > 6) {
+      const x = dead.shift(); x._gone = 1; x.active = false; const h = x.A && x.A.holder; if (!h) continue; h.visible = false; if (h.parent) h.parent.remove(h);
+      try { h.traverse(o => { if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose(); const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []; for (const m of ms) { for (const k of ['map', 'emissiveMap', 'normalMap', 'roughnessMap']) if (m[k]) m[k].dispose(); m.dispose(); } if (o.skeleton && o.skeleton.boneTexture) o.skeleton.boneTexture.dispose(); }); } catch (er) { }
+    }
+  }
   function killEnemy(S, e) {
     S.score.def++;
+    if (S.duelOn) later(S, 5, () => pruneCorpses(S));
     /* الموجة الجاية تظهر بس لما الموجة الحالية كلها تقع، والجثث تفضل مكانها */
     if (S.duelOn && S.duelQueue && S.duelQueue.length && !S.duelPending && S.enemies.every(x => !x.duel || x.hp <= 0)) {
       const batch = S.duelQueue.splice(0, S.duelWant || 1); S.duelPending = batch.length; try { flashMsg(S, '⚔ موجة جديدة داخلة الحلبة!'); } catch (er) { }
@@ -1845,7 +1854,7 @@ bool _bvhIntersectFirstHit(
   /* وقعة الخصم المهزوم (فيزياء لو متاحة، وإلا الحركة) — بتشتغل كمان بعد نهاية الجولة */
   function corpseTick(S, e, dt) {
     if (e._frozen) return; const A = e.A, p = A.p, H = S.hero;
-        if (e.rag === undefined) { const bx = e.pos.x - H.pos.x, bz = e.pos.z - H.pos.z, bl = Math.hypot(bx, bz) || 1; e.rag = (window.PHX && !e.thr && PHX.ragdoll(S, A, { x: bx / bl, z: bz / bl }, e.boss ? 1.5 : 1)) || null; if (e.rag) { e.deadFor = 0; window.PHX.debris(S, e.pos, 6, 1); } }
+        if (e.rag === undefined) { const bx = e.pos.x - H.pos.x, bz = e.pos.z - H.pos.z, bl = Math.hypot(bx, bz) || 1; e.rag = (window.PHX && !e.thr && PHX.ragdoll(S, A, { x: bx / bl, z: bz / bl }, e.boss ? 1.5 : 1)) || null; if (e.rag) e.deadFor = 0; window.PHX && PHX.debris(S, e.pos, 6, 1); }
         if (e.rag) { e.dead = Math.min(1, e.dead + dt); p.spd = 0; p.act = null; if ((e.deadFor += dt) > 4) { e._frozen = 1; A.holder.traverse(o => { if (o.isMesh) o.castShadow = false; if (o.skeleton) o.skeleton.update = function () { }; }); } return; }
         if (e.dead >= 1 && (e.deadFor = (e.deadFor || 0) + dt) > 4 && !e.thr) { e._frozen = 1; A.holder.traverse(o => { if (o.isMesh) o.castShadow = false; if (o.skeleton) o.skeleton.update = function () { }; }); return; } const CK = PH4.clipsOn && window.__PH4_CLIPS; if (CK && !(e.dead > 0)) { const bx = Math.sin(e.yaw), bz = Math.cos(e.yaw); p.deathBack = ((H.pos.x - e.pos.x) * bx + (H.pos.z - e.pos.z) * bz) < 0; } e.dead = Math.min(1, e.dead + dt * (CK ? .48 : 1.6)); p.dead = CK ? e.dead : sstep(e.dead); p.spd = 0; p.act = null; A.holder.rotation.y = e.yaw; PH4.applyPose(A); 
   }
