@@ -1,7 +1,6 @@
-# Batal Almaarifa — hero voice set (partial)
+# Batal Almaarifa — hero voice set
 
-Generated 2027-01-01. **12 of 23 heroes complete, 9 slots each (108 clips).**
-The remaining 11 heroes are coming; this branch will be updated in place.
+Generated 2027-01-02. **Complete: 23 of 23 heroes, 9 slots each (207 clips).**
 
 ## Layout
 ```
@@ -21,13 +20,10 @@ voices-manifest.json         voice, size, sha256 and exact spoken text per clip
 | `victory` | round win; always ends with the house line |
 
 ## Heroes in this commit
-batman · black · doom · goblin · goku · hulk · ironman · spider · superman · thor · vegeta · venom
-
-## Still missing
-thanos · joker · flash · salah · qutuz · baybars · mehmed · osman · alparslan · tariq · tashfin
+alparslan · batman · baybars · black · doom · flash · goblin · goku · hulk · ironman · joker · mehmed · osman · qutuz · salah · spider · superman · tariq · tashfin · thanos · thor · vegeta · venom
 
 ## Integration notes
 - Load lazily per hero (`voices/<hero>/`), not all at once: a full hero is ~9 files / ~350 KB.
 - `voices-manifest.json` carries the exact text of every clip, so the in-game subtitle/caption can be generated from it.
-- Levels are normalized to about -18 LUFS (spread under 1.2 dB), peaks under -1 dBTP. No further gain staging needed.
+- Levels are normalized to about -18 LUFS (spread ~1.1 dB), peaks under -1 dBTP. No further gain staging needed.
 - Do **not** inline these as base64 into the game HTML: the page is already ~53 MB and takes minutes to load. Keep them as separate files fetched on demand.
