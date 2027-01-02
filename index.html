@@ -25485,7 +25485,8 @@ body.ph4-on{overflow:hidden}
   /* ---------- مؤثرات Effekseer (انفجار، ضربة، علاج) — بتترسم فوق المشهد ---------- */
   const EFFECTS = ['Blow1', 'ToonHit', 'Cure1'];
   function makeEk(S) {
-    const ctx = window.effekseer.createContext(); ctx.init(S.renderer.getContext()); const E = { ctx, fx: {}, live: [], last: {} };
+    const ctx = window.effekseer.createContext(); ctx.init(S.renderer.getContext());
+    ctx.setRestorationOfStatesFlag(false);   /* من غيرها كل رسمة بتسأل كارت الشاشة (getParameter) والبروسيسور يقف يستنى: ده كان سبب وقعة القتال */ const E = { ctx, fx: {}, live: [], last: {} };
     for (const n of EFFECTS) { const ef = ctx.loadEffect(ekBase + n + '.efkefc', 1, () => { E.fx[n] = ef; }, (m, p) => { PHX.err += ' efx:' + p; }); }
     return E;
   }
@@ -25503,7 +25504,7 @@ body.ph4-on{overflow:hidden}
     const E = S._ek; if (!E || !E.live.length) return;
     try {
       for (const l of E.live) l.t += dt; E.live = E.live.filter(l => { if (l.t > 2.5) { try { l.h.stop(); } catch (e) { } return false; } return true; });
-      const cam = S.camera, r = S.renderer; r.resetState(); r.setRenderTarget(null);
+      const cam = S.camera, r = S.renderer; r.resetState(); r.setRenderTarget(null); { const g = r.getContext(); if (g.bindVertexArray) g.bindVertexArray(null); }
       E.ctx.update(Math.min(dt, .05) * 60); E.ctx.setProjectionMatrix(cam.projectionMatrix.elements); E.ctx.setCameraMatrix(cam.matrixWorldInverse.elements); E.ctx.draw(); r.resetState();
     } catch (e) { PHX.err += ' draw:' + e.message; S._ek = null; PHX.ek = false; }
   };
@@ -25618,7 +25619,7 @@ body.ph4-on{overflow:hidden}
       const canvas = $('canvas.ph4c', root); const tier = (window.BQ && typeof BQ.tier === 'number') ? BQ.tier : 1;
       S.tier = tier; S.lite = liteOn(tier); /* وضع ٦٠ فريم (الموبايل والأجهزة الضعيفة) */ /* ?old=1 يرجّع الرسم القديم للمقارنة. مع الـpost المشهد بيترسم في هدف فيه MSAA، فـantialias الكانفاس شغل مكرر */
       S.perf = !/[?&]old=1/.test(location.search); try { if (window.__FPS && localStorage.getItem('bm-perf-old') === '1') S.perf = false; } catch (e) { } S.renderer = new T.WebGLRenderer({ canvas, antialias: S.lite || (tier >= 2 && !(S.perf && !window.__NOGFX)), powerPreference: 'high-performance', alpha: false, precision: (tier <= 0 && !window.__NOOPT) ? 'mediump' : 'highp' });
-      S.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, S.lite ? LITE_PR : tier <= 0 ? 1 : (tier >= 2 ? 2 : 1.5))); S.renderer.outputColorSpace = T.SRGBColorSpace; S.renderer.toneMapping = T.ACESFilmicToneMapping; S.renderer.toneMappingExposure = 1.05;
+      S.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, S.lite ? LITE_PR : tier <= 0 ? 1 : (tier >= 2 ? 2 : 1.5))); S.renderer.outputColorSpace = T.SRGBColorSpace; S.renderer.debug.checkShaderErrors = false; S.renderer.toneMapping = T.ACESFilmicToneMapping; S.renderer.toneMappingExposure = 1.05;
       S.scene = new T.Scene(); S.camera = new T.PerspectiveCamera(62, 16 / 9, .15, 900); S.scene.add(S.camera);
       S.scene.fog = new T.Fog(map.fog, map.fogD[0], map.fogD[1]);
       const sky = new T.Mesh(new T.SphereGeometry(420, 24, 16), new T.MeshBasicMaterial({ map: PH4._skyTexture(map.sky), side: T.BackSide, fog: false, depthWrite: false })); sky.renderOrder = -10; S.sky = sky; S.scene.add(sky);
@@ -27407,11 +27408,29 @@ bool _bvhIntersectFirstHit(
     return { hero: { hp: Math.round(S.hero.hp), hpMax: S.hero.hpMax }, enemies: es.map(e => ({ key: e.duel.key, hp: Math.round(e.hp), hpMax: e.hpMax, ...(e.duelStats || {}) })), state: S.state };
   };
   /* وقعة الخصم المهزوم (فيزياء لو متاحة، وإلا الحركة) — بتشتغل كمان بعد نهاية الجولة */
+  /* الجثة بعد ما تستقر بتتحوّل لمجسم ثابت (زي أسلوب ألعاب العالم المفتوح): نفس الشكل، من غير عضم ولا حركة ولا حساب كل فريم */
+  function freezeCorpse(e) {
+    e._frozen = 1; const h = e.A.holder, list = [];
+    h.traverse(o => { if (o.isMesh) o.castShadow = false; if (o.isSkinnedMesh && o.visible && o.geometry.attributes.position.count < 60000) list.push(o); });
+    h.updateMatrixWorld(true); list.forEach(o => o.skeleton.update()); e._bake = list;
+  }
+  function bakeOne(e) {   /* جزء واحد في الفريم عشان ما يحصلش تهنيجة */
+    const o = e._bake.shift();
+    try {
+      const src = o.geometry, n = src.attributes.position.count, pos = new Float32Array(n * 3), v = new T.Vector3();
+      for (let i = 0; i < n; i++) { v.fromBufferAttribute(src.attributes.position, i); o.applyBoneTransform(i, v); v.toArray(pos, i * 3); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); for (const k of ['uv', 'uv1', 'color']) if (src.attributes[k]) g.setAttribute(k, src.attributes[k]);
+      if (src.index) g.setIndex(src.index); src.groups.forEach(q => g.addGroup(q.start, q.count, q.materialIndex)); g.computeVertexNormals(); g.computeBoundingSphere();
+      const m = new T.Mesh(g, o.material); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); m.renderOrder = o.renderOrder; m.receiveShadow = o.receiveShadow; m.name = o.name;
+      o.parent.add(m); o.parent.remove(o); m.updateMatrixWorld(true);
+    } catch (er) { console.warn('bake', er); }
+    if (!e._bake.length) e.A.holder.traverse(q => { q.matrixAutoUpdate = false; q.matrixWorldAutoUpdate = false; });   /* ثابتة: من غير أي حساب */
+  }
   function corpseTick(S, e, dt) {
-    if (e._frozen) return; const A = e.A, p = A.p, H = S.hero;
+    if (e._frozen) { if (e._bake && e._bake.length) bakeOne(e); return; } const A = e.A, p = A.p, H = S.hero;
         if (e.rag === undefined) { const bx = e.pos.x - H.pos.x, bz = e.pos.z - H.pos.z, bl = Math.hypot(bx, bz) || 1; e.rag = (window.PHX && !e.thr && PHX.ragdoll(S, A, { x: bx / bl, z: bz / bl }, e.boss ? 1.5 : 1)) || null; if (e.rag) e.deadFor = 0; window.PHX && PHX.debris(S, e.pos, 6, 1); }
-        if (e.rag) { e.dead = Math.min(1, e.dead + dt); p.spd = 0; p.act = null; if ((e.deadFor += dt) > 4) { e._frozen = 1; A.holder.traverse(o => { if (o.isMesh) o.castShadow = false; if (o.skeleton) o.skeleton.update = function () { }; }); } return; }
-        if (e.dead >= 1 && (e.deadFor = (e.deadFor || 0) + dt) > 4 && !e.thr) { e._frozen = 1; A.holder.traverse(o => { if (o.isMesh) o.castShadow = false; if (o.skeleton) o.skeleton.update = function () { }; }); return; } const CK = PH4.clipsOn && window.__PH4_CLIPS; if (CK && !(e.dead > 0)) { const bx = Math.sin(e.yaw), bz = Math.cos(e.yaw); p.deathBack = ((H.pos.x - e.pos.x) * bx + (H.pos.z - e.pos.z) * bz) < 0; } e.dead = Math.min(1, e.dead + dt * (CK ? .48 : 1.6)); p.dead = CK ? e.dead : sstep(e.dead); p.spd = 0; p.act = null; A.holder.rotation.y = e.yaw; PH4.applyPose(A); 
+        if (e.rag) { e.dead = Math.min(1, e.dead + dt); p.spd = 0; p.act = null; if ((e.deadFor += dt) > 4) { freezeCorpse(e); } return; }
+        if (e.dead >= 1 && (e.deadFor = (e.deadFor || 0) + dt) > 4 && !e.thr) { freezeCorpse(e); return; } const CK = PH4.clipsOn && window.__PH4_CLIPS; if (CK && !(e.dead > 0)) { const bx = Math.sin(e.yaw), bz = Math.cos(e.yaw); p.deathBack = ((H.pos.x - e.pos.x) * bx + (H.pos.z - e.pos.z) * bz) < 0; } e.dead = Math.min(1, e.dead + dt * (CK ? .48 : 1.6)); p.dead = CK ? e.dead : sstep(e.dead); p.spd = 0; p.act = null; A.holder.rotation.y = e.yaw; PH4.applyPose(A); 
   }
   function updateEnemies(S, dt) {
     const H = S.hero;

@@ -52,7 +52,8 @@
   /* ---------- مؤثرات Effekseer (انفجار، ضربة، علاج) — بتترسم فوق المشهد ---------- */
   const EFFECTS = ['Blow1', 'ToonHit', 'Cure1'];
   function makeEk(S) {
-    const ctx = window.effekseer.createContext(); ctx.init(S.renderer.getContext()); const E = { ctx, fx: {}, live: [], last: {} };
+    const ctx = window.effekseer.createContext(); ctx.init(S.renderer.getContext());
+    ctx.setRestorationOfStatesFlag(false);   /* من غيرها كل رسمة بتسأل كارت الشاشة (getParameter) والبروسيسور يقف يستنى: ده كان سبب وقعة القتال */ const E = { ctx, fx: {}, live: [], last: {} };
     for (const n of EFFECTS) { const ef = ctx.loadEffect(ekBase + n + '.efkefc', 1, () => { E.fx[n] = ef; }, (m, p) => { PHX.err += ' efx:' + p; }); }
     return E;
   }
@@ -70,7 +71,7 @@
     const E = S._ek; if (!E || !E.live.length) return;
     try {
       for (const l of E.live) l.t += dt; E.live = E.live.filter(l => { if (l.t > 2.5) { try { l.h.stop(); } catch (e) { } return false; } return true; });
-      const cam = S.camera, r = S.renderer; r.resetState(); r.setRenderTarget(null);
+      const cam = S.camera, r = S.renderer; r.resetState(); r.setRenderTarget(null); { const g = r.getContext(); if (g.bindVertexArray) g.bindVertexArray(null); }
       E.ctx.update(Math.min(dt, .05) * 60); E.ctx.setProjectionMatrix(cam.projectionMatrix.elements); E.ctx.setCameraMatrix(cam.matrixWorldInverse.elements); E.ctx.draw(); r.resetState();
     } catch (e) { PHX.err += ' draw:' + e.message; S._ek = null; PHX.ek = false; }
   };
