@@ -10,7 +10,6 @@
   /* ---------------- أوضاع اللعب ---------------- */
   const MODES = [
     { id: 'solo', ic: '⚔', n: 'اللعب الفردي', d: 'رحلة القتال الأصلية: جنود ثم زعيم في كل فصل، وكل إجابة صحيحة ضربة.', who: 'لاعب واحد', how: 'اختار بطلك وابدأ.', st: 'ready', act: 'solo' },
-    { id: 'boss', ic: '👑', n: 'تحديات الزعماء', d: 'واجه زعيمًا مباشرة بثلاث مراحل: درع المعرفة وهجمات أقوى كلما قلّت صحته.', who: 'لاعب واحد', how: 'اختار الزعيم والبطل وابدأ.', st: 'ready', act: 'hub-boss' },
     { id: 'teams2', ic: '✦', n: 'قتال الفرق 2 ضد 2', d: 'فريقان من لاعبين؛ صاحب الدور يختار خصمه بنفسه ويؤكد المواجهة.', who: '4 لاعبين', how: 'اختار الفريقين وابدأ.', st: 'ready', act: 'hub-teams2' },
     { id: 'teams3', ic: '✦', n: 'قتال الفرق 3 ضد 3', d: 'ثلاثة ضد ثلاثة في الحلبة نفسها؛ تناوب بين الأحياء وحرية اختيار الخصم.', who: '6 لاعبين', how: 'اختار الفريقين وابدأ.', st: 'ready', act: 'hub-teams3' },
     { id: 'free', ic: '⚔', n: 'المعركة الحرة', d: 'كل لاعب ضد الجميع: المهاجم يختار خصمه، والأخير الصامد أو الأعلى صحة يفوز.', who: '3–10 لاعبين على جهاز واحد (تناوب)', how: 'اختار اللاعبين والشخصيات.', st: 'ready', act: 'hub-free' },
@@ -52,7 +51,7 @@
   const heroOptions = sel => heroList().map(h => '<option value="' + esc(h.id) + '"' + (h.id === sel ? ' selected' : '') + '>' + esc(h.name) + (h.historic ? ' · تاريخي' : '') + '</option>').join('');
 
   /* ---------------- شاشات ---------------- */
-  const LANE_SOLO = ['hub-adv', 'solo', 'hub-boss', 'hub-duel', 'hub-train', 'practice'];
+  const LANE_SOLO = ['hub-duel', 'hub-adv', 'solo', 'hub-train', 'practice'];
   const LANE_TEAM = ['hub-teams2', 'hub-teams3', 'hub-free', 'hub-bottle'];
   function renderHub(group) {
     const c = C(), app = c.app; app.hubPreset = null;
@@ -61,7 +60,7 @@
     const laneName = isTeam ? 'اللعب الجماعي' : 'اللعب الفردي';
     const laneIntro = isTeam ? 'أوضاع تحتاج أكثر من لاعب على نفس الجهاز بالتناوب — بنطاق الدروس الذي تختاره أنت فقط.' : 'كل وضع يستخدم نطاق الدروس الذي تختاره أنت فقط — رحلتك أنت والبطل وأسئلة من اختيارك.';
     const laneActs = isTeam ? LANE_TEAM : LANE_SOLO;
-    const laneModes = MODES.filter(function (m) { return laneActs.indexOf(m.act) !== -1; });
+    const laneModes = MODES.filter(function (m) { return laneActs.indexOf(m.act) !== -1; }).sort(function (a, b) { return laneActs.indexOf(a.act) - laneActs.indexOf(b.act); });
     const switcher = '<div class="ph3-lane-switch" role="group" aria-label="تبديل قسم اللعب"><button class="btn btn-outline" data-action="solo-hub" style="' + (!isTeam ? 'border-color:var(--v3-gold);box-shadow:0 0 0 2px rgba(255,209,102,.35)' : '') + '">👤 اللعب الفردي</button><button class="btn btn-outline" data-action="team-hub" style="' + (isTeam ? 'border-color:var(--v3-gold);box-shadow:0 0 0 2px rgba(255,209,102,.35)' : '') + '">👥 اللعب الجماعي</button></div>';
     const onlineCard = false ? '<button class="ph3-card ph3-online-card" type="button" data-v5="open-create"><span class="ph3-ic" aria-hidden="true">🛜</span><b>أونلاين مع الأصدقاء</b><span class="ph3-chip ph3-ready">جاهز</span><small>غرفة مباشرة بالرابط — الصف والدروس والحلبة وعدد اللاعبين تحت إرادتك، وكل لاعب من جهازه.</small><em>أنشئ غرفتك وشارك الكود — أنت تحدد كل التفاصيل</em></button>' : '';
     c.content(c.backBar(laneName) + '<main class="page-wrap"><div class="section-intro"><span class="kicker">' + esc(app.grade.grade) + ' · ' + esc(app.grade.subject || '') + '</span><h1>' + laneName + '</h1><p>' + esc(laneIntro) + '</p></div>' + switcher +

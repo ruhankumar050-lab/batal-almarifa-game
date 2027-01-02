@@ -17,7 +17,6 @@
     { id: 's5', n: 'سلسلة ٥', d: 'أجب ٥ أسئلة متتالية بصورة صحيحة.', ok: s => s.stats.bestStreak >= 5 },
     { id: 's10', n: 'سلسلة ١٠', d: 'أجب ١٠ أسئلة متتالية بصورة صحيحة.', ok: s => s.stats.bestStreak >= 10 },
     { id: 'lvl', n: 'إنهاء فصل', d: 'أنهِ فصلًا كاملًا بالفوز على زعيمه.', ok: s => s.stats.levelsCleared >= 1 },
-    { id: 'boss', n: 'قاهر الزعماء', d: 'اهزم زعيمًا في «تحديات الزعماء».', ok: s => s.stats.bossWins >= 1 },
     { id: 'modes3', n: 'جرّب ٣ أوضاع', d: 'العب ثلاثة أوضاع مختلفة على الأقل.', ok: s => Object.keys(s.stats.modes).length >= 3 },
     { id: 'abil', n: 'القدرة الأولى', d: 'استخدم قدرة بطلك مرة واحدة في اللعب الفردي أو الزعماء.', ok: s => s.stats.abilities >= 1 },
     { id: 'train', n: 'متدرب', d: 'أكمل جلسة في ساحة التدريب (هجوم واحد على الأقل).', ok: s => s.training.hits >= 1 },
@@ -84,7 +83,7 @@
         '<div class="ph3-lvl"><b>المستوى ' + li.level + '</b><span>' + esc(rankOf(li.level)) + '</span></div>' +
         '<div class="ph3-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + li.need + '" aria-valuenow="' + li.cur + '" aria-label="التقدم إلى المستوى التالي"><i style="width:' + pct + '%"></i></div>' +
         '<small>' + li.cur + ' / ' + li.need + ' خبرة إلى المستوى التالي — الإجمالي ' + d.xp + '</small>' +
-        '<p class="muted">الخبرة تأتي من إجابات اللعب الفردي وتحديات الزعماء وإنهاء الفصول والامتحانات فقط. الأوضاع الجماعية والتدريب لا تضيف خبرة حتى لا تختلط نتائج اللاعبين.</p></div>' +
+        '<p class="muted">الخبرة تأتي من إجابات اللعب الفردي وإنهاء الفصول والامتحانات فقط. الأوضاع الجماعية والتدريب لا تضيف خبرة حتى لا تختلط نتائج اللاعبين.</p></div>' +
         '<div class="panel"><h2>إحصائيات اللعب الفردي</h2><div class="progress-cards">' +
         '<div><b>' + s.matches + '</b><span>مباريات (فصول)</span></div><div><b>' + s.wins + '</b><span>فوز</span></div><div><b>' + s.losses + '</b><span>خسارة</span></div>' +
         '<div><b>' + (acc === null ? '—' : acc + '%') + '</b><span>الدقة</span></div><div><b>' + s.correct + '</b><span>صحيحة</span></div><div><b>' + s.wrong + '</b><span>خاطئة</span></div>' +

@@ -36,7 +36,7 @@
  <div class="ph4-top">
   <div class="ph4-card ph4-hp"><b id="ph4hn">البطل</b><div class="ph4-bar"><i id="ph4hb"></i></div><small id="ph4st"></small></div>
   <div class="ph4-card ph4-obj" id="ph4obj"></div>
-  <div class="ph4-btns"><button class="ph4-b" id="ph4cam" title="الكاميرا (C)">📷</button><button class="ph4-b" id="ph4lock" title="تثبيت الهدف (T)">🎯</button><button class="ph4-b" id="ph4snd" title="الصوت (M)">🔊</button><button class="ph4-b" id="ph4ex" title="خروج (Esc)">✖</button><button class="ph4-b" id="ph4smooth" title="وضع السلاسة">🚀</button></div>
+  <div class="ph4-btns"><button class="ph4-b" id="ph4pause" title="إيقاف مؤقت (P)">⏸</button><button class="ph4-b" id="ph4cfg" title="الإعدادات">⚙️</button><button class="ph4-b" id="ph4cam" title="الكاميرا (C)">📷</button><button class="ph4-b" id="ph4lock" title="تثبيت الهدف (T)">🎯</button><button class="ph4-b" id="ph4snd" title="الصوت (M)" style="display:none">🔊</button><button class="ph4-b" id="ph4ex" title="خروج (Esc)">✖</button></div>
  </div>
  <div id="ph4q"><div class="ph4-card"><div class="ph4-tm" id="ph4tm"><i></i></div><h3 id="ph4qt"></h3><div class="ph4-opts" id="ph4qo"></div><div class="ph4-ex" id="ph4qx"></div></div></div>
  <div id="ph4cap"></div>
@@ -84,7 +84,7 @@
       if (map.id === 'stadium') { PH4._buildCrowd(S, S.mapObj, tier <= 0 ? 700 : (tier >= 2 ? 2600 : 1500)); PH4._buildMatch(S); }
       await buildStory(S); try { buildCover(S); } catch (e) { console.warn('cover', e); } PH4._optimize(S); PH4.gfx && PH4.gfx.setup(S);
     } catch (e) { console.warn('PH4 start failed', e); S.root.querySelector('#ph4cap').textContent = 'تعذر تشغيل وضع 3D على هذا الجهاز: ' + (e && e.message || e); S.state = 'failed'; setTimeout(() => PH4.stop(), 3500); return S; }
-    window.PHX && PHX.load(); setCap(100, 'جاهز!'); bind(S); bindMode(S); resize(S); S.state = S.duelOn ? 'play' : 'intro'; S.introT = 0; if (S.duelOn) setTimeout(() => { try { S.state === 'play' && heroVoice(S, 'roar', 1); } catch (e) { } }, 500); setTimeout(() => { try { _capEl.classList.remove('on'); } catch (e) { } }, 260); updateHudStatic(S);
+    window.PHX && PHX.load(); setCap(100, 'جاهز!'); bind(S);  resize(S); S.state = S.duelOn ? 'play' : 'intro'; S.introT = 0; if (S.duelOn) setTimeout(() => { try { S.state === 'play' && heroVoice(S, 'roar', 1); } catch (e) { } }, 500); setTimeout(() => { try { _capEl.classList.remove('on'); } catch (e) { } }, 260); updateHudStatic(S);
     try { if (!S.duelOn && /^(salah|qutuz|baybars|mehmed|osman|alparslan|tariq|tashfin)$/.test(opts.hero || '') && opts.entrance !== false && window.WFX && WFX.horse3dPrewarm) { WFX.horse3dPrewarm(); S._entWait = performance.now(); S.state = 'entrWait'; } } catch (e) { }
     if (S.duelOn) {
       const H = S.hero, e = S.enemies[0];
@@ -201,7 +201,7 @@
     on(cv, 'pointermove', ev => { if (ev.pointerId === S.look.id) S.lookT = S.t; if (ev.pointerId !== S.look.id) return; const dx = ev.clientX - S.look.x, dy = ev.clientY - S.look.y; S.look.x = ev.clientX; S.look.y = ev.clientY; const k = ev.pointerType === 'touch' ? .006 : .0045; S.cam.yaw -= dx * k; S.cam.pitch = clamp(S.cam.pitch - dy * k, -1.1, .9); });
     const up = ev => { if (ev.pointerId === S.look.id) S.look.id = null; }; on(cv, 'pointerup', up); on(cv, 'pointercancel', up);
     on(cv, 'wheel', ev => { S.cam.dist = clamp(S.cam.dist * (ev.deltaY > 0 ? 1.08 : .92), .6, 2.2); ev.preventDefault(); }, { passive: false });
-    $('#ph4cam', root).onclick = () => cycleCam(S); $('#ph4lock', root).onclick = () => toggleLock(S);
+    $('#ph4pause', root).onclick = () => openMenu(S, 'pause'); $('#ph4cfg', root).onclick = () => openMenu(S, 'settings'); $('#ph4cam', root).onclick = () => cycleCam(S); $('#ph4lock', root).onclick = () => toggleLock(S);
     /* قرصة بإصبعين للتقريب/التبعيد + نقرة مزدوجة للتثبيت */
     S.ptrs = new Map(); on(cv, 'pointerdown', ev => { S.ptrs.set(ev.pointerId, [ev.clientX, ev.clientY]); if (S.ptrs.size === 2) { const a = [...S.ptrs.values()]; S.pinch0 = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); S.dist0 = S.cam.dist; } const now = performance.now(); if (now - (S.lastTap || 0) < 280 && ev.pointerType === 'touch') toggleLock(S); S.lastTap = now; });
     on(cv, 'pointermove', ev => { if (!S.ptrs.has(ev.pointerId)) return; S.ptrs.set(ev.pointerId, [ev.clientX, ev.clientY]); if (S.ptrs.size === 2 && S.pinch0) { const a = [...S.ptrs.values()]; const d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); S.cam.dist = clamp(S.dist0 * (S.pinch0 / Math.max(10, d)), .6, 2.2); } });
@@ -236,16 +236,63 @@
   /* وضع السلاسة (اختياري، مقفول افتراضيًا): دقة رسم أقل سِنّة مقابل فريمات أعلى */
   /* ---------- وضع ٦٠ فريم ---------- */
   const LITE_PR = 1.25;
-  function liteOn(tier) { let hq = false; try { hq = localStorage.getItem('bm-hq') === '1'; } catch (e) { } const touch = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches); return !hq && (touch || tier <= 0); }
+  function liteOn(tier) { let v = null; try { v = localStorage.getItem('bm-hq'); } catch (e) { } if (v === '1') return false; if (v === '0') return true; const touch = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches); return touch || tier <= 0; }
   /* موعد الفريم الجاي: على شاشة ٩٠ هرتز المقارنة القديمة بآخر فريم كانت بتنزّل السقف لـ٤٥ */
   function frameDue(S, now) { const step = S._minDt > 20 ? 33.33 : 16.667; if (S.nextT != null && now < S.nextT - 3) return false; S.nextT = Math.max((S.nextT == null ? now : S.nextT) + step, now + step - 12); return true; }
-  function bindMode(S) {
-    const b = S.root.querySelector('#ph4smooth'); if (!b) return; const show = () => { let hq = false; try { hq = localStorage.getItem('bm-hq') === '1'; } catch (e) { } b.style.outline = hq ? '' : '2px solid #5cff8a'; b.title = hq ? 'جرافيك عالي' : 'وضع ٦٠ فريم'; return hq; };
-    show(); b.onclick = () => { const hq = !show(); try { localStorage.setItem('bm-hq', hq ? '1' : '0'); } catch (e) { } show(); flashMsg(S, hq ? '✨ جرافيك عالي — يتطبق من المعركة الجاية' : '🚀 وضع ٦٠ فريم — يتطبق من المعركة الجاية'); };
+  /* ---------------- قايمة الإيقاف المؤقت والإعدادات ---------------- */
+  const hqOn = S => { let v = null; try { v = localStorage.getItem('bm-hq'); } catch (e) { } return v == null ? !S.lite : v === '1'; };
+  function openMenu(S, page) {
+    if (S.state === 'end' || S.state === 'failed' || S.root.querySelector('#ph4tip')) return;
+    let d = S.root.querySelector('#ph4menu');
+    if (!d) {
+      try { endGuard(S); } catch (e) { } for (const k in S.keys) S.keys[k] = 0;
+      d = document.createElement('div'); d.id = 'ph4menu'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+      d.style.cssText = 'position:absolute;inset:0;z-index:60;display:flex;padding:14px;overflow:auto;background:rgba(4,8,18,.78);direction:rtl;pointer-events:auto';
+      ['pointerdown', 'pointerup', 'touchstart', 'click'].forEach(t => d.addEventListener(t, ev => ev.stopPropagation()));
+      S.paused = true; S.root.appendChild(d); if (AU.on) PH4._auCrowd('off');
+    }
+    drawMenu(S, d, page);
+  }
+  function closeMenu(S) {
+    const d = S.root.querySelector('#ph4menu'); if (!d) return; d.remove(); S.paused = false;
+    if (AU.on) PH4._auCrowd(S.crowd && S.crowd.mode === 'panic' ? 'quiet' : 'cheer');
+  }
+  function drawMenu(S, d, page) {
+    const btn = (id, label, on, bg) => '<button type="button" data-m="' + id + '" aria-pressed="' + !!on + '" style="flex:1;min-width:0;min-height:50px;margin:4px;border-radius:14px;border:2px solid ' + (on ? '#ffd166' : 'rgba(160,190,255,.35)') + ';background:' + (bg || (on ? '#5a4410' : '#0e1428')) + ';color:' + (bg === '#3ee08f' ? '#06210f' : '#fff') + ';font:inherit;font-weight:800;font-size:15px;cursor:pointer">' + label + '</button>';
+    const row = h => '<div style="display:flex">' + h + '</div>';
+    const head = t => '<div style="color:#ffd166;font-weight:900;margin:10px 4px 2px">' + t + '</div>';
+    let body;
+    if (page === 'settings') {
+      const hq = hqOn(S), changed = hq === !!S.lite;   /* lite = وضع السلاسة شغال في النزال الحالي */
+      const vol = (id, label) => { const el = document.getElementById(id); return el ? '<label style="display:flex;gap:8px;align-items:center;margin:8px 4px"><span style="min-width:96px">' + label + '</span><input type="range" min="0" max="100" value="' + el.value + '" data-vol="' + id + '" style="flex:1;min-width:0"></label>' : ''; };
+      body = '<h3 style="margin:0;text-align:center;color:#ffd166">⚙️ الإعدادات</h3>' +
+        head('الجرافيكس') + row(btn('lite', '⚡ سلاسة (٦٠ فريم)', !hq) + btn('hq', '✨ جرافيك عالي', hq)) +
+        (changed ? row(btn('apply', 'طبّق دلوقتي (النزال هيبدأ من الأول)', false, '#3b4f9a')) : '') +
+        head('الصوت') + row(btn('snd', AU.on ? '🔊 الصوت شغال' : '🔇 الصوت مقفول', AU.on)) + vol('baEffectsVol', 'المؤثرات') + vol('baDialogueVol', 'أصوات الأبطال') +
+        head('الكاميرا') + row([['shoulder', 'من الكتف'], ['first', 'عين البطل'], ['third', 'من بعيد']].map(c => btn('cam:' + c[0], c[1], S.cam.mode === c[0])).join('')) +
+        row(btn('back', 'رجوع', false) + btn('resume', '▶ كمّل اللعب', false, '#3ee08f'));
+    } else {
+      body = '<h3 style="margin:0 0 8px;text-align:center;color:#ffd166">⏸ اللعبة متوقفة</h3>' +
+        row(btn('resume', '▶ كمّل اللعب', false, '#3ee08f')) + row(btn('settings', '⚙️ الإعدادات', false)) + row(btn('restart', '🔁 ابدأ من الأول', false)) + row(btn('exit', '✖ خروج', false));
+    }
+    d.innerHTML = '<div style="margin:auto;width:100%;max-width:380px;background:#16213f;color:#fff;border:2px solid #ffd166;border-radius:18px;padding:12px;font-size:15px">' + body + '</div>';
+    d.querySelectorAll('[data-vol]').forEach(inp => inp.oninput = () => { const el = document.getElementById(inp.dataset.vol); if (el) { el.value = inp.value; el.dispatchEvent(new Event('input')); } });
+    d.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+      const m = b.dataset.m;
+      if (m === 'resume') return closeMenu(S);
+      if (m === 'settings') return drawMenu(S, d, 'settings');
+      if (m === 'back') return drawMenu(S, d, 'pause');
+      if (m === 'exit') return confirmExit(S);
+      if (m === 'restart' || m === 'apply') { const o = S.opts; PH4.stop(true); PH4.start(o); return; }
+      if (m === 'lite' || m === 'hq') { try { localStorage.setItem('bm-hq', m === 'hq' ? '1' : '0'); } catch (e) { } }
+      else if (m === 'snd') { toggleSound(S); if (AU.on) PH4._auCrowd('off'); }
+      else if (m.indexOf('cam:') === 0) S.cam.mode = m.slice(4);
+      drawMenu(S, d, 'settings');
+    });
   }
   function resize(S) { const w = S.root.clientWidth || innerWidth, h = S.root.clientHeight || innerHeight; S._vw = w; S._vh = h; S.renderer.setSize(w, h, false); S.camera.aspect = w / h; S.camera.fov = w / h < 1 ? 74 : 62; S.camera.updateProjectionMatrix(); }
   function keyPress(S, c) {
-    if (c === 'KeyB') { PH4.debug = !PH4.debug; flashMsg(S, PH4.debug ? 'Debug: مناطق الإصابة ظاهرة' : 'Debug: مخفي'); } else if (c === 'KeyC') cycleCam(S); else if (c === 'KeyT') toggleLock(S); else if (c === 'KeyM') toggleSound(S); else if (c === 'KeyF') heroAbility(S); else if (c === 'Escape') confirmExit(S);
+    if (c === 'KeyB') { PH4.debug = !PH4.debug; flashMsg(S, PH4.debug ? 'Debug: مناطق الإصابة ظاهرة' : 'Debug: مخفي'); } else if (c === 'KeyC') cycleCam(S); else if (c === 'KeyT') toggleLock(S); else if (c === 'KeyM') toggleSound(S); else if (c === 'KeyF') heroAbility(S); else if (c === 'Escape' || c === 'KeyP') { if (S.root.querySelector('#ph4menu')) closeMenu(S); else openMenu(S, 'pause'); }
     else if (c === 'KeyJ') heroStrike(S, 'punch'); else if (c === 'KeyK') heroStrike(S, 'kick'); else if (c === 'KeyU') heroStrike(S, 'heavy'); else if (c === 'KeyL') heroDodge(S); else if (c === 'KeyV') startGuard(S); else if (c === 'KeyQ') useSkill(S, 's2'); else if (c === 'KeyG') useSkill(S, 's3'); else if (c === 'KeyE') heroAbilityKit(S, 'mid'); else if (c === 'KeyR') heroAbilityKit(S, 'ult');
     else if (/^Digit[1-4]$/.test(c)) PH4.answer(+c.slice(5) - 1); else if (c === 'Enter' && (S.state === 'intro' || S.state === 'entr')) skipIntro(S);
   }
@@ -256,7 +303,7 @@
   function cycleCam(S) { const order = ['shoulder', 'first', 'third']; S.cam.mode = order[(order.indexOf(S.cam.mode) + 1) % 3]; flashMsg(S, { shoulder: 'منظور الكتف', first: 'منظور الشخص الأول', third: 'منظور الشخص الثالث' }[S.cam.mode]); }
   function toggleSound(S) { AU.on = !AU.on; try { localStorage.setItem('ph4_mute', AU.on ? '0' : '1'); } catch (e) { } $('#ph4snd', S.root).textContent = AU.on ? '🔊' : '🔇'; if (AU.on) { PH4._auInit(); PH4._auCrowd(S.crowd && S.crowd.mode === 'panic' ? 'quiet' : 'cheer'); } else PH4._auCrowd('off'); }
   function flashMsg(S, t) { const c = $('#ph4cap', S.root); c.textContent = t; c.classList.add('on'); clearTimeout(S.capTimer); S.capTimer = setTimeout(() => c.classList.remove('on'), 1600); }
-  function confirmExit(S) { if (S.state === 'end') return; S.paused = true; if (confirm('الخروج من المغامرة؟ لن يُحفظ تقدّم هذه الجولة.')) { PH4.stop(); } else S.paused = false; }
+  function confirmExit(S) { if (S.state === 'end') return; S.paused = true; if (confirm('الخروج من المغامرة؟ لن يُحفظ تقدّم هذه الجولة.')) { PH4.stop(); } else S.paused = !!S.root.querySelector('#ph4menu'); }
 
   /* ---------------- ابدأ/تخطَّ المقدمة ---------------- */
   const INTRO = 15;

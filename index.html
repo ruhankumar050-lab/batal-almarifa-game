@@ -15351,7 +15351,7 @@ function openGrade(k){
 function applyChosen(){const set=chosenSet();app.soloLessons=new Set(set);app.multiLessons=new Set(set);app.lessons=new Set(set);const sc=makeScope('solo',set);if(sc.questions.length)app.scopeConfig=sc;return sc.questions.length>0;}
 
 function renderFlowGrade(){if(!window.V3_QUESTION_INDEX&&!__idxTried){__idxTried=true;__ensureIndex().then(function(){try{render();}catch(e){}});return;}const order=['p4','p5','p6','m1','m2','m3','s1','s2'];const cnt=__cnt;const stages=[['ابتدائي','الابتدائية'],['إعدادي','الإعدادية'],['ثانوي','الثانوية']];if(!app.flowStage||!stages.some(x=>x[0]===app.flowStage)){const lk=app.lastGradeKey&&classMap[app.lastGradeKey];app.flowStage=lk&&stages.some(x=>x[0]===lk.stage)?lk.stage:'ابتدائي';}const st=app.flowStage;const ks=order.filter(k=>classMap[k].stage===st);const tabs=stages.map(([s,l])=>`<button type="button" data-action="fstage:${s}" aria-pressed="${s===st}" style="flex:1;min-width:0;padding:14px 8px;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;border-radius:14px;border:2px solid ${s===st?'#f5c542':'rgba(255,255,255,.18)'};background:${s===st?'linear-gradient(180deg,#f5c542,#d9a21b)':'rgba(255,255,255,.06)'};color:${s===st?'#1b1b1b':'inherit'}">${l}</button>`).join('');content(`${backBar('اختيار الصف')}<main class="page-wrap"><div class="section-intro"><span class="kicker">الخطوة 1</span><h1>اختر صفك الدراسي</h1><p>اختر المرحلة أولًا ثم الصف — تقدمك وأخطاؤك محفوظة لكل صف على حدة.</p></div><div role="tablist" style="display:flex;gap:10px;margin:0 0 18px">${tabs}</div><div class="grade-grid">${ks.map(k=>{const n=cnt(k);const ok=n>0;return `<button class="grade-card ${ok?'':'disabled'}" ${ok?`data-action="fg:${k}"`:'disabled'}><span class="grade-token">${ok?'✦':'◌'}</span><strong>${esc(classMap[k].grade)}</strong><span>${esc(classMap[k].subject)} · ${ok?n.toLocaleString('ar-EG')+' سؤال':'غير مفعّل'}</span><i>${ok?'اختيار ←':'قريبًا'}</i></button>`;}).join('')}</div></main>`);}
-function renderFlowType(){const m=classMap[app.flowKey];if(!m){app.screen='flow-grade';return renderFlowGrade();}content(`${backBar('نوع اللعب')}<main class="page-wrap"><div class="section-intro"><span class="kicker">الخطوة 2 · ${esc(m.grade)} · ${esc(m.subject)}</span><h1>كيف تريد أن تلعب؟</h1><p>المادة لهذا الصف: <b>${esc(m.subject)}</b>. اختر نوع اللعب، وبعدها نطاق الوحدات والدروس ثم الوضع ثم البطل.</p></div><div class="choice-grid"><button class="choice-card social" data-action="ft:solo"><span class="card-icon">👤</span><strong>فردي</strong><span>مغامرة 3D · قتال · زعماء · تدريب · مراجعة</span><i>اختيار ←</i></button><button class="choice-card history" data-action="ft:team"><span class="card-icon">👥</span><strong>جماعي (على نفس الجهاز)</strong><span>فرق 2 ضد 2 · 3 ضد 3 · المعركة الحرة · الزجاجة</span><i>اختيار ←</i></button><button class="choice-card history" data-action="ft:online"><span class="card-icon">🛜</span><strong>أونلاين مع الأصدقاء</strong><span>غرفة بالرابط — كل لاعب من جهازه</span><i>اختيار ←</i></button></div></main>`);}
+function renderFlowType(){const m=classMap[app.flowKey];if(!m){app.screen='flow-grade';return renderFlowGrade();}content(`${backBar('نوع اللعب')}<main class="page-wrap"><div class="section-intro"><span class="kicker">الخطوة 2 · ${esc(m.grade)} · ${esc(m.subject)}</span><h1>كيف تريد أن تلعب؟</h1><p>المادة لهذا الصف: <b>${esc(m.subject)}</b>. اختر نوع اللعب، وبعدها نطاق الوحدات والدروس ثم الوضع ثم البطل.</p></div><div class="choice-grid"><button class="choice-card social" data-action="ft:solo"><span class="card-icon">👤</span><strong>فردي</strong><span>مصارعة رومانية · مغامرة 3D · قتال · تدريب · مراجعة</span><i>اختيار ←</i></button><button class="choice-card history" data-action="ft:team"><span class="card-icon">👥</span><strong>جماعي (على نفس الجهاز)</strong><span>فرق 2 ضد 2 · 3 ضد 3 · المعركة الحرة · الزجاجة</span><i>اختيار ←</i></button><button class="choice-card history" data-action="ft:online"><span class="card-icon">🛜</span><strong>أونلاين مع الأصدقاء</strong><span>غرفة بالرابط — كل لاعب من جهازه</span><i>اختيار ←</i></button></div></main>`);}
 function renderSubjects(){content(`${backBar('اختيار المادة')}<main class="page-wrap"><div class="section-intro"><span class="kicker">الخطوة الأولى</span><h1>اختر مسارك التعليمي</h1><p>سنُظهر الصفوف والمحتوى المتاحين فقط، ويمكنك العودة في أي وقت.</p></div><div class="choice-grid"><button class="choice-card history" data-action="subject-history"><span class="card-icon">⌛</span><span class="card-kicker">المسار التاريخي</span><strong>التاريخ</strong><span>المرحلة الثانوية</span><i>استكشاف المسار ←</i></button><button class="choice-card social" data-action="subject-social"><span class="card-icon">⌖</span><span class="card-kicker">المسار الاجتماعي</span><strong>الدراسات الاجتماعية</strong><span>الابتدائي والإعدادي</span><i>استكشاف المسار ←</i></button></div></main>`);}
 function renderStages(){content(`${backBar('الدراسات الاجتماعية')}<main class="page-wrap"><div class="section-intro"><span class="kicker">اختيار المرحلة</span><h1>الدراسات الاجتماعية</h1><p>اختر المرحلة التعليمية للانتقال إلى صفوفها.</p></div><div class="choice-grid compact"><button class="choice-card social" data-action="stage-primary"><span class="card-icon">⌂</span><strong>المرحلة الابتدائية</strong><span>الصفوف الرابع إلى السادس</span><i>اختيار المرحلة ←</i></button><button class="choice-card history" data-action="stage-prep"><span class="card-icon">⚑</span><strong>المرحلة الإعدادية</strong><span>الصفوف الأول إلى الثالث</span><i>اختيار المرحلة ←</i></button></div></main>`);}
 function gradeCard(key,label,enabled=true,soon=''){const count=(V3.questions||[]).filter(q=>q.grade===classMap[key]?.sourceGrade).length;const active=enabled&&count>0;return `<button class="grade-card ${active?'':'disabled'}" ${active?`data-action="choose-${key}"`:''} ${active?'':'disabled'}><span class="grade-token">${active?'✦':'◌'}</span><strong>${esc(label)}</strong><span>${active?`${count.toLocaleString('ar-EG')} سؤال في البنك`:(soon||'غير مفعّل حاليًا')}</span><i>${active?'فتح الصف ←':'قريبًا'}</i></button>`;}
@@ -15380,7 +15380,7 @@ function renderArenaStyle(){
   <div class="button-row">${btn('متابعة إلى إعداد المباراة','arena-style-go','btn btn-gold btn-large')}${btn('الرجوع لأنماط اللعب','arena-style-back','btn btn-outline')}</div>
   </main>`);
 }
-function renderDashboard(){const qs=allForGrade();const student=app.profile?.studentName||'—';const lessonCount=getLessons().length;const attempts=app.profile?.progress?.attempts||0;content(`${backBar()}<main class="page-wrap"><div class="dash-hero"><div><span class="kicker">اختار وابدأ ⚔</span><h1>${esc(app.grade.grade)}</h1><p>${esc(app.grade.subject)} · ${esc(app.grade.stage)}</p></div><div class="dash-stat"><b>${qs.length.toLocaleString('ar-EG')}</b><span>سؤال في البنك</span></div></div>${app.notice?`<div class="notice">${esc(app.notice)}</div>`:''}<div class="student-strip"><span class="avatar">🛡️</span><div><small>التقدم محفوظ على هذا الجهاز</small><strong>${esc(app.grade.grade)}</strong></div><span class="strip-mini">${attempts.toLocaleString('ar-EG')} محاولة محفوظة</span></div>${qs.length?`<div class="feature-grid primary-play-grid"><button class="feature-card featured online-portal-card" data-v5="open-create" style="border-color:var(--v3-gold)"><span class="feature-icon">👑</span><strong>الأونلاين مع الأصدقاء</strong><small>أنشئ غرفة مباشرة بالرابط — الصف والدروس والحلبة وعدد اللاعبين تحت إرادتك، وكل لاعب من جهازه.</small><b>العب مع أصحابك ←</b></button><button class="feature-card featured" data-action="solo-hub"><span class="feature-icon">👤</span><strong>اللعب الفردي</strong><small>القتال الفردي، تحديات الزعماء، ساحة التدريب، الامتحان والمراجعة — كل أوضاع اللاعب الواحد في قسم مستقل.</small><b>فتح قسم الفردي ←</b></button><button class="feature-card featured" data-action="team-hub" style="border-color:var(--v3-gold)"><span class="feature-icon">👥</span><strong>اللعب الجماعي</strong><small>أونلاين بالرابط، فرق 2 ضد 2 و3 ضد 3، المعركة الحرة والزجاجة — كل أوضاع اللعب الجماعي في قسم مستقل.</small><b>فتح قسم الجماعي ←</b></button><button class="feature-card" data-action="solo"><span class="feature-icon">⚔</span><strong>ابدأ القتال الفردي</strong><small>اختر الوحدات والدروس، ثم الشخصية ومحرك القتال الأصلي.</small><b>اختيار الدروس ←</b></button><button class="feature-card" data-action="multi-setup"><span class="feature-icon">♟</span><strong>اللعب الجماعي</strong><small>الزجاجة والمواجهة الحرة 3–10، أو فرق المحرك الأصلية 1–3 لكل فريق.</small><b>اختيار الدروس ←</b></button></div><div class="tools-heading"><span>أدوات إضافية</span></div><div class="feature-grid tools-grid"><button class="feature-card" data-action="exam-setup"><span class="feature-icon">✎</span><strong>وضع الامتحان</strong><small>امتحان مباشر أو امتحان قتالي مستقل من النطاق المحدد.</small><b>إعداد الامتحان ←</b></button><button class="feature-card" data-action="practice"><span class="feature-icon">◉</span><strong>مراجعة الدروس</strong><small>${lessonCount} درسًا من بنك الصف الأصلي.</small><b>اختر درسًا ←</b></button><button class="feature-card" data-action="progress"><span class="feature-icon">▤</span><strong>التقدم والإنجازات</strong><small>النتائج والمحاولات السابقة لهذا الملف فقط.</small><b>عرض التقرير ←</b></button><button class="feature-card" data-action="svc-errors"><span class="feature-icon">❖</span><strong>أخطائي</strong><small>راجع أخطاءك مصنفة حسب الصف والمادة والدرس والنمط — مع الإجابة الصحيحة.</small><b>فتح أخطائي ←</b></button><button class="feature-card" data-action="settings"><span class="feature-icon">⚙</span><strong>الإعدادات</strong><small>تفضيلات الامتحان وخلط الأسئلة.</small><b>فتح الإعدادات ←</b></button></div>`:emptyBank()}<div class="dashboard-foot">الحفظ محلي على هذا الجهاز والمتصفح. لا توجد مزامنة سحابية.</div></main>`);}
+function renderDashboard(){const qs=allForGrade();const student=app.profile?.studentName||'—';const lessonCount=getLessons().length;const attempts=app.profile?.progress?.attempts||0;content(`${backBar()}<main class="page-wrap"><div class="dash-hero"><div><span class="kicker">اختار وابدأ ⚔</span><h1>${esc(app.grade.grade)}</h1><p>${esc(app.grade.subject)} · ${esc(app.grade.stage)}</p></div><div class="dash-stat"><b>${qs.length.toLocaleString('ar-EG')}</b><span>سؤال في البنك</span></div></div>${app.notice?`<div class="notice">${esc(app.notice)}</div>`:''}<div class="student-strip"><span class="avatar">🛡️</span><div><small>التقدم محفوظ على هذا الجهاز</small><strong>${esc(app.grade.grade)}</strong></div><span class="strip-mini">${attempts.toLocaleString('ar-EG')} محاولة محفوظة</span></div>${qs.length?`<div class="feature-grid primary-play-grid"><button class="feature-card featured online-portal-card" data-v5="open-create" style="border-color:var(--v3-gold)"><span class="feature-icon">👑</span><strong>الأونلاين مع الأصدقاء</strong><small>أنشئ غرفة مباشرة بالرابط — الصف والدروس والحلبة وعدد اللاعبين تحت إرادتك، وكل لاعب من جهازه.</small><b>العب مع أصحابك ←</b></button><button class="feature-card featured" data-action="solo-hub"><span class="feature-icon">👤</span><strong>اللعب الفردي</strong><small>المصارعة الرومانية، القتال الفردي، ساحة التدريب، الامتحان والمراجعة — كل أوضاع اللاعب الواحد في قسم مستقل.</small><b>فتح قسم الفردي ←</b></button><button class="feature-card featured" data-action="team-hub" style="border-color:var(--v3-gold)"><span class="feature-icon">👥</span><strong>اللعب الجماعي</strong><small>أونلاين بالرابط، فرق 2 ضد 2 و3 ضد 3، المعركة الحرة والزجاجة — كل أوضاع اللعب الجماعي في قسم مستقل.</small><b>فتح قسم الجماعي ←</b></button><button class="feature-card" data-action="solo"><span class="feature-icon">⚔</span><strong>ابدأ القتال الفردي</strong><small>اختر الوحدات والدروس، ثم الشخصية ومحرك القتال الأصلي.</small><b>اختيار الدروس ←</b></button><button class="feature-card" data-action="multi-setup"><span class="feature-icon">♟</span><strong>اللعب الجماعي</strong><small>الزجاجة والمواجهة الحرة 3–10، أو فرق المحرك الأصلية 1–3 لكل فريق.</small><b>اختيار الدروس ←</b></button></div><div class="tools-heading"><span>أدوات إضافية</span></div><div class="feature-grid tools-grid"><button class="feature-card" data-action="exam-setup"><span class="feature-icon">✎</span><strong>وضع الامتحان</strong><small>امتحان مباشر أو امتحان قتالي مستقل من النطاق المحدد.</small><b>إعداد الامتحان ←</b></button><button class="feature-card" data-action="practice"><span class="feature-icon">◉</span><strong>مراجعة الدروس</strong><small>${lessonCount} درسًا من بنك الصف الأصلي.</small><b>اختر درسًا ←</b></button><button class="feature-card" data-action="progress"><span class="feature-icon">▤</span><strong>التقدم والإنجازات</strong><small>النتائج والمحاولات السابقة لهذا الملف فقط.</small><b>عرض التقرير ←</b></button><button class="feature-card" data-action="svc-errors"><span class="feature-icon">❖</span><strong>أخطائي</strong><small>راجع أخطاءك مصنفة حسب الصف والمادة والدرس والنمط — مع الإجابة الصحيحة.</small><b>فتح أخطائي ←</b></button><button class="feature-card" data-action="settings"><span class="feature-icon">⚙</span><strong>الإعدادات</strong><small>تفضيلات الامتحان وخلط الأسئلة.</small><b>فتح الإعدادات ←</b></button></div>`:emptyBank()}<div class="dashboard-foot">الحفظ محلي على هذا الجهاز والمتصفح. لا توجد مزامنة سحابية.</div></main>`);}
 /* تمت إزالة شاشات ملف الطالب نهائيًا — التقدم والأخطاء تُحفظ محليًا حسب الصف دون اسم */
 function renderProfiles(){app.screen='dashboard';render();}
 function renderProfile(){app.screen='dashboard';render();}
@@ -15705,7 +15705,6 @@ window.__core={ensureGrade:__ensureGrade,applyChosen,chosenSet,V3,app,content,ba
     { id: 's5', n: 'سلسلة ٥', d: 'أجب ٥ أسئلة متتالية بصورة صحيحة.', ok: s => s.stats.bestStreak >= 5 },
     { id: 's10', n: 'سلسلة ١٠', d: 'أجب ١٠ أسئلة متتالية بصورة صحيحة.', ok: s => s.stats.bestStreak >= 10 },
     { id: 'lvl', n: 'إنهاء فصل', d: 'أنهِ فصلًا كاملًا بالفوز على زعيمه.', ok: s => s.stats.levelsCleared >= 1 },
-    { id: 'boss', n: 'قاهر الزعماء', d: 'اهزم زعيمًا في «تحديات الزعماء».', ok: s => s.stats.bossWins >= 1 },
     { id: 'modes3', n: 'جرّب ٣ أوضاع', d: 'العب ثلاثة أوضاع مختلفة على الأقل.', ok: s => Object.keys(s.stats.modes).length >= 3 },
     { id: 'abil', n: 'القدرة الأولى', d: 'استخدم قدرة بطلك مرة واحدة في اللعب الفردي أو الزعماء.', ok: s => s.stats.abilities >= 1 },
     { id: 'train', n: 'متدرب', d: 'أكمل جلسة في ساحة التدريب (هجوم واحد على الأقل).', ok: s => s.training.hits >= 1 },
@@ -15772,7 +15771,7 @@ window.__core={ensureGrade:__ensureGrade,applyChosen,chosenSet,V3,app,content,ba
         '<div class="ph3-lvl"><b>المستوى ' + li.level + '</b><span>' + esc(rankOf(li.level)) + '</span></div>' +
         '<div class="ph3-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + li.need + '" aria-valuenow="' + li.cur + '" aria-label="التقدم إلى المستوى التالي"><i style="width:' + pct + '%"></i></div>' +
         '<small>' + li.cur + ' / ' + li.need + ' خبرة إلى المستوى التالي — الإجمالي ' + d.xp + '</small>' +
-        '<p class="muted">الخبرة تأتي من إجابات اللعب الفردي وتحديات الزعماء وإنهاء الفصول والامتحانات فقط. الأوضاع الجماعية والتدريب لا تضيف خبرة حتى لا تختلط نتائج اللاعبين.</p></div>' +
+        '<p class="muted">الخبرة تأتي من إجابات اللعب الفردي وإنهاء الفصول والامتحانات فقط. الأوضاع الجماعية والتدريب لا تضيف خبرة حتى لا تختلط نتائج اللاعبين.</p></div>' +
         '<div class="panel"><h2>إحصائيات اللعب الفردي</h2><div class="progress-cards">' +
         '<div><b>' + s.matches + '</b><span>مباريات (فصول)</span></div><div><b>' + s.wins + '</b><span>فوز</span></div><div><b>' + s.losses + '</b><span>خسارة</span></div>' +
         '<div><b>' + (acc === null ? '—' : acc + '%') + '</b><span>الدقة</span></div><div><b>' + s.correct + '</b><span>صحيحة</span></div><div><b>' + s.wrong + '</b><span>خاطئة</span></div>' +
@@ -15970,7 +15969,6 @@ window.__core={ensureGrade:__ensureGrade,applyChosen,chosenSet,V3,app,content,ba
   /* ---------------- أوضاع اللعب ---------------- */
   const MODES = [
     { id: 'solo', ic: '⚔', n: 'اللعب الفردي', d: 'رحلة القتال الأصلية: جنود ثم زعيم في كل فصل، وكل إجابة صحيحة ضربة.', who: 'لاعب واحد', how: 'اختار بطلك وابدأ.', st: 'ready', act: 'solo' },
-    { id: 'boss', ic: '👑', n: 'تحديات الزعماء', d: 'واجه زعيمًا مباشرة بثلاث مراحل: درع المعرفة وهجمات أقوى كلما قلّت صحته.', who: 'لاعب واحد', how: 'اختار الزعيم والبطل وابدأ.', st: 'ready', act: 'hub-boss' },
     { id: 'teams2', ic: '✦', n: 'قتال الفرق 2 ضد 2', d: 'فريقان من لاعبين؛ صاحب الدور يختار خصمه بنفسه ويؤكد المواجهة.', who: '4 لاعبين', how: 'اختار الفريقين وابدأ.', st: 'ready', act: 'hub-teams2' },
     { id: 'teams3', ic: '✦', n: 'قتال الفرق 3 ضد 3', d: 'ثلاثة ضد ثلاثة في الحلبة نفسها؛ تناوب بين الأحياء وحرية اختيار الخصم.', who: '6 لاعبين', how: 'اختار الفريقين وابدأ.', st: 'ready', act: 'hub-teams3' },
     { id: 'free', ic: '⚔', n: 'المعركة الحرة', d: 'كل لاعب ضد الجميع: المهاجم يختار خصمه، والأخير الصامد أو الأعلى صحة يفوز.', who: '3–10 لاعبين على جهاز واحد (تناوب)', how: 'اختار اللاعبين والشخصيات.', st: 'ready', act: 'hub-free' },
@@ -16012,7 +16010,7 @@ window.__core={ensureGrade:__ensureGrade,applyChosen,chosenSet,V3,app,content,ba
   const heroOptions = sel => heroList().map(h => '<option value="' + esc(h.id) + '"' + (h.id === sel ? ' selected' : '') + '>' + esc(h.name) + (h.historic ? ' · تاريخي' : '') + '</option>').join('');
 
   /* ---------------- شاشات ---------------- */
-  const LANE_SOLO = ['hub-adv', 'solo', 'hub-boss', 'hub-duel', 'hub-train', 'practice'];
+  const LANE_SOLO = ['hub-duel', 'hub-adv', 'solo', 'hub-train', 'practice'];
   const LANE_TEAM = ['hub-teams2', 'hub-teams3', 'hub-free', 'hub-bottle'];
   function renderHub(group) {
     const c = C(), app = c.app; app.hubPreset = null;
@@ -16021,7 +16019,7 @@ window.__core={ensureGrade:__ensureGrade,applyChosen,chosenSet,V3,app,content,ba
     const laneName = isTeam ? 'اللعب الجماعي' : 'اللعب الفردي';
     const laneIntro = isTeam ? 'أوضاع تحتاج أكثر من لاعب على نفس الجهاز بالتناوب — بنطاق الدروس الذي تختاره أنت فقط.' : 'كل وضع يستخدم نطاق الدروس الذي تختاره أنت فقط — رحلتك أنت والبطل وأسئلة من اختيارك.';
     const laneActs = isTeam ? LANE_TEAM : LANE_SOLO;
-    const laneModes = MODES.filter(function (m) { return laneActs.indexOf(m.act) !== -1; });
+    const laneModes = MODES.filter(function (m) { return laneActs.indexOf(m.act) !== -1; }).sort(function (a, b) { return laneActs.indexOf(a.act) - laneActs.indexOf(b.act); });
     const switcher = '<div class="ph3-lane-switch" role="group" aria-label="تبديل قسم اللعب"><button class="btn btn-outline" data-action="solo-hub" style="' + (!isTeam ? 'border-color:var(--v3-gold);box-shadow:0 0 0 2px rgba(255,209,102,.35)' : '') + '">👤 اللعب الفردي</button><button class="btn btn-outline" data-action="team-hub" style="' + (isTeam ? 'border-color:var(--v3-gold);box-shadow:0 0 0 2px rgba(255,209,102,.35)' : '') + '">👥 اللعب الجماعي</button></div>';
     const onlineCard = false ? '<button class="ph3-card ph3-online-card" type="button" data-v5="open-create"><span class="ph3-ic" aria-hidden="true">🛜</span><b>أونلاين مع الأصدقاء</b><span class="ph3-chip ph3-ready">جاهز</span><small>غرفة مباشرة بالرابط — الصف والدروس والحلبة وعدد اللاعبين تحت إرادتك، وكل لاعب من جهازه.</small><em>أنشئ غرفتك وشارك الكود — أنت تحدد كل التفاصيل</em></button>' : '';
     c.content(c.backBar(laneName) + '<main class="page-wrap"><div class="section-intro"><span class="kicker">' + esc(app.grade.grade) + ' · ' + esc(app.grade.subject || '') + '</span><h1>' + laneName + '</h1><p>' + esc(laneIntro) + '</p></div>' + switcher +
@@ -25583,7 +25581,7 @@ body.ph4-on{overflow:hidden}
  <div class="ph4-top">
   <div class="ph4-card ph4-hp"><b id="ph4hn">البطل</b><div class="ph4-bar"><i id="ph4hb"></i></div><small id="ph4st"></small></div>
   <div class="ph4-card ph4-obj" id="ph4obj"></div>
-  <div class="ph4-btns"><button class="ph4-b" id="ph4cam" title="الكاميرا (C)">📷</button><button class="ph4-b" id="ph4lock" title="تثبيت الهدف (T)">🎯</button><button class="ph4-b" id="ph4snd" title="الصوت (M)">🔊</button><button class="ph4-b" id="ph4ex" title="خروج (Esc)">✖</button><button class="ph4-b" id="ph4smooth" title="وضع السلاسة">🚀</button></div>
+  <div class="ph4-btns"><button class="ph4-b" id="ph4pause" title="إيقاف مؤقت (P)">⏸</button><button class="ph4-b" id="ph4cfg" title="الإعدادات">⚙️</button><button class="ph4-b" id="ph4cam" title="الكاميرا (C)">📷</button><button class="ph4-b" id="ph4lock" title="تثبيت الهدف (T)">🎯</button><button class="ph4-b" id="ph4snd" title="الصوت (M)" style="display:none">🔊</button><button class="ph4-b" id="ph4ex" title="خروج (Esc)">✖</button></div>
  </div>
  <div id="ph4q"><div class="ph4-card"><div class="ph4-tm" id="ph4tm"><i></i></div><h3 id="ph4qt"></h3><div class="ph4-opts" id="ph4qo"></div><div class="ph4-ex" id="ph4qx"></div></div></div>
  <div id="ph4cap"></div>
@@ -25631,7 +25629,7 @@ body.ph4-on{overflow:hidden}
       if (map.id === 'stadium') { PH4._buildCrowd(S, S.mapObj, tier <= 0 ? 700 : (tier >= 2 ? 2600 : 1500)); PH4._buildMatch(S); }
       await buildStory(S); try { buildCover(S); } catch (e) { console.warn('cover', e); } PH4._optimize(S); PH4.gfx && PH4.gfx.setup(S);
     } catch (e) { console.warn('PH4 start failed', e); S.root.querySelector('#ph4cap').textContent = 'تعذر تشغيل وضع 3D على هذا الجهاز: ' + (e && e.message || e); S.state = 'failed'; setTimeout(() => PH4.stop(), 3500); return S; }
-    window.PHX && PHX.load(); setCap(100, 'جاهز!'); bind(S); bindMode(S); resize(S); S.state = S.duelOn ? 'play' : 'intro'; S.introT = 0; if (S.duelOn) setTimeout(() => { try { S.state === 'play' && heroVoice(S, 'roar', 1); } catch (e) { } }, 500); setTimeout(() => { try { _capEl.classList.remove('on'); } catch (e) { } }, 260); updateHudStatic(S);
+    window.PHX && PHX.load(); setCap(100, 'جاهز!'); bind(S);  resize(S); S.state = S.duelOn ? 'play' : 'intro'; S.introT = 0; if (S.duelOn) setTimeout(() => { try { S.state === 'play' && heroVoice(S, 'roar', 1); } catch (e) { } }, 500); setTimeout(() => { try { _capEl.classList.remove('on'); } catch (e) { } }, 260); updateHudStatic(S);
     try { if (!S.duelOn && /^(salah|qutuz|baybars|mehmed|osman|alparslan|tariq|tashfin)$/.test(opts.hero || '') && opts.entrance !== false && window.WFX && WFX.horse3dPrewarm) { WFX.horse3dPrewarm(); S._entWait = performance.now(); S.state = 'entrWait'; } } catch (e) { }
     if (S.duelOn) {
       const H = S.hero, e = S.enemies[0];
@@ -25748,7 +25746,7 @@ body.ph4-on{overflow:hidden}
     on(cv, 'pointermove', ev => { if (ev.pointerId === S.look.id) S.lookT = S.t; if (ev.pointerId !== S.look.id) return; const dx = ev.clientX - S.look.x, dy = ev.clientY - S.look.y; S.look.x = ev.clientX; S.look.y = ev.clientY; const k = ev.pointerType === 'touch' ? .006 : .0045; S.cam.yaw -= dx * k; S.cam.pitch = clamp(S.cam.pitch - dy * k, -1.1, .9); });
     const up = ev => { if (ev.pointerId === S.look.id) S.look.id = null; }; on(cv, 'pointerup', up); on(cv, 'pointercancel', up);
     on(cv, 'wheel', ev => { S.cam.dist = clamp(S.cam.dist * (ev.deltaY > 0 ? 1.08 : .92), .6, 2.2); ev.preventDefault(); }, { passive: false });
-    $('#ph4cam', root).onclick = () => cycleCam(S); $('#ph4lock', root).onclick = () => toggleLock(S);
+    $('#ph4pause', root).onclick = () => openMenu(S, 'pause'); $('#ph4cfg', root).onclick = () => openMenu(S, 'settings'); $('#ph4cam', root).onclick = () => cycleCam(S); $('#ph4lock', root).onclick = () => toggleLock(S);
     /* قرصة بإصبعين للتقريب/التبعيد + نقرة مزدوجة للتثبيت */
     S.ptrs = new Map(); on(cv, 'pointerdown', ev => { S.ptrs.set(ev.pointerId, [ev.clientX, ev.clientY]); if (S.ptrs.size === 2) { const a = [...S.ptrs.values()]; S.pinch0 = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); S.dist0 = S.cam.dist; } const now = performance.now(); if (now - (S.lastTap || 0) < 280 && ev.pointerType === 'touch') toggleLock(S); S.lastTap = now; });
     on(cv, 'pointermove', ev => { if (!S.ptrs.has(ev.pointerId)) return; S.ptrs.set(ev.pointerId, [ev.clientX, ev.clientY]); if (S.ptrs.size === 2 && S.pinch0) { const a = [...S.ptrs.values()]; const d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); S.cam.dist = clamp(S.dist0 * (S.pinch0 / Math.max(10, d)), .6, 2.2); } });
@@ -25783,16 +25781,63 @@ body.ph4-on{overflow:hidden}
   /* وضع السلاسة (اختياري، مقفول افتراضيًا): دقة رسم أقل سِنّة مقابل فريمات أعلى */
   /* ---------- وضع ٦٠ فريم ---------- */
   const LITE_PR = 1.25;
-  function liteOn(tier) { let hq = false; try { hq = localStorage.getItem('bm-hq') === '1'; } catch (e) { } const touch = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches); return !hq && (touch || tier <= 0); }
+  function liteOn(tier) { let v = null; try { v = localStorage.getItem('bm-hq'); } catch (e) { } if (v === '1') return false; if (v === '0') return true; const touch = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches); return touch || tier <= 0; }
   /* موعد الفريم الجاي: على شاشة ٩٠ هرتز المقارنة القديمة بآخر فريم كانت بتنزّل السقف لـ٤٥ */
   function frameDue(S, now) { const step = S._minDt > 20 ? 33.33 : 16.667; if (S.nextT != null && now < S.nextT - 3) return false; S.nextT = Math.max((S.nextT == null ? now : S.nextT) + step, now + step - 12); return true; }
-  function bindMode(S) {
-    const b = S.root.querySelector('#ph4smooth'); if (!b) return; const show = () => { let hq = false; try { hq = localStorage.getItem('bm-hq') === '1'; } catch (e) { } b.style.outline = hq ? '' : '2px solid #5cff8a'; b.title = hq ? 'جرافيك عالي' : 'وضع ٦٠ فريم'; return hq; };
-    show(); b.onclick = () => { const hq = !show(); try { localStorage.setItem('bm-hq', hq ? '1' : '0'); } catch (e) { } show(); flashMsg(S, hq ? '✨ جرافيك عالي — يتطبق من المعركة الجاية' : '🚀 وضع ٦٠ فريم — يتطبق من المعركة الجاية'); };
+  /* ---------------- قايمة الإيقاف المؤقت والإعدادات ---------------- */
+  const hqOn = S => { let v = null; try { v = localStorage.getItem('bm-hq'); } catch (e) { } return v == null ? !S.lite : v === '1'; };
+  function openMenu(S, page) {
+    if (S.state === 'end' || S.state === 'failed' || S.root.querySelector('#ph4tip')) return;
+    let d = S.root.querySelector('#ph4menu');
+    if (!d) {
+      try { endGuard(S); } catch (e) { } for (const k in S.keys) S.keys[k] = 0;
+      d = document.createElement('div'); d.id = 'ph4menu'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+      d.style.cssText = 'position:absolute;inset:0;z-index:60;display:flex;padding:14px;overflow:auto;background:rgba(4,8,18,.78);direction:rtl;pointer-events:auto';
+      ['pointerdown', 'pointerup', 'touchstart', 'click'].forEach(t => d.addEventListener(t, ev => ev.stopPropagation()));
+      S.paused = true; S.root.appendChild(d); if (AU.on) PH4._auCrowd('off');
+    }
+    drawMenu(S, d, page);
+  }
+  function closeMenu(S) {
+    const d = S.root.querySelector('#ph4menu'); if (!d) return; d.remove(); S.paused = false;
+    if (AU.on) PH4._auCrowd(S.crowd && S.crowd.mode === 'panic' ? 'quiet' : 'cheer');
+  }
+  function drawMenu(S, d, page) {
+    const btn = (id, label, on, bg) => '<button type="button" data-m="' + id + '" aria-pressed="' + !!on + '" style="flex:1;min-width:0;min-height:50px;margin:4px;border-radius:14px;border:2px solid ' + (on ? '#ffd166' : 'rgba(160,190,255,.35)') + ';background:' + (bg || (on ? '#5a4410' : '#0e1428')) + ';color:' + (bg === '#3ee08f' ? '#06210f' : '#fff') + ';font:inherit;font-weight:800;font-size:15px;cursor:pointer">' + label + '</button>';
+    const row = h => '<div style="display:flex">' + h + '</div>';
+    const head = t => '<div style="color:#ffd166;font-weight:900;margin:10px 4px 2px">' + t + '</div>';
+    let body;
+    if (page === 'settings') {
+      const hq = hqOn(S), changed = hq === !!S.lite;   /* lite = وضع السلاسة شغال في النزال الحالي */
+      const vol = (id, label) => { const el = document.getElementById(id); return el ? '<label style="display:flex;gap:8px;align-items:center;margin:8px 4px"><span style="min-width:96px">' + label + '</span><input type="range" min="0" max="100" value="' + el.value + '" data-vol="' + id + '" style="flex:1;min-width:0"></label>' : ''; };
+      body = '<h3 style="margin:0;text-align:center;color:#ffd166">⚙️ الإعدادات</h3>' +
+        head('الجرافيكس') + row(btn('lite', '⚡ سلاسة (٦٠ فريم)', !hq) + btn('hq', '✨ جرافيك عالي', hq)) +
+        (changed ? row(btn('apply', 'طبّق دلوقتي (النزال هيبدأ من الأول)', false, '#3b4f9a')) : '') +
+        head('الصوت') + row(btn('snd', AU.on ? '🔊 الصوت شغال' : '🔇 الصوت مقفول', AU.on)) + vol('baEffectsVol', 'المؤثرات') + vol('baDialogueVol', 'أصوات الأبطال') +
+        head('الكاميرا') + row([['shoulder', 'من الكتف'], ['first', 'عين البطل'], ['third', 'من بعيد']].map(c => btn('cam:' + c[0], c[1], S.cam.mode === c[0])).join('')) +
+        row(btn('back', 'رجوع', false) + btn('resume', '▶ كمّل اللعب', false, '#3ee08f'));
+    } else {
+      body = '<h3 style="margin:0 0 8px;text-align:center;color:#ffd166">⏸ اللعبة متوقفة</h3>' +
+        row(btn('resume', '▶ كمّل اللعب', false, '#3ee08f')) + row(btn('settings', '⚙️ الإعدادات', false)) + row(btn('restart', '🔁 ابدأ من الأول', false)) + row(btn('exit', '✖ خروج', false));
+    }
+    d.innerHTML = '<div style="margin:auto;width:100%;max-width:380px;background:#16213f;color:#fff;border:2px solid #ffd166;border-radius:18px;padding:12px;font-size:15px">' + body + '</div>';
+    d.querySelectorAll('[data-vol]').forEach(inp => inp.oninput = () => { const el = document.getElementById(inp.dataset.vol); if (el) { el.value = inp.value; el.dispatchEvent(new Event('input')); } });
+    d.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+      const m = b.dataset.m;
+      if (m === 'resume') return closeMenu(S);
+      if (m === 'settings') return drawMenu(S, d, 'settings');
+      if (m === 'back') return drawMenu(S, d, 'pause');
+      if (m === 'exit') return confirmExit(S);
+      if (m === 'restart' || m === 'apply') { const o = S.opts; PH4.stop(true); PH4.start(o); return; }
+      if (m === 'lite' || m === 'hq') { try { localStorage.setItem('bm-hq', m === 'hq' ? '1' : '0'); } catch (e) { } }
+      else if (m === 'snd') { toggleSound(S); if (AU.on) PH4._auCrowd('off'); }
+      else if (m.indexOf('cam:') === 0) S.cam.mode = m.slice(4);
+      drawMenu(S, d, 'settings');
+    });
   }
   function resize(S) { const w = S.root.clientWidth || innerWidth, h = S.root.clientHeight || innerHeight; S._vw = w; S._vh = h; S.renderer.setSize(w, h, false); S.camera.aspect = w / h; S.camera.fov = w / h < 1 ? 74 : 62; S.camera.updateProjectionMatrix(); }
   function keyPress(S, c) {
-    if (c === 'KeyB') { PH4.debug = !PH4.debug; flashMsg(S, PH4.debug ? 'Debug: مناطق الإصابة ظاهرة' : 'Debug: مخفي'); } else if (c === 'KeyC') cycleCam(S); else if (c === 'KeyT') toggleLock(S); else if (c === 'KeyM') toggleSound(S); else if (c === 'KeyF') heroAbility(S); else if (c === 'Escape') confirmExit(S);
+    if (c === 'KeyB') { PH4.debug = !PH4.debug; flashMsg(S, PH4.debug ? 'Debug: مناطق الإصابة ظاهرة' : 'Debug: مخفي'); } else if (c === 'KeyC') cycleCam(S); else if (c === 'KeyT') toggleLock(S); else if (c === 'KeyM') toggleSound(S); else if (c === 'KeyF') heroAbility(S); else if (c === 'Escape' || c === 'KeyP') { if (S.root.querySelector('#ph4menu')) closeMenu(S); else openMenu(S, 'pause'); }
     else if (c === 'KeyJ') heroStrike(S, 'punch'); else if (c === 'KeyK') heroStrike(S, 'kick'); else if (c === 'KeyU') heroStrike(S, 'heavy'); else if (c === 'KeyL') heroDodge(S); else if (c === 'KeyV') startGuard(S); else if (c === 'KeyQ') useSkill(S, 's2'); else if (c === 'KeyG') useSkill(S, 's3'); else if (c === 'KeyE') heroAbilityKit(S, 'mid'); else if (c === 'KeyR') heroAbilityKit(S, 'ult');
     else if (/^Digit[1-4]$/.test(c)) PH4.answer(+c.slice(5) - 1); else if (c === 'Enter' && (S.state === 'intro' || S.state === 'entr')) skipIntro(S);
   }
@@ -25803,7 +25848,7 @@ body.ph4-on{overflow:hidden}
   function cycleCam(S) { const order = ['shoulder', 'first', 'third']; S.cam.mode = order[(order.indexOf(S.cam.mode) + 1) % 3]; flashMsg(S, { shoulder: 'منظور الكتف', first: 'منظور الشخص الأول', third: 'منظور الشخص الثالث' }[S.cam.mode]); }
   function toggleSound(S) { AU.on = !AU.on; try { localStorage.setItem('ph4_mute', AU.on ? '0' : '1'); } catch (e) { } $('#ph4snd', S.root).textContent = AU.on ? '🔊' : '🔇'; if (AU.on) { PH4._auInit(); PH4._auCrowd(S.crowd && S.crowd.mode === 'panic' ? 'quiet' : 'cheer'); } else PH4._auCrowd('off'); }
   function flashMsg(S, t) { const c = $('#ph4cap', S.root); c.textContent = t; c.classList.add('on'); clearTimeout(S.capTimer); S.capTimer = setTimeout(() => c.classList.remove('on'), 1600); }
-  function confirmExit(S) { if (S.state === 'end') return; S.paused = true; if (confirm('الخروج من المغامرة؟ لن يُحفظ تقدّم هذه الجولة.')) { PH4.stop(); } else S.paused = false; }
+  function confirmExit(S) { if (S.state === 'end') return; S.paused = true; if (confirm('الخروج من المغامرة؟ لن يُحفظ تقدّم هذه الجولة.')) { PH4.stop(); } else S.paused = !!S.root.querySelector('#ph4menu'); }
 
   /* ---------------- ابدأ/تخطَّ المقدمة ---------------- */
   const INTRO = 15;
