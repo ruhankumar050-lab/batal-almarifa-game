@@ -243,7 +243,7 @@
     const b = S.root.querySelector('#ph4smooth'); if (!b) return; const show = () => { let hq = false; try { hq = localStorage.getItem('bm-hq') === '1'; } catch (e) { } b.style.outline = hq ? '' : '2px solid #5cff8a'; b.title = hq ? 'جرافيك عالي' : 'وضع ٦٠ فريم'; return hq; };
     show(); b.onclick = () => { const hq = !show(); try { localStorage.setItem('bm-hq', hq ? '1' : '0'); } catch (e) { } show(); flashMsg(S, hq ? '✨ جرافيك عالي — يتطبق من المعركة الجاية' : '🚀 وضع ٦٠ فريم — يتطبق من المعركة الجاية'); };
   }
-  function resize(S) { const w = S.root.clientWidth || innerWidth, h = S.root.clientHeight || innerHeight; S.renderer.setSize(w, h, false); S.camera.aspect = w / h; S.camera.fov = w / h < 1 ? 74 : 62; S.camera.updateProjectionMatrix(); }
+  function resize(S) { const w = S.root.clientWidth || innerWidth, h = S.root.clientHeight || innerHeight; S._vw = w; S._vh = h; S.renderer.setSize(w, h, false); S.camera.aspect = w / h; S.camera.fov = w / h < 1 ? 74 : 62; S.camera.updateProjectionMatrix(); }
   function keyPress(S, c) {
     if (c === 'KeyB') { PH4.debug = !PH4.debug; flashMsg(S, PH4.debug ? 'Debug: مناطق الإصابة ظاهرة' : 'Debug: مخفي'); } else if (c === 'KeyC') cycleCam(S); else if (c === 'KeyT') toggleLock(S); else if (c === 'KeyM') toggleSound(S); else if (c === 'KeyF') heroAbility(S); else if (c === 'Escape') confirmExit(S);
     else if (c === 'KeyJ') heroStrike(S, 'punch'); else if (c === 'KeyK') heroStrike(S, 'kick'); else if (c === 'KeyU') heroStrike(S, 'heavy'); else if (c === 'KeyL') heroDodge(S); else if (c === 'KeyV') startGuard(S); else if (c === 'KeyQ') useSkill(S, 's2'); else if (c === 'KeyG') useSkill(S, 's3'); else if (c === 'KeyE') heroAbilityKit(S, 'mid'); else if (c === 'KeyR') heroAbilityKit(S, 'ult');
@@ -903,7 +903,7 @@ bool _bvhIntersectFirstHit(
     if (S.duelOn) {   /* نزال: السؤال إجباري فقط لما الطاقة تخلص فعلًا — غير قابل للتخطي */
       if (S.hero && S.hero.hp > 0 && !S.ended && S.state === 'play' && !S.Q && !S.res && S.hero.en <= 0) { startQuestion(S, nearestEnemy(S, 80, false), true); updateHudLive(S); return; }
     } else if (S._autoQ && S.t >= S._autoQ && !S.res && S.hero.en < 10) { S._autoQ = 0; S._autoQLast = S.t; startQuestion(S, null, true); updateHudLive(S); return; }
-    updateHero(S, wdt); updateEnemies(S, wdt); updateBolts(S, wdt); if (!window.__NOOPT) enemyLOD(S); updateEncounter(S, dt); updateHudLive(S);
+    updateHero(S, wdt); updateEnemies(S, wdt); updateBolts(S, wdt); if (!window.__NOOPT) enemyLOD(S); updateEncounter(S, dt); hudTick(S);
     updatePending(S, wdt); try { PH4._skDrive(S, wdt); PH4._skUpdate(S, wdt); } catch (e) { console.warn('skills', e); } try { updateDebug(S); } catch (e) { }
     if (H.strikeT != null && H.strikeT >= 0) {
       /* استعداد قصير (anticipation) ثم تنفيذ، مع إبقاء وضعية النهاية لحظة (follow-through) */
@@ -2245,7 +2245,7 @@ ${weak.length ? '<p>دروس تحتاج مراجعة: ' + weak.map(([k, v]) => e
     }
     if (!t || S.state !== 'play' || S.res || S.Q) { el.style.display = 'none'; return; }   /* ما يغطيش شاشة النتيجة أو السؤال */
     const p = new V3(t.pos.x, t.pos.y + (t.cfgH || 1.8) + .5, t.pos.z).project(S.camera);
-    const w = S.root.clientWidth || innerWidth, h = S.root.clientHeight || innerHeight;
+    const w = S._vw || innerWidth, h = S._vh || innerHeight;   /* من غير قراءة تخطيط الصفحة كل فريم */
     if (p.z > 1 || p.z < -1 || p.x < -1.3 || p.x > 1.3) { el.style.display = 'none'; return; }
     el.style.display = 'block';
     el.style.left = ((p.x * .5 + .5) * w).toFixed(0) + 'px';
@@ -2256,6 +2256,8 @@ ${weak.length ? '<p>دروس تحتاج مراجعة: ' + weak.map(([k, v]) => e
     sm.textContent = t.downT > 0 ? 'ساقط' : ((t.D && t.D.name) || 'الهدف');
     bar.style.width = clamp(hp / mx * 100, 0, 100) + '%';
   }
+  /* اللوحة (أرقام وأزرار) بتتحدّث ١٠ مرات في الثانية بدل كل فريم؛ شريط الخصم بس هو اللي بيتحرك كل فريم. الضربة نفسها بتحدّث اللوحة فورًا */
+  function hudTick(S) { if (S.t < (S._hudT || 0) && !!S.Q === S._hudQ) { updateFoeHp(S); return; } S._hudT = S.t + .1; S._hudQ = !!S.Q; updateHudLive(S); }
   function updateHudLive(S) { const H = S.hero; if (!H) return;
     updateFoeHp(S);
     { const enp = $('#ph4energy', S.root); if (enp) { enp.classList.toggle('compact', S.state === 'play' && !S.Q); enp.classList.toggle('low', H.en < 30); }
