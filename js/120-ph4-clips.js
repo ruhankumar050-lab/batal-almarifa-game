@@ -526,7 +526,7 @@
       A.p.leg1 = l1; A.p.leg2 = l2; A.legL = l1 + l2; }
     tilt.updateMatrixWorld(true);
     try { if (cfg.sword) giveSword(A); } catch (e) { console.warn('sword', e); }
-    try { if (key === 'mehmed') buildLowerBody(A); } catch (e) { console.warn('lower', e); }
+    try { if (key === 'mehmed') fixRobe(A); } catch (e) { console.warn('robe', e); }
     A.shadow = blobShadow(Math.max(0.55, cfg.h * 0.32)); A.holder.add(A.shadow); A.shadow.position.y = 0.03;
     return A;
   }
@@ -544,68 +544,66 @@
     g.quaternion.setFromUnitVectors(new V3(0, 1, 0), up); g.scale.setScalar(k); g.position.copy(dir.applyQuaternion(hq.invert())).multiplyScalar(.06 * k); g.traverse(o => { o.frustumCulled = false; }); hand.add(g);
   }
 
-  /* ===== محمد الفاتح: إعادة بناء النص التحتاني — حوض وفخذ وركبة مفصلية وساق وكاحل وقدم =====
-     الموديل الأصلي ثوبه طويل بيغطي الرجلين تمامًا، فمكانش فيه ركبة تبان. هنا بنقصّر الثوب عند نص الفخذ،
-     وبنبني أطراف تحتية إجرائية مربوطة بعظام الهيكل (thigh/calf/foot) فتنثني الركبة مع الـIK.
-     النص العلوي (الجسم/الذراعين/السلاح) ما اتلمسش. */
-  function buildLowerBody(A) {
-    const B = A.B; if (!B || !B.L || !B.R || !B.pelvis) return;
-    const T = window.THREE, sc = A.scene;
-    A.holder.updateMatrixWorld(true); sc.updateMatrixWorld(true);
-    const wpos = b => new V3().setFromMatrixPosition(b.matrixWorld);
-    let mesh = null; sc.traverse(n => { if (!mesh && n.isSkinnedMesh && n.geometry && n.geometry.attributes.position) mesh = n; });
+  /* ===== محمد الفاتح: العباية الأصلية كاملة لحد الكعب =====
+     الشكل (الراس والعمامة والعباية) ما بيتلمسش نهائيًا؛ اللي بيتعدّل ربط الرؤوس بالعضم بس:
+     ١) ديل العباية بيمشي مع الحوض ومعاه جزء بسيط من الفخذين، فما يتقطعش ولا يتمط مع الجري والركل.
+     ٢) أطراف العباية البعيدة عن الدراع بتمشي مع الصدر، فما تتشدّش مع اللكمة. */
+  function fixRobe(A) {
+    const B = A.B; let mesh = null;
+    A.holder.updateMatrixWorld(true);
+    A.scene.traverse(n => { if (n.isSkinnedMesh && (!mesh || n.geometry.attributes.position.count > mesh.geometry.attributes.position.count)) mesh = n; });
     if (!mesh) return;
-    const toL = b => mesh.worldToLocal(wpos(b).clone());
-    const hipL = toL(B.L.thigh), kneeL = toL(B.L.calf), ankL = toL(B.L.foot);
-    const hipR = toL(B.R.thigh), kneeR = toL(B.R.calf), ankR = toL(B.R.foot);
-    const legL = hipL.distanceTo(kneeL) + kneeL.distanceTo(ankL);
-    const dseg = (p, a, b) => { const ab = b.clone().sub(a), t = clamp(p.clone().sub(a).dot(ab) / (ab.lengthSq() || 1), 0, 1); return p.distanceTo(a.clone().addScaledVector(ab, t)); };
-    const yCut = Math.min(hipL.y, hipR.y) - legL * .30;
-    const rLeg = legL * .17;
-    const pos = mesh.geometry.attributes.position, p = new V3();
-    for (let i = 0; i < pos.count; i++) {
-      p.fromBufferAttribute(pos, i);
-      if (p.y >= yCut) continue;
-      const dl = dseg(p, hipL, ankL), dr = dseg(p, hipR, ankR);
-      if (Math.min(dl, dr) < rLeg) {
-        const a0 = dl < dr ? hipL : hipR, b0 = dl < dr ? ankL : ankR;
-        const ab = b0.clone().sub(a0), t = clamp(p.clone().sub(a0).dot(ab) / (ab.lengthSq() || 1), 0, 1);
-        const c = a0.clone().addScaledVector(ab, t);
-        p.set(c.x + (p.x - c.x) * .30, c.y + (p.y - c.y) * .30, c.z + (p.z - c.z) * .30);
-      } else {
-        p.set(p.x * .76, yCut + (p.y - yCut) * .12, p.z * .76);
+    const bones = mesh.skeleton.bones, ix = b => bones.indexOf(b);
+    const wpos = b => new V3().setFromMatrixPosition(b.matrixWorld);
+    const pelvis = ix(B.pelvis), thL = ix(B.L.thigh), thR = ix(B.R.thigh), chest = ix(B.spine[B.spine.length - 1]);
+    if (pelvis < 0 || thL < 0 || thR < 0 || chest < 0) return;
+    const legSet = new Set([pelvis]), armSet = new Set(), segs = [];
+    for (const sd of ['L', 'R']) { const o = B[sd]; [o.thigh, o.calf, o.foot, o.toe].forEach(b => b && legSet.add(ix(b))); [o.up, o.fore, o.hand].forEach(b => armSet.add(ix(b)));
+      segs.push([wpos(o.up), wpos(o.fore)], [wpos(o.fore), wpos(o.hand)], [wpos(o.hand), wpos(o.hand).multiplyScalar(2).sub(wpos(o.fore))]); }
+    const U = A.cfg.h / 1.8, hip = wpos(B.L.thigh).add(wpos(B.R.thigh)).multiplyScalar(.5), foot = Math.min(wpos(B.L.foot).y, wpos(B.R.foot).y);
+    const lx = wpos(B.L.thigh).x - hip.x;   /* اتجاه الشمال وعرض الحوض */
+    const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    const geo = mesh.geometry, SI = geo.attributes.skinIndex, SW = geo.attributes.skinWeight, n = geo.attributes.position.count;
+    const NI = new Uint16Array(n * 4), NW = new Float32Array(n * 4), v = new V3(), q = new V3(), ab = new V3();
+    const kind = new Uint8Array(n), foreSet = new Set(), bodySet = new Set([pelvis, thL, thR]);
+    for (const sd of ['L', 'R']) [B[sd].fore, B[sd].hand].forEach(b => foreSet.add(ix(b)));
+    B.spine.slice(0, -1).forEach(b => bodySet.add(ix(b)));
+    const get = (attr, i, k) => k === 0 ? attr.getX(i) : k === 1 ? attr.getY(i) : k === 2 ? attr.getZ(i) : attr.getW(i);
+    for (let i = 0; i < n; i++) {
+      mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld);
+      const w = new Map(); let legW = 0, armW = 0;
+      for (let k = 0; k < 4; k++) { const b = get(SI, i, k), x = get(SW, i, k); if (x <= 0) continue; if (legSet.has(b)) legW += x; else { if (armSet.has(b)) armW += x; w.set(b, (w.get(b) || 0) + x); } }
+      const add = (b, x) => { if (x > 0) w.set(b, (w.get(b) || 0) + x); };
+      /* الأطراف المتدلية: كل ما تبعد عن عضم الدراع كل ما تمشي مع الصدر */
+      if (armW > 0) {
+        let d = 1e9; for (const [a, b] of segs) { ab.copy(b).sub(a); const t = clamp(q.copy(v).sub(a).dot(ab) / (ab.lengthSq() || 1), 0, 1); d = Math.min(d, q.copy(a).addScaledVector(ab, t).distanceTo(v)); }
+        const off = sm(.075 * U, .13 * U, d);
+        if (off > 0) { for (const b of armSet) if (w.has(b)) w.set(b, w.get(b) * (1 - off)); add(v.y > hip.y ? chest : pelvis, armW * off); }
       }
-      pos.setXYZ(i, p.x, p.y, p.z);
+      /* ديل العباية */
+      if (v.y > hip.y + .05 * U) add(pelvis, legW);
+      else {
+        const down = sm(0, 1, (hip.y - v.y) / ((hip.y - foot) * .8)), k = .55 * down, side = sm(-1, 1, (v.x - hip.x) / (lx || .1));
+        add(pelvis, legW * (1 - k)); add(thL, legW * k * side); add(thR, legW * k * (1 - side));
+      }
+      /* الموديل متشكّل وإيديه ورا ضهره، فحتة من العباية واخدة وزن الإيد: كل رأس يا دراع يا جسم، مش الاتنين */
+      let aw = 0, bw = 0; for (const [b, x] of w) { if (foreSet.has(b)) aw += x; else if (bodySet.has(b)) bw += x; }
+      if (aw > .02 && bw > .02) {
+        let d = 1e9; for (let j = 0; j < segs.length; j++) { if (j % 3 === 0) continue; const [a, b] = segs[j]; ab.copy(b).sub(a); const t = clamp(q.copy(v).sub(a).dot(ab) / (ab.lengthSq() || 1), 0, 1); d = Math.min(d, q.copy(a).addScaledVector(ab, t).distanceTo(v)); }
+        const drop = d < .055 * U ? bodySet : foreSet; for (const b of drop) w.delete(b);
+        if (drop === bodySet) bw = 0; else aw = 0;
+      }
+      let tw = 0; for (const x of w.values()) tw += x;
+      kind[i] = aw > .5 * tw ? 1 : bw > .5 * tw ? 2 : 0;
+      const top = [...w].sort((a, b) => b[1] - a[1]).slice(0, 4), sum = top.reduce((a, b) => a + b[1], 0) || 1;
+      top.forEach((e, k) => { NI[i * 4 + k] = e[0]; NW[i * 4 + k] = e[1] / sum; });
     }
-    pos.needsUpdate = true; try { mesh.geometry.deleteAttribute('normal'); mesh.geometry.computeVertexNormals(); } catch (e) { }   /* النورمالز المضغوطة (Int8) بتفيض وتطلع سودا */
-    const lw = wpos(B.L.thigh).distanceTo(wpos(B.L.calf)) + wpos(B.L.calf).distanceTo(wpos(B.L.foot));
-    const rT = lw * .088, rS = lw * .074, rK = rT * .96;   /* الفخذ والساق بنفس السماكة تقريبًا، والركبة مفصل طبيعي مش كورة بارزة */
-    const matSkin = new T.MeshStandardMaterial({ color: '#2a2e38', roughness: .88, metalness: .04 });
-    const matBoot = new T.MeshStandardMaterial({ color: '#3b2a1d', roughness: .78, metalness: .06 });
-    const parts = [];
-    const seg = (parent, a, b, r1, r2, m, segs) => {
-      const A0 = wpos(a), B0 = wpos(b), L = A0.distanceTo(B0); if (L < 1e-4) return null;
-      const me = new T.Mesh(new T.CylinderGeometry(r1, r2, L, segs || 12), m);
-      me.position.copy(A0).add(B0).multiplyScalar(.5);
-      me.quaternion.setFromUnitVectors(new V3(0, 1, 0), B0.clone().sub(A0).normalize());
-      me.frustumCulled = false; parent.attach(me); parts.push(me); return me;
-    };
-    { const pw = wpos(B.pelvis), hipw = wpos(B.L.thigh).add(wpos(B.R.thigh)).multiplyScalar(.5);
-      const pv = new T.Mesh(new T.BoxGeometry(lw * .30, lw * .17, lw * .24), matSkin);
-      pv.position.copy(hipw).lerp(pw, .25); pv.frustumCulled = false; B.pelvis.attach(pv); parts.push(pv); }
-    for (const sd of ['L', 'R']) {
-      const o = B[sd];
-      seg(o.thigh, o.thigh, o.calf, rT, rT * .88, matSkin);
-      const kw = wpos(o.calf);
-      const kn = new T.Mesh(new T.SphereGeometry(rK, 14, 10), matSkin);
-      kn.position.copy(kw); kn.scale.set(1, .72, 1.02); kn.frustumCulled = false; o.calf.attach(kn); parts.push(kn);
-      seg(o.calf, o.calf, o.foot, rS, rS * .82, matSkin);
-      const aw = wpos(o.foot), tw = o.toe ? wpos(o.toe) : aw.clone().add(new V3(0, -.02, .16));
-      const ft = new T.Mesh(new T.BoxGeometry(rS * 2.4, rS * 1.6, Math.max(.22, aw.distanceTo(tw) * 1.9)), matBoot);
-      ft.position.copy(aw).lerp(tw, .40); ft.quaternion.setFromUnitVectors(new V3(0, 0, 1), tw.clone().sub(aw).normalize());
-      ft.frustumCulled = false; o.foot.attach(ft); parts.push(ft);
-    }
-    A.lower = parts;
+    geo.setAttribute('skinIndex', new T.BufferAttribute(NI, 4)); geo.setAttribute('skinWeight', new T.BufferAttribute(NW, 4));
+    /* الوصلات اللي بتربط الإيد بضهر العباية هي اللي كانت بتتمط زي الستارة */
+    if (geo.index) { const I = geo.index.array, keep = []; for (let f = 0; f < I.length; f += 3) { const a = kind[I[f]], b = kind[I[f + 1]], c = kind[I[f + 2]]; if ((a === 1 || b === 1 || c === 1) && (a === 2 || b === 2 || c === 2)) continue; keep.push(I[f], I[f + 1], I[f + 2]); } geo.setIndex(keep); }
+    /* القدمين كانوا بلون الجلد: لون جزمة جلد (الأجزاء اللي كلها تحت الركبة بس) */
+    const boot = new T.MeshStandardMaterial({ color: '#2b1a10', roughness: .7, metalness: .05 }), knee = (wpos(B.L.calf).y + wpos(B.R.calf).y) / 2;
+    A.scene.traverse(m => { if (!m.isSkinnedMesh || m === mesh) return; let top = -1e9; const c = m.geometry.attributes.position.count; for (let i = 0; i < c; i++) { m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld); if (v.y > top) top = v.y; } if (top < knee + .05 * U) m.material = boot; });
   }
   /* ارتفاع القدم عن حامل الشخصية (إطار holder) */
   function footY(A, sd) { const b = A.B[sd].foot; _v1.setFromMatrixPosition(b.matrixWorld); A.holder.worldToLocal(_v1); return _v1.y; }
