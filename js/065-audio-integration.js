@@ -40,7 +40,7 @@ function __batalAudioBoot() {
   const actorAliases = { pistol:'soldier', rifle:'soldier', knife:'soldier' };
   /* أصوات الأبطال الجديدة: voices/<البطل>/<الموضع>.mp3 — بتتحمّل لكل بطل أول ما يتكلم (مش جوه الصفحة).
      الأبطال اللي لسه ملهمش ملفات بيفضلوا على الأصوات القديمة. */
-  const HV = new Set(['batman','black','doom','goblin','goku','hulk','ironman','spider','superman','thor','vegeta','venom']);
+  const HV = new Set(['alparslan','batman','baybars','black','doom','flash','goblin','goku','hulk','ironman','joker','mehmed','osman','qutuz','salah','spider','superman','tariq','tashfin','thanos','thor','vegeta','venom']);
   const HV_SLOTS = ['ready','attack1','attack2','attack3','special','challenge','pain','defeat','victory'];
   const HV_REMOTE = 'https://ruhankumar050-lab.github.io/batal-almarifa-game/voices/';
   const HV_BASE = /^https?:$/.test(location.protocol) ? 'voices/' : HV_REMOTE;   /* ملف مفتوح من الجهاز: من النت */
