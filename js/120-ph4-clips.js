@@ -590,7 +590,8 @@
       let aw = 0, bw = 0; for (const [b, x] of w) { if (foreSet.has(b)) aw += x; else if (bodySet.has(b)) bw += x; }
       if (aw > .02 && bw > .02) {
         let d = 1e9; for (let j = 0; j < segs.length; j++) { if (j % 3 === 0) continue; const [a, b] = segs[j]; ab.copy(b).sub(a); const t = clamp(q.copy(v).sub(a).dot(ab) / (ab.lengthSq() || 1), 0, 1); d = Math.min(d, q.copy(a).addScaledVector(ab, t).distanceTo(v)); }
-        const drop = d < .055 * U ? bodySet : foreSet; for (const b of drop) w.delete(b);
+        let hd = 1e9; for (let j = 2; j < segs.length; j += 3) { const [a, b] = segs[j]; ab.copy(b).sub(a); const t = clamp(q.copy(v).sub(a).dot(ab) / (ab.lengthSq() || 1), 0, 1); hd = Math.min(hd, q.copy(a).addScaledVector(ab, t).distanceTo(v)); }   /* الكف والصوابع أعرض من الساعد */
+        const drop = d < .055 * U || hd < .095 * U ? bodySet : foreSet; for (const b of drop) w.delete(b);
         if (drop === bodySet) bw = 0; else aw = 0;
       }
       let tw = 0; for (const x of w.values()) tw += x;
