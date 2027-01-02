@@ -70,9 +70,9 @@
     setCap(4, 'بحمّل الحلبة…'); /* التحميل كله بقى في شاشة البداية: من غير شاشة ولا نسبة تانية جوه اللعبة */
     try {
       const canvas = $('canvas.ph4c', root); const tier = (window.BQ && typeof BQ.tier === 'number') ? BQ.tier : 1;
-      S.tier = tier; /* ?old=1 يرجّع الرسم القديم للمقارنة. مع الـpost المشهد بيترسم في هدف فيه MSAA، فـantialias الكانفاس شغل مكرر */
-      S.perf = !/[?&]old=1/.test(location.search); try { if (window.__FPS && localStorage.getItem('bm-perf-old') === '1') S.perf = false; } catch (e) { } S.renderer = new T.WebGLRenderer({ canvas, antialias: tier >= 2 && !(S.perf && !window.__NOGFX), powerPreference: 'high-performance', alpha: false, precision: (tier <= 0 && !window.__NOOPT) ? 'mediump' : 'highp' });
-      S.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier <= 0 ? 1 : (tier >= 2 ? 2 : 1.5))); S.renderer.outputColorSpace = T.SRGBColorSpace; S.renderer.toneMapping = T.ACESFilmicToneMapping; S.renderer.toneMappingExposure = 1.05;
+      S.tier = tier; S.lite = liteOn(tier); /* وضع ٦٠ فريم (الموبايل والأجهزة الضعيفة) */ /* ?old=1 يرجّع الرسم القديم للمقارنة. مع الـpost المشهد بيترسم في هدف فيه MSAA، فـantialias الكانفاس شغل مكرر */
+      S.perf = !/[?&]old=1/.test(location.search); try { if (window.__FPS && localStorage.getItem('bm-perf-old') === '1') S.perf = false; } catch (e) { } S.renderer = new T.WebGLRenderer({ canvas, antialias: S.lite || (tier >= 2 && !(S.perf && !window.__NOGFX)), powerPreference: 'high-performance', alpha: false, precision: (tier <= 0 && !window.__NOOPT) ? 'mediump' : 'highp' });
+      S.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, S.lite ? LITE_PR : tier <= 0 ? 1 : (tier >= 2 ? 2 : 1.5))); S.renderer.outputColorSpace = T.SRGBColorSpace; S.renderer.toneMapping = T.ACESFilmicToneMapping; S.renderer.toneMappingExposure = 1.05;
       S.scene = new T.Scene(); S.camera = new T.PerspectiveCamera(62, 16 / 9, .15, 900); S.scene.add(S.camera);
       S.scene.fog = new T.Fog(map.fog, map.fogD[0], map.fogD[1]);
       const sky = new T.Mesh(new T.SphereGeometry(420, 24, 16), new T.MeshBasicMaterial({ map: PH4._skyTexture(map.sky), side: T.BackSide, fog: false, depthWrite: false })); sky.renderOrder = -10; S.sky = sky; S.scene.add(sky);
@@ -84,7 +84,7 @@
       if (map.id === 'stadium') { PH4._buildCrowd(S, S.mapObj, tier <= 0 ? 700 : (tier >= 2 ? 2600 : 1500)); PH4._buildMatch(S); }
       await buildStory(S); try { buildCover(S); } catch (e) { console.warn('cover', e); } PH4._optimize(S); PH4.gfx && PH4.gfx.setup(S);
     } catch (e) { console.warn('PH4 start failed', e); S.root.querySelector('#ph4cap').textContent = 'تعذر تشغيل وضع 3D على هذا الجهاز: ' + (e && e.message || e); S.state = 'failed'; setTimeout(() => PH4.stop(), 3500); return S; }
-    window.PHX && PHX.load(); setCap(100, 'جاهز!'); bind(S); applySmooth(S, smoothOn()); resize(S); S.state = S.duelOn ? 'play' : 'intro'; S.introT = 0; if (S.duelOn) setTimeout(() => { try { S.state === 'play' && heroVoice(S, 'roar', 1); } catch (e) { } }, 500); setTimeout(() => { try { _capEl.classList.remove('on'); } catch (e) { } }, 260); updateHudStatic(S);
+    window.PHX && PHX.load(); setCap(100, 'جاهز!'); bind(S); bindMode(S); resize(S); S.state = S.duelOn ? 'play' : 'intro'; S.introT = 0; if (S.duelOn) setTimeout(() => { try { S.state === 'play' && heroVoice(S, 'roar', 1); } catch (e) { } }, 500); setTimeout(() => { try { _capEl.classList.remove('on'); } catch (e) { } }, 260); updateHudStatic(S);
     try { if (!S.duelOn && /^(salah|qutuz|baybars|mehmed|osman|alparslan|tariq|tashfin)$/.test(opts.hero || '') && opts.entrance !== false && window.WFX && WFX.horse3dPrewarm) { WFX.horse3dPrewarm(); S._entWait = performance.now(); S.state = 'entrWait'; } } catch (e) { }
     if (S.duelOn) {
       const H = S.hero, e = S.enemies[0];
@@ -97,7 +97,7 @@
     if (opts.manual) return S;
     S.last = performance.now(); S._minDt = 15.2; /* سقف 60 فريم: شاشات 90/120Hz لا تضاعف الحمل والحرارة */
     S.raf = requestAnimationFrame(function loop(now) { if (PH4.session() !== S || S.ended) return;
-      if (!window.__NOOPT && now - S.last < S._minDt) { S.raf = requestAnimationFrame(loop); return; }
+      if (!window.__NOOPT && !frameDue(S, now)) { S.raf = requestAnimationFrame(loop); return; }
       const rd = now - S.last, dt = Math.min(.08, rd / 1000); S.last = now; if (S._govTick && !document.hidden) S._govTick(rd); if (window.__FPS && !document.hidden) fpsTick(S, rd); try { PH4.step(dt); } catch (e) { console.warn(e); } S.raf = requestAnimationFrame(loop); });
     return S;
   };
@@ -234,11 +234,14 @@
   }
   function unbind(S) { (S.listeners || []).forEach(([t, e, f, o]) => t.removeEventListener(e, f, o)); S.listeners = []; for (const k in KEYS) KEYS[k] = 0; }
   /* وضع السلاسة (اختياري، مقفول افتراضيًا): دقة رسم أقل سِنّة مقابل فريمات أعلى */
-  function smoothOn() { try { return localStorage.getItem('bm-smooth') === '1'; } catch (e) { return false; } }
-  function applySmooth(S, on) {
-    if (S._pr0 == null) S._pr0 = S.renderer.getPixelRatio();
-    S.renderer.setPixelRatio(on ? Math.min(S._pr0, 1.15) : S._pr0);
-    const b = S.root.querySelector('#ph4smooth'); if (b) { b.style.outline = on ? '2px solid #5cff8a' : ''; b.onclick = () => { const v = !smoothOn(); try { localStorage.setItem('bm-smooth', v ? '1' : '0'); } catch (e) { } applySmooth(S, v); resize(S); flashMsg(S, v ? '🚀 وضع السلاسة: شغال' : 'وضع السلاسة: مقفول'); }; }
+  /* ---------- وضع ٦٠ فريم ---------- */
+  const LITE_PR = 1.25;
+  function liteOn(tier) { let hq = false; try { hq = localStorage.getItem('bm-hq') === '1'; } catch (e) { } const touch = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches); return !hq && (touch || tier <= 0); }
+  /* موعد الفريم الجاي: على شاشة ٩٠ هرتز المقارنة القديمة بآخر فريم كانت بتنزّل السقف لـ٤٥ */
+  function frameDue(S, now) { const step = S._minDt > 20 ? 33.33 : 16.667; if (S.nextT != null && now < S.nextT - 3) return false; S.nextT = Math.max((S.nextT == null ? now : S.nextT) + step, now + step - 12); return true; }
+  function bindMode(S) {
+    const b = S.root.querySelector('#ph4smooth'); if (!b) return; const show = () => { let hq = false; try { hq = localStorage.getItem('bm-hq') === '1'; } catch (e) { } b.style.outline = hq ? '' : '2px solid #5cff8a'; b.title = hq ? 'جرافيك عالي' : 'وضع ٦٠ فريم'; return hq; };
+    show(); b.onclick = () => { const hq = !show(); try { localStorage.setItem('bm-hq', hq ? '1' : '0'); } catch (e) { } show(); flashMsg(S, hq ? '✨ جرافيك عالي — يتطبق من المعركة الجاية' : '🚀 وضع ٦٠ فريم — يتطبق من المعركة الجاية'); };
   }
   function resize(S) { const w = S.root.clientWidth || innerWidth, h = S.root.clientHeight || innerHeight; S.renderer.setSize(w, h, false); S.camera.aspect = w / h; S.camera.fov = w / h < 1 ? 74 : 62; S.camera.updateProjectionMatrix(); }
   function keyPress(S, c) {
@@ -652,6 +655,12 @@ bool _bvhIntersectFirstHit(
   function perfGovernor(S) {
     const R = S.renderer; if (!R || S._gov) return; const maxPR = R.getPixelRatio(), minPR = Math.min(maxPR, .55);
     const G = S._gov = { pr: maxPR, maxPR, minPR, avg: 16.7, n: 0, acc: 0, calm: 0, steps: 0, lowT: 0 };
+    if (S.lite) {   /* ٦٠ فريم: لو الفريم طوّل نقلّل دقة الرسم خطوة، ولو فضل مريح نرجّعها */
+      S._govTick = function (d) { if (d > 200) return; G.acc += d; G.n++; if (G.n < 30) return; const avg = G.acc / G.n; G.avg = avg; G.acc = 0; G.n = 0;
+        let pr = G.pr; if (avg > 19) { G.calm = 0; if (++G.lowT >= 2) { pr = Math.max(Math.min(.75, G.maxPR), pr - .15); G.lowT = 0; G.steps++; } } else { G.lowT = 0; if (avg < 17.4 && ++G.calm >= 8 + G.steps * 6) { pr = Math.min(G.maxPR, pr + .1); G.calm = 0; } }
+        if (pr !== G.pr) { G.pr = pr; R.setPixelRatio(pr); resize(S); } };
+      return;
+    }
     S._govTick = function (d) { if (d > 200) return; G.acc += d; G.n++; if (G.n < 30) return; const avg = G.acc / G.n; G.avg = avg; G.acc = 0; G.n = 0;
       const capped = S._minDt > 20;
       /* الدقة ما بتقلش أبدًا. على جهاز ضعيف جدًا بس بنثبّت 30 فريم (أنعم من فريمات متقطعة) */

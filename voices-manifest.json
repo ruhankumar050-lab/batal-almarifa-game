@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01",
+ "generated": "2027-01-02",
  "source": "Gemini TTS via Instinct",
  "slot_order": [
   "ready",
@@ -18,7 +18,7 @@
   "channels": 1,
   "bitrate": "32k"
  },
- "note": "Partial set: 12 of 23 heroes. The rest follows. Missing slots fall back to pain/challenge in game code.",
+ "note": "Complete set: 23 of 23 heroes, 9 slots each (207 clips). Missing slots fall back to pain/challenge in game code.",
  "heroes": {
   "batman": {
    "voice": "Algenib",
@@ -725,6 +725,655 @@
      "bytes": 81549,
      "sha256": "8d507009b13b569daeacf0dcec2aa40e5c4007b286bbdaf291a1425b7481b90d",
      "text": "فينوم سيطر على المواجهة، وأنت خلصت قبل ما تبدأ. إحنا كسبنا. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "thanos": {
+   "voice": "Iapetus",
+   "slots": {
+    "ready": {
+     "file": "voices/thanos/ready.mp3",
+     "bytes": 47085,
+     "sha256": "02621fd83b5a3d24d27c246ad9851a03814a30fb231caa8887b2bdc21635db0e",
+     "text": "أنا ثانوس. أنا مش بستعجل، لأن النهاية بتيجي لوحدها. أنت بس بتأجلها."
+    },
+    "attack1": {
+     "file": "voices/thanos/attack1.mp3",
+     "bytes": 32973,
+     "sha256": "a5fda992687eb23f725d764abb9129a0e416d3eab7a185d8f311f38a8afa24fa",
+     "text": "قوة واحدة مش هتفرق. أنا بفكر في التوازن، وأنت بتفكر في الضربة الجاية."
+    },
+    "attack2": {
+     "file": "voices/thanos/attack2.mp3",
+     "bytes": 24525,
+     "sha256": "bd8cc19b557839eb8d168b31984798e6ab7b02dde1d79c98e6d6b7652fca7b4f",
+     "text": "كل ضربة بتضربها بتعلّمني حاجة. وأنا بتعلّم بسرعة."
+    },
+    "attack3": {
+     "file": "voices/thanos/attack3.mp3",
+     "bytes": 28077,
+     "sha256": "b9d5d528489d179e32dfbd5dea01b36465f9004df8a1c19e6392f6a25e6ad4d1",
+     "text": "أنت بتحاول تقاوم القدر. ده شجاع، بس مش هيفرق."
+    },
+    "special": {
+     "file": "voices/thanos/special.mp3",
+     "bytes": 17805,
+     "sha256": "7c54930f8149ca7bfb4cf07e747ea5d73abd6ac6ade9f6a67200c13922f8937c",
+     "text": "الجوهرة بتحقق أمنيتي… وشوف النتيجة!"
+    },
+    "challenge": {
+     "file": "voices/thanos/challenge.mp3",
+     "bytes": 30093,
+     "sha256": "5d017561b10c16db7c6556dfc6cf66a3b8f46606298ed1355c388ad9c5a3a1fa",
+     "text": "أنا مش بتعب، وأنا مش بخاف. أنا بس بستنى اللحظة الصح."
+    },
+    "pain": {
+     "file": "voices/thanos/pain.mp3",
+     "bytes": 21645,
+     "sha256": "3c6c72249acac808b538b0f1c3ef4d367659c81cdce23b5959983b6ee346f1b3",
+     "text": "الوجع مجرد إشارة. أنا بسمعها وبكمل."
+    },
+    "defeat": {
+     "file": "voices/thanos/defeat.mp3",
+     "bytes": 26541,
+     "sha256": "c1fa6b3a54d22fc5d83d6f8cc2e647ad412a666790d23ca694a85d97fafd8f97",
+     "text": "هذه الجولة لك. لكن التوازن لا يتغير بجولة واحدة."
+    },
+    "victory": {
+     "file": "voices/thanos/victory.mp3",
+     "bytes": 73005,
+     "sha256": "081a94d6aa4e54bc43b83381ca10b82b303f7a2e2797bcfb2d4a3189937da695",
+     "text": "التوازن اتحقق، والمواجهة خلصت زي ما قلت. ثانوس بيكسب دايماً. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "joker": {
+   "voice": "Sadachbia",
+   "slots": {
+    "ready": {
+     "file": "voices/joker/ready.mp3",
+     "bytes": 28077,
+     "sha256": "38086819a7b37132567f2eb81eb93aa0b5dc391276ae49cd3e6da87824c585b1",
+     "text": "ههههه… أنت فاكر إنك جاي تلعب؟ أنا جاي أضحك، والضحك بيبقى على حساب حد."
+    },
+    "attack1": {
+     "file": "voices/joker/attack1.mp3",
+     "bytes": 23085,
+     "sha256": "78c7c399d64b4e8b0ef5bc713026e385963a7dae4fd8a2b9082efea99d43440a",
+     "text": "خد المفاجأة دي! مش هتقوللي إنك مستمتع، بس أنا متأكد إنك هتفتكرها."
+    },
+    "attack2": {
+     "file": "voices/joker/attack2.mp3",
+     "bytes": 21165,
+     "sha256": "437ea6c8944d2ab74d1fa49da9a693bee274f7851f9ed3fdc8bafd378ac70cd5",
+     "text": "القواعد؟ أنا اللي بكتب القواعد. وأنت لسه بتقراها."
+    },
+    "attack3": {
+     "file": "voices/joker/attack3.mp3",
+     "bytes": 25293,
+     "sha256": "9b83cab9d070337ef93dc57c9ad4fac7ec917d2efa092341e2b33b5173d2dbe3",
+     "text": "كل حاجة عندي نكتة، والنكتة الحلوة لازم تخلص بشكل مش متوقع."
+    },
+    "special": {
+     "file": "voices/joker/special.mp3",
+     "bytes": 12621,
+     "sha256": "4c414978113c4ef572c90c75c76237517855d8cdd365cd2a6c78f0ff7cab444c",
+     "text": "لسه العرض مخلصش… استنى الشوط التاني!"
+    },
+    "challenge": {
+     "file": "voices/joker/challenge.mp3",
+     "bytes": 24429,
+     "sha256": "393bb5dad10725e3229294424888a0efb83728d335589935293fabe5c6089590",
+     "text": "أنا مش بخاف من الوجع، الوجع بيخلّي الضحكة أعلى."
+    },
+    "pain": {
+     "file": "voices/joker/pain.mp3",
+     "bytes": 23373,
+     "sha256": "d725343d12c374e85ba14919daf5f7123e143f79e6256466f010e7f0a46cb1a5",
+     "text": "آهه! ههههه… وجع حلو! خلاني أحس إني عايش!"
+    },
+    "defeat": {
+     "file": "voices/joker/defeat.mp3",
+     "bytes": 23085,
+     "sha256": "b5b10144dc16596a94a9b889655e1f56881a0c27af048ce1f8aacca803d247db",
+     "text": "خسرت؟ مش مشكلة… النكتة الحلوة بتحتاج نهاية غريبة."
+    },
+    "victory": {
+     "file": "voices/joker/victory.mp3",
+     "bytes": 65613,
+     "sha256": "a1b4d09de38428443f15cbd191d97cb2d77251be149442663caf7b029ec14cda",
+     "text": "الجوكر كسب الجولة، والضحكة الأخيرة ليا. شفت؟ قلتلك مش هتقدر تمسك عليّ حاجة. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "flash": {
+   "voice": "Umbriel",
+   "slots": {
+    "ready": {
+     "file": "voices/flash/ready.mp3",
+     "bytes": 34701,
+     "sha256": "862b9afff4f7631df4d69c6963a3f8d90850d9b928e6711b8bd5ed5394caeb82",
+     "text": "أنا فلاش، أسرع راجل في العالم. مش بحب أتفاخر، بس أنا خلصت الجولة قبل ما تقرا الكلام ده."
+    },
+    "attack1": {
+     "file": "voices/flash/attack1.mp3",
+     "bytes": 25965,
+     "sha256": "b87748dd861725d54c71a8d467f55db8aac1319498cf4053ba251aaf1bede9a3",
+     "text": "خد ضربة خاطفة، وافتكر إنك مشوفتهاش. أنا بحب أسيب أثر وأمشي."
+    },
+    "attack2": {
+     "file": "voices/flash/attack2.mp3",
+     "bytes": 29325,
+     "sha256": "c24c82b84d870b7eb26d0334ce6eacc64e343885800d5da1618484e0e70aeb3d",
+     "text": "السرعة مش بس في الرجلين، السرعة في التفكير. أنت لسه بتفكر تتحرك."
+    },
+    "attack3": {
+     "file": "voices/flash/attack3.mp3",
+     "bytes": 26829,
+     "sha256": "7b316077a01c3a14750682aa77cd703a053a0c6ab0490b792b0c05dfe78565ed",
+     "text": "أنا بحب الناس، بس مش بحب اللي بيوقف قصادي. متخلّنيش أستعجل."
+    },
+    "special": {
+     "file": "voices/flash/special.mp3",
+     "bytes": 19629,
+     "sha256": "45297b5504ad60418a136f3d76315e60239fb3e49243edcd652d417383147d4f",
+     "text": "كل سرعتي في ضربة واحدة… جرب تلحقها!"
+    },
+    "challenge": {
+     "file": "voices/flash/challenge.mp3",
+     "bytes": 22605,
+     "sha256": "2716ad5dcaae538637ee6b752e3bbed0858f8b8ac0b0c87e137c88d9d32cd493",
+     "text": "مش هتلمسني، وأنا مش بزعل من ده. أنا بس بكسب الوقت."
+    },
+    "pain": {
+     "file": "voices/flash/pain.mp3",
+     "bytes": 14445,
+     "sha256": "c09c01aec1b9a1b360c449507492ab905194a12b0cadd480b81f4fc9b4b80ab6",
+     "text": "آه! لحقتني! ده كان سريع بجد."
+    },
+    "defeat": {
+     "file": "voices/flash/defeat.mp3",
+     "bytes": 18285,
+     "sha256": "a2e3c9666c1d298166e170d015544739f1da7eddaae5504ac98bf8a5e8c7885d",
+     "text": "خسرت السباق ده. بس أنا أسرع واحد في الإعادة."
+    },
+    "victory": {
+     "file": "voices/flash/victory.mp3",
+     "bytes": 50541,
+     "sha256": "b9351f864ecfad4e5299ab5bc6ff03268e329d830cb5c715bc0300dd9025ddb8",
+     "text": "فلاش حسم الجولة في ثانية، وده أسرع انتصار في اللعبة. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "salah": {
+   "voice": "Sadaltager",
+   "slots": {
+    "ready": {
+     "file": "voices/salah/ready.mp3",
+     "bytes": 40365,
+     "sha256": "d00edfa641df62b78c4db71db81374302fcd09412d4263518c73fb5c0f1dd444",
+     "text": "أنا صلاح الدين. جيوشي لا تتحرك بالحماس، بل بالحكمة. من يقف أمامي سيرى صبرًا لا غضبًا."
+    },
+    "attack1": {
+     "file": "voices/salah/attack1.mp3",
+     "bytes": 23565,
+     "sha256": "59d9b8962958960d8f1f80b680c4d0a6d8a15501dd6e68498533d3da60cf57f8",
+     "text": "تقدّم بثبات. الضربة التي تأتي بعد تفكير، توجع أكثر."
+    },
+    "attack2": {
+     "file": "voices/salah/attack2.mp3",
+     "bytes": 28845,
+     "sha256": "5846be6244acf875b64dc3b370855cffa200c53d825af016d87b717d2ae66575",
+     "text": "الجهاد ليس كلمة تُقال، بل قرار يُنفَّذ. خذ هذه الضربة وتذكّر."
+    },
+    "attack3": {
+     "file": "voices/salah/attack3.mp3",
+     "bytes": 27405,
+     "sha256": "03ea96018a857e5a806de33b173308f664cc7a1dd150e79dd1e133073772e9bb",
+     "text": "لا أحب سفك الدم، لكنني لن أسمح لأحد أن يأخذ حق أحد."
+    },
+    "special": {
+     "file": "voices/salah/special.mp3",
+     "bytes": 30189,
+     "sha256": "9287acd1be4912c1ee79069faa61fc30b636f8c13889da05db7b96ad9e3f822f",
+     "text": "حان وقت الحسم. وحسمنا ليس بالسرعة، بل بالثبات."
+    },
+    "challenge": {
+     "file": "voices/salah/challenge.mp3",
+     "bytes": 23757,
+     "sha256": "b2b9f360dde75bb928aa731a321113c0cec4eb2c3d272210fa907faa98cf4b12",
+     "text": "القوة وحدها لا تكفي، والحكمة هي التي تصنع النصر."
+    },
+    "pain": {
+     "file": "voices/salah/pain.mp3",
+     "bytes": 18189,
+     "sha256": "b401a872921e78ad1cf60d8ccc95635b2bad5791038d493eaa7264fe02be9557",
+     "text": "الضربة وصلت، لكن القلب ثابت."
+    },
+    "defeat": {
+     "file": "voices/salah/defeat.mp3",
+     "bytes": 30381,
+     "sha256": "ce6312c96f5f794b58a1df7487ec2603bf57b332721c0463d930a5a383e25b41",
+     "text": "خسرت هذه الجولة، لكن الطريق لم ينتهِ. سأعود بالحكمة التي تعلّمتها."
+    },
+    "victory": {
+     "file": "voices/salah/victory.mp3",
+     "bytes": 63693,
+     "sha256": "9863ec701ae6b986c326ebba19ed37dbaa3ffc7d09618f832921f6d76a01e6ba",
+     "text": "انتصرنا بالثبات وحسن التدبير، والحمد لله على النعمة. صلاح الدين كسب الجولة. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "qutuz": {
+   "voice": "Iapetus",
+   "slots": {
+    "ready": {
+     "file": "voices/qutuz/ready.mp3",
+     "bytes": 52941,
+     "sha256": "9c88207fac72a8c480f96d22de026039320ef80af81c67bec1f820ee6c4a6cbc",
+     "text": "أنا سيف الدين قطز. من يقف أمامي سيرى رجلًا لا يعرف الرجوع. تخلّصت من التتار مرة، وسأتخلّص مرة أخرى."
+    },
+    "attack1": {
+     "file": "voices/qutuz/attack1.mp3",
+     "bytes": 30477,
+     "sha256": "11d28e3e571274aadc3135994ae4a5511bc6c64aa7ee60d15e689a93ebb3dc9b",
+     "text": "خذ هذه الضربة. الشجاعة ليست ألا تخاف، بل أن تضرب وأنت خائف."
+    },
+    "attack2": {
+     "file": "voices/qutuz/attack2.mp3",
+     "bytes": 36429,
+     "sha256": "0ec2fd0c07566ef7a01517f15d8d06a31b7af1b84fa8c412bfbd6a1173ec291c",
+     "text": "ثباتي ليس عنادًا، ثباتي لأنه لا بديل. إن لم أكن أنا، فمن؟"
+    },
+    "attack3": {
+     "file": "voices/qutuz/attack3.mp3",
+     "bytes": 32493,
+     "sha256": "56c774efb566fc3df251c4a0982ee863ad07e53168cc67c8ac254869bd4bc0e6",
+     "text": "كل خطوة تتراجع فيها تمنحني فرصة، وأنا لا أضيّع فرصة."
+    },
+    "special": {
+     "file": "voices/qutuz/special.mp3",
+     "bytes": 18381,
+     "sha256": "be0337d8fe83dc3ba7385000a33a8087152e23b4d02009b176e3e3c7399d03f0",
+     "text": "الآن نُظهر قوة العزم. اضرب!"
+    },
+    "challenge": {
+     "file": "voices/qutuz/challenge.mp3",
+     "bytes": 29997,
+     "sha256": "4dd1a8b9550c747f630bb2e03f00b9c5ede1f007d1f0dca5861ff8b2a53ea60a",
+     "text": "لن تنكسر عزيمة من عرف هدفه. وأنا عرفت هدفي من الأول."
+    },
+    "pain": {
+     "file": "voices/qutuz/pain.mp3",
+     "bytes": 16845,
+     "sha256": "f42f3ab142420b00c9269d1eb8fe97ae9ce40e2cba84fe9368d54c5c01846587",
+     "text": "الضربة أوجعتني، لكنها لم توقفني."
+    },
+    "defeat": {
+     "file": "voices/qutuz/defeat.mp3",
+     "bytes": 19821,
+     "sha256": "1933ce7406f521eef5e3b72a8cecb0d5e434eb679effee49f8b2d04a94b10de1",
+     "text": "سقطت في هذه الجولة، لكن العزيمة لم تُكسر."
+    },
+    "victory": {
+     "file": "voices/qutuz/victory.mp3",
+     "bytes": 76557,
+     "sha256": "709854263b9cf7dfdac7e3c966d3554e2a245de1d7a0feebcbdd5aee795da6e2",
+     "text": "ثبتنا في المواجهة وحققنا النصر، والله كان معنا. قطز كسب الجولة. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "baybars": {
+   "voice": "Achird",
+   "slots": {
+    "ready": {
+     "file": "voices/baybars/ready.mp3",
+     "bytes": 30285,
+     "sha256": "7641a0b7e27750d453354c2ca2de6779aa85813db37e89877388a20648bfc93e",
+     "text": "أنا الظاهر بيبرس. الأسد لا يهجم قبل أن يرى الطريق، والطريق أمامي واضح."
+    },
+    "attack1": {
+     "file": "voices/baybars/attack1.mp3",
+     "bytes": 23469,
+     "sha256": "c6c4520d17e5f9ef036139a14cb01a5e1e7cc38ed9cc9bc6f1ee6945158bf7c0",
+     "text": "اضرب بثبات ولا تتردد. التردد أخطر من الضربة الخاطئة."
+    },
+    "attack2": {
+     "file": "voices/baybars/attack2.mp3",
+     "bytes": 28365,
+     "sha256": "e7c7354053176df8aa0002bf5617b4b6600011b175ab6b923d9d8a4bf3a0b8e0",
+     "text": "المعركة تحتاج عقلًا قويًا وقلبًا ثابتًا. وأنت عندك واحدة منهما."
+    },
+    "attack3": {
+     "file": "voices/baybars/attack3.mp3",
+     "bytes": 30573,
+     "sha256": "e11aa057511128bf3297cb34e4893ca215d7cb4db2774c26a9bd464284da9c2d",
+     "text": "كل جيش يُهزم قبل أن يتحارب، إن كان قائده لا يعرف إلى أين يمضي."
+    },
+    "special": {
+     "file": "voices/baybars/special.mp3",
+     "bytes": 18669,
+     "sha256": "6811ed57ac78d22d3c790a0ac34cc9b855ed8ab68d388494c9a5be1db327d8c7",
+     "text": "حان وقت الهجوم الحاسم، ولا رجوع بعده."
+    },
+    "challenge": {
+     "file": "voices/baybars/challenge.mp3",
+     "bytes": 21741,
+     "sha256": "89e3bec369b94fbbd257ca5b347ac4f8a5f88ed5df4465e8a6557ab093b44b8a",
+     "text": "أحب أن أُنهي بسرعة، لكنني لا أحب أن أُنهي خطأً."
+    },
+    "pain": {
+     "file": "voices/baybars/pain.mp3",
+     "bytes": 17421,
+     "sha256": "38c85e3e49ecbe80244850c8028972cd518a56b90697c443e65aa73caa1fe061",
+     "text": "الضربة وصلت، لكن الحساب لم يبدأ بعد."
+    },
+    "defeat": {
+     "file": "voices/baybars/defeat.mp3",
+     "bytes": 18189,
+     "sha256": "bfdad0b8cbd1ad081d7b183af80a2c9135581bb9a0f27aaf7b4c6c70ad29f129",
+     "text": "خسرت الجولة، وسأدرس أخطائي قبل الجولة القادمة."
+    },
+    "victory": {
+     "file": "voices/baybars/victory.mp3",
+     "bytes": 54285,
+     "sha256": "3f68d32061a131675715921edab27a6730ef4867a6db7559ea45c9b1c910586b",
+     "text": "حسمت المواجهة لصالحنا بالتخطيط لا بالحظ. الظاهر بيبرس كسب. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "mehmed": {
+   "voice": "Schedar",
+   "slots": {
+    "ready": {
+     "file": "voices/mehmed/ready.mp3",
+     "bytes": 46797,
+     "sha256": "26616d83afca1cd948775998f9898f3ce43ba711608191a0a063d801251abdac",
+     "text": "أنا محمد الفاتح. لا أحلم كثيرًا، أنا أُنفّذ. من يقف أمامي سيعرف أن الصبر سلاح، والنية أقوى."
+    },
+    "attack1": {
+     "file": "voices/mehmed/attack1.mp3",
+     "bytes": 31629,
+     "sha256": "d58af7877a2ae4bf83134a2425afb2a302f297cddba97fccee8b167057c93d0b",
+     "text": "بالإرادة والتخطيط يبدأ الطريق. خذ أول خطوة، وخذ معها هذه الضربة."
+    },
+    "attack2": {
+     "file": "voices/mehmed/attack2.mp3",
+     "bytes": 29229,
+     "sha256": "483163bb4e176deb52f46f69b996090350564593faed68a721e8412545f710b1",
+     "text": "لا يقف الطموح أمام عقبة. العقبة تصير سلّمًا إذا كان عندك نيّة."
+    },
+    "attack3": {
+     "file": "voices/mehmed/attack3.mp3",
+     "bytes": 28557,
+     "sha256": "60197ac74937bc8d317d67f28cc1266335fb6e4e51e0b82c73844e8f9031d869",
+     "text": "القسطنطينية لم تُفتح بالحماس، بل بالصبر والتدبير."
+    },
+    "special": {
+     "file": "voices/mehmed/special.mp3",
+     "bytes": 24045,
+     "sha256": "131ffeb02d38a95786b2bb980253fe1392e667fe19993cb1a03e4c548f76c0ea",
+     "text": "حان وقت الخطوة الحاسمة، وهذه الخطوة لن تتكرر."
+    },
+    "challenge": {
+     "file": "voices/mehmed/challenge.mp3",
+     "bytes": 24045,
+     "sha256": "707385e3bacbb9fb449b0cc021018a7c8c2c7f6f78a0c15eb4bafd5ca570ce87",
+     "text": "تقدّم بثقة، فالهدف أمامنا. من يتردد يخسر مكانه."
+    },
+    "pain": {
+     "file": "voices/mehmed/pain.mp3",
+     "bytes": 17133,
+     "sha256": "e289e8cea08fd7665124cd7988dbc959bf7cc807739654d98262f3e70acfe342",
+     "text": "الضربة أتعبتني، لكن النية باقية."
+    },
+    "defeat": {
+     "file": "voices/mehmed/defeat.mp3",
+     "bytes": 22317,
+     "sha256": "daaddafc1051f092b73d48b4b60750cc6daa962d82332af784c25926f17a0819",
+     "text": "لم تكتمل هذه الجولة، لكن الخطة لم تسقط."
+    },
+    "victory": {
+     "file": "voices/mehmed/victory.mp3",
+     "bytes": 54189,
+     "sha256": "7d4ace515801a7511c6c8c4553db3f547ae48d6ac7e3872f7db2c14f84fd5836",
+     "text": "حققنا الهدف بالإرادة والتدبير، والحمد لله. محمد الفاتح كسب الجولة. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "osman": {
+   "voice": "Rasalgethi",
+   "slots": {
+    "ready": {
+     "file": "voices/osman/ready.mp3",
+     "bytes": 45741,
+     "sha256": "2ff32a63e871bcc7f991c54ffa056c22a864b19e5c3d0b35715e6c27ff83261a",
+     "text": "أنا عثمان الأول. بدأت من شيء صغير، وبنيت دولة. أمامك شيء صغير الآن، وأنا لست صغيرًا."
+    },
+    "attack1": {
+     "file": "voices/osman/attack1.mp3",
+     "bytes": 30765,
+     "sha256": "f96a7cdacfb41ec22e82189f959718f22e9881790ab96d4ee8be6b9cd6264a8e",
+     "text": "الخطوات العظيمة تبدأ بعزم ثابت. اثبت على موقفك وخذ هذه الضربة."
+    },
+    "attack2": {
+     "file": "voices/osman/attack2.mp3",
+     "bytes": 30573,
+     "sha256": "a9c18f7560e1d08fb955d603d1f8a8f1b2b8b9b0b8717b14926f576570cb4288",
+     "text": "العزيمة طريق طويل، لكنها لا تضيع. وأنا لا أستعجل."
+    },
+    "attack3": {
+     "file": "voices/osman/attack3.mp3",
+     "bytes": 26925,
+     "sha256": "dafeb036380944699409865d5da9bdab3318a886a3297e39192eaf92b1c63e9c",
+     "text": "من يبني يصبر، ومن يهدم يستعجل. وأنا من الأول."
+    },
+    "special": {
+     "file": "voices/osman/special.mp3",
+     "bytes": 19629,
+     "sha256": "4cf5a3aa01b50947d244c9a38253c22848177d7c0b9b57e99670f2977ce3f0a7",
+     "text": "الآن نُظهر ثباتنا. اثبت معي إن استطعت."
+    },
+    "challenge": {
+     "file": "voices/osman/challenge.mp3",
+     "bytes": 36141,
+     "sha256": "82da04b3eccc22270a12215d227ba17c11bd756874f37ed3837ac168c097a4ca",
+     "text": "لا أحب الكلام الكبير، أحب النتيجة. والنتيجة تأتي بالثبات."
+    },
+    "pain": {
+     "file": "voices/osman/pain.mp3",
+     "bytes": 16845,
+     "sha256": "3c99dbf380064f8b5b086e2af739d3402d2e4c2d94442333110bc010e5906a6a",
+     "text": "الضربة وصلت، والثبات لم يذهب."
+    },
+    "defeat": {
+     "file": "voices/osman/defeat.mp3",
+     "bytes": 16749,
+     "sha256": "5f931dd460ccef39389f5f399a4a396f388973ad3af1f26faeffcfc9418eb1e2",
+     "text": "سقطت هذه المرة، والبناء يحتاج وقتًا."
+    },
+    "victory": {
+     "file": "voices/osman/victory.mp3",
+     "bytes": 52269,
+     "sha256": "b7a9032d626ee256c60e389c01d7cf4953affff71b1f31e21676955132c6fc33",
+     "text": "ثبتنا وتحققت الغاية، والحمد لله. عثمان كسب الجولة. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "alparslan": {
+   "voice": "Charon",
+   "slots": {
+    "ready": {
+     "file": "voices/alparslan/ready.mp3",
+     "bytes": 47469,
+     "sha256": "dcb3f06eccc8e132658735bf4b5d54c967319fd6709b23cad6bac88236de3027",
+     "text": "أنا ألب أرسلان. الرجل الذي يثبت في الشدة هو الذي ينتصر. سترى ثباتًا لا ترددًا."
+    },
+    "attack1": {
+     "file": "voices/alparslan/attack1.mp3",
+     "bytes": 35085,
+     "sha256": "f1673f512465ce5c5ea8d641738f5048ba2ce564ac669d81ea3135b8994f2eaf",
+     "text": "تقدّم بقلب ثابت. الضربة التي تخرج من قلب ثابت تُحسب مرتين."
+    },
+    "attack2": {
+     "file": "voices/alparslan/attack2.mp3",
+     "bytes": 31917,
+     "sha256": "c899e1c4f85521ad88e48931f00c7f469c1da195f6fe61934e9fd36dfd91b79f",
+     "text": "من يثبت أمام الشدائد يواصل الطريق، وأنا لا أحب من يرجع."
+    },
+    "attack3": {
+     "file": "voices/alparslan/attack3.mp3",
+     "bytes": 29325,
+     "sha256": "d1ce4bce945468c58c85b2e635f6307e72c80c9525b6face8bf3aebf49e2fcb4",
+     "text": "كل قرار عندي محسوب، وكل خطوة عندي في وقتها."
+    },
+    "special": {
+     "file": "voices/alparslan/special.mp3",
+     "bytes": 21261,
+     "sha256": "5e1e392d7ee4fcae92becde0aa30cf13efe4a5cc9327f83fffa2a4c8d3bc4a15",
+     "text": "حان وقت القوة والحسم. استعد."
+    },
+    "challenge": {
+     "file": "voices/alparslan/challenge.mp3",
+     "bytes": 35565,
+     "sha256": "d83f88e0e809b74e13484493c1379cf3d55a23c37ec575c40523f707abb05873",
+     "text": "لا أحب الاستعراض، لكن إن لزم أن أثبت شيئًا، سأثبته بضربة."
+    },
+    "pain": {
+     "file": "voices/alparslan/pain.mp3",
+     "bytes": 20877,
+     "sha256": "e5a446790f9ba75d78b893525d299c5fe4a8b2045e973beeda761e4ad0f4350e",
+     "text": "الضربة أوجعتني، والثبات لم يتغير."
+    },
+    "defeat": {
+     "file": "voices/alparslan/defeat.mp3",
+     "bytes": 25773,
+     "sha256": "939e32e451fe150db8336f5b9ae290edfcb3ac7efbb6eb107109c73876ec3754",
+     "text": "انتهت هذه الجولة عليّ، والقادم أفضل إن شاء الله."
+    },
+    "victory": {
+     "file": "voices/alparslan/victory.mp3",
+     "bytes": 69741,
+     "sha256": "7cf9c4b9fde31e372b937754ac3116c7b7d1df65a5dbd5a9665f339df70bca9a",
+     "text": "ثبتنا أمام التحدي وانتصرنا، والحمد لله. ألب أرسلان كسب الجولة. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "tariq": {
+   "voice": "Enceladus",
+   "slots": {
+    "ready": {
+     "file": "voices/tariq/ready.mp3",
+     "bytes": 29613,
+     "sha256": "c744578d37915aada4cddd14b926652c82939de3ba021d5894a324066cffe742",
+     "text": "أنا طارق بن زياد، وأنا الذي حرق المراكب. لا رجوع، ولا حتى في الذهن."
+    },
+    "attack1": {
+     "file": "voices/tariq/attack1.mp3",
+     "bytes": 28461,
+     "sha256": "45410e48f4eaba551167a18b08990ef43aa75bf6f6b9c5c304260ebea9dff28a",
+     "text": "تقدّم بثبات ولا تفقد هدفك. أنا لا أحب من ينظر إلى الخلف."
+    },
+    "attack2": {
+     "file": "voices/tariq/attack2.mp3",
+     "bytes": 34509,
+     "sha256": "263beffd704c7b9bd09f33031356fdf1d4930dae166381800248517034c4ade2",
+     "text": "الشجاعة تحتاج إرادة وعملًا، لا كلامًا. خذ هذه الضربة وافهم الفرق."
+    },
+    "attack3": {
+     "file": "voices/tariq/attack3.mp3",
+     "bytes": 21453,
+     "sha256": "2aec5aaa8d4b6924ef42348913cdcc00bc556d342f72368d78de8f45e09a2d8a",
+     "text": "لا أضرب لأبدو، أضرب لأصل. وقد وصلت."
+    },
+    "special": {
+     "file": "voices/tariq/special.mp3",
+     "bytes": 19917,
+     "sha256": "b745aba536336226432b8544bbcf0fa6bf4039bc49274b5777adadecd7d54e5c",
+     "text": "الآن لحظة الحسم، ولا مركب يعود."
+    },
+    "challenge": {
+     "file": "voices/tariq/challenge.mp3",
+     "bytes": 27693,
+     "sha256": "c77638fc17ca95aea9fcf0eba5a889daa8b8c8d0b53c9a6dd5a05a80a7561cf7",
+     "text": "من يخاف البحر لا يصل. أنا عبرت، وأنت على الشاطئ."
+    },
+    "pain": {
+     "file": "voices/tariq/pain.mp3",
+     "bytes": 17901,
+     "sha256": "ce8d759119af38421bd38df52b672438c763e9629f37713c6d423880755eeb76",
+     "text": "الضربة وصلت، والمراكب لا تزال محروقة."
+    },
+    "defeat": {
+     "file": "voices/tariq/defeat.mp3",
+     "bytes": 23469,
+     "sha256": "ca05f3342636686d7db49195a3dd028323a184a3fe4284c091d146140b6a4f94",
+     "text": "خسرت الجولة، لكنني لم أعبر البحر لأرجع."
+    },
+    "victory": {
+     "file": "voices/tariq/victory.mp3",
+     "bytes": 68109,
+     "sha256": "98338dae437d046c7832b8149d55a93a289f312e98352d9bb62abd2ea9f49cfc",
+     "text": "حققنا النصر بثبات العزم، والحمد لله. طارق بن زياد كسب الجولة. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
+    }
+   }
+  },
+  "tashfin": {
+   "voice": "Zubenelgenubi",
+   "slots": {
+    "ready": {
+     "file": "voices/tashfin/ready.mp3",
+     "bytes": 53229,
+     "sha256": "f06284ea28678924f52f444fc35531d19e1d1323d078f7ebf515b7be2ccd3651",
+     "text": "أنا يوسف بن تاشفين. الحكمة وحسن التدبير أساس كل خطوة. أنا لا أستعجل، أنا أنتظر الوقت المناسب."
+    },
+    "attack1": {
+     "file": "voices/tashfin/attack1.mp3",
+     "bytes": 29805,
+     "sha256": "f4360add3c3794d8a7d5561ca06d2825cc3deb35a56d3e567bc2614337bf1c43",
+     "text": "تقدّم في الوقت المناسب وبثبات. الوقت أهم من القوة."
+    },
+    "attack2": {
+     "file": "voices/tashfin/attack2.mp3",
+     "bytes": 41421,
+     "sha256": "d9c6aa0c4350579b10755b781cdd065f80347990c2e61de37caa968dffc951dd",
+     "text": "الصبر قوة، وحسن القرار يصنع الفرق. أنت تستعجل وأنا أنتظر."
+    },
+    "attack3": {
+     "file": "voices/tashfin/attack3.mp3",
+     "bytes": 32781,
+     "sha256": "623052a46dbe7c27e1e4a0181cb6f776e747d2acf87d707d64dc7f2cababe73c",
+     "text": "كل معركة تُحسم قبل أن تبدأ، في العقل لا في الساحة."
+    },
+    "special": {
+     "file": "voices/tashfin/special.mp3",
+     "bytes": 31053,
+     "sha256": "3fd9211bf877c654f7eaa69f3a91727198c48916b8d066965bfa0e39c84b8898",
+     "text": "حان وقت القرار الحاسم، وهذا القرار اتُّخذ من زمان."
+    },
+    "challenge": {
+     "file": "voices/tashfin/challenge.mp3",
+     "bytes": 23661,
+     "sha256": "262055ebca14e27103c40f3ddf43ef40ded5a4d8dbb632895a5e61e6d6a7ba8e",
+     "text": "لا أحب المفاجآت، أحب أن أكون أنا المفاجأة."
+    },
+    "pain": {
+     "file": "voices/tashfin/pain.mp3",
+     "bytes": 17133,
+     "sha256": "774cfe49df3a6806b11b8a2f68e6043c6087d1c424208d77589dbedfe3e9ef33",
+     "text": "الضربة وصلت، والتدبير لم يتغير."
+    },
+    "defeat": {
+     "file": "voices/tashfin/defeat.mp3",
+     "bytes": 20781,
+     "sha256": "944a956a5d2613e2ae76a2a80509b8a7a2c78d780a7d7fffd042c746e5f67a1c",
+     "text": "خسرت هذه الجولة، والدرس مكتوب عندي."
+    },
+    "victory": {
+     "file": "voices/tashfin/victory.mp3",
+     "bytes": 79245,
+     "sha256": "110bd4028a43daabdcf332c65653bb9f3944178bdf95487392ddb3410cf63c55",
+     "text": "أثمر حسن التدبير واكتملت المواجهة بالنصر، والحمد لله. يوسف بن تاشفين كسب. انتصرت بفضل الله، لأن أنا باخد مع مستر محمد مصطفى سلطان الدراسات الاجتماعية والتاريخ."
     }
    }
   }

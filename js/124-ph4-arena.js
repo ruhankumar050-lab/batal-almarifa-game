@@ -48,7 +48,7 @@ body.ph4-on #baAudioRoot{display:none!important}
     try {
       const canvas = $('canvas.ph4c', root); const tier = (window.BQ && typeof BQ.tier === 'number') ? BQ.tier : 1; S.tier = tier;
       S.renderer = new T.WebGLRenderer({ canvas, antialias: tier >= 2, powerPreference: 'high-performance', alpha: false });
-      S.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier <= 0 ? 1 : (tier >= 2 ? 2 : 1.5))); S.renderer.outputColorSpace = T.SRGBColorSpace; S.renderer.toneMapping = T.ACESFilmicToneMapping; S.renderer.toneMappingExposure = 1.05;
+      S.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.matchMedia && matchMedia('(pointer:coarse)').matches ? 1.25 : tier <= 0 ? 1 : (tier >= 2 ? 2 : 1.5))); S.renderer.outputColorSpace = T.SRGBColorSpace; S.renderer.toneMapping = T.ACESFilmicToneMapping; S.renderer.toneMappingExposure = 1.05;
       S.scene = new T.Scene(); S.camera = new T.PerspectiveCamera(58, 16 / 9, .15, 900); S.scene.add(S.camera); S.scene.fog = new T.Fog(map.fog, map.fogD[0], map.fogD[1]);
       const sky = new T.Mesh(new T.SphereGeometry(420, 24, 16), new T.MeshBasicMaterial({ map: PH4._skyTexture(map.sky), side: T.BackSide, fog: false, depthWrite: false })); sky.renderOrder = -10; S.sky = sky; S.scene.add(sky);
       PH4._setupLights(S.scene, map.story.mood);
@@ -69,7 +69,7 @@ body.ph4-on #baAudioRoot{display:none!important}
     } catch (e) { console.warn('PH4 duel failed', e); cap.textContent = 'تعذر تشغيل الساحة ثلاثية الأبعاد على هذا الجهاز: ' + (e && e.message || e); S.state = 'failed'; setTimeout(() => { PH4.stop(true); opts.onFail && opts.onFail(e); }, 2500); return S; }
     cap.classList.remove('on'); bindD(S); resizeD(S); nextTurn(S); S.last = performance.now();
     if (opts.manual) return S;
-    S._minDt = 15.2; S.raf = requestAnimationFrame(function loop(now) { if (PH4.session() !== S || S.ended) return; if (!window.__NOOPT && now - S.last < S._minDt) { S.raf = requestAnimationFrame(loop); return; } const rd = now - S.last, dt = Math.min(.05, rd / 1000); S.last = now; if (S._govTick && !document.hidden) S._govTick(rd); try { PH4.step(dt); } catch (e) { console.warn(e); } S.raf = requestAnimationFrame(loop); });
+    S._minDt = 15.2; S.raf = requestAnimationFrame(function loop(now) { if (PH4.session() !== S || S.ended) return; if (!window.__NOOPT && S.nextT != null && now < S.nextT - 3) { S.raf = requestAnimationFrame(loop); return; } S.nextT = Math.max((S.nextT == null ? now : S.nextT) + 16.667, now + 4.667); const rd = now - S.last, dt = Math.min(.05, rd / 1000); S.last = now; if (S._govTick && !document.hidden) S._govTick(rd); try { PH4.step(dt); } catch (e) { console.warn(e); } S.raf = requestAnimationFrame(loop); });
     return S;
   };
 

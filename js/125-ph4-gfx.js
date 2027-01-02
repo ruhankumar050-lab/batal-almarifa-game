@@ -78,7 +78,7 @@
 
   /* ---------- Sand: Displacement + محاكاة الانطباع ---------- */
   function buildSand(S, G, radius) {
-    const tier = S.tier, seg = tier >= 2 ? (TOUCH ? 144 : 190) : (tier >= 1 ? 128 : 64), half = radius;
+    const tier = S.lite ? 0 : S.tier, seg = tier >= 2 ? (TOUCH ? 144 : 190) : (tier >= 1 ? 128 : 64), half = radius;
     const geo = new T.PlaneGeometry(half * 2, half * 2, seg, seg); geo.rotateX(-PI / 2);
     const p = geo.attributes.position, n = p.count, base = new Float32Array(n), dent = new Float32Array(n), ao = new Float32Array(n), col = new Float32Array(n * 3), uv = geo.attributes.uv;
     const sol = (S.solids || []).filter(b => !b.roof);
@@ -216,21 +216,21 @@
     const R = S.renderer, sc = S.scene, tier = S.tier, arena = S.map.id === 'arena';
     const G = S.gfx = { report: {}, t: 0, punch: 0, banners: [], flames: [], actors: new Map(), lights: [], scan: 0, };
     const part = (name, fn) => { try { fn(); G.report[name] = 1; } catch (e) { G.report[name] = String(e && e.message || e); console.warn('gfx ' + name, e); } };
-    if (S.tier >= 1) part('shadows', () => { R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; });
+    if (S.tier >= 1 && !S.lite) part('shadows', () => { R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; });
     part('hdri', () => { G.env = hdriEnv(R); sc.environment = G.env.texture; });
     part('golden', () => {
       R.toneMappingExposure = 1.0;
       if (arena) { const old = S.sky.material.map; S.sky.material.map = skyGolden(); old && old.dispose(); sc.fog.color.set('#bd9070'); sc.fog.near = 26; sc.fog.far = 120; }
-      if (!arena) { const d = sc.children.find(l => l.isDirectionalLight && l !== sc.userData.fill); if (d && S.tier >= 1) sunShadow(d, tier, 40); return; }
+      if (!arena) { const d = sc.children.find(l => l.isDirectionalLight && l !== sc.userData.fill); if (d && S.tier >= 1 && !S.lite) sunShadow(d, tier, 40); return; }
       const fill = sc.userData.fill; let sun = null;
       sc.children.forEach(l => { if (l.isHemisphereLight) { l.color.set('#9fb4ee'); l.groundColor.set('#8a5a34'); l.intensity = .85; } else if (l.isDirectionalLight && l !== fill) { if (!sun) sun = l; else { l.color.set('#6f8cff'); l.intensity = .5; } } });
       if (fill) { fill.color.set('#ffe3c4'); fill.intensity = .65; }
       sun.color.set('#ffb065'); sun.intensity = 3.1; sun.position.copy(SUN).multiplyScalar(45); G.sun = sun;
-      if (S.tier >= 1) sunShadow(sun, tier, 17);
+      if (S.tier >= 1 && !S.lite) sunShadow(sun, tier, 17);
     });
     G.dot = softSprite(false); G.smoke = softSprite(true);
     part('particles', () => { G.dust = particles(G, tier >= 2 ? 500 : (tier >= 1 ? 300 : 120), false); G.spark = particles(G, tier >= 1 ? 250 : 80, true); sc.add(G.dust.pts, G.spark.pts); });
-    if (arena) part('materials', () => { S.mapObj.traverse(o => { if (!o.isMesh) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(stoneDetail); if (tier >= 1) o.receiveShadow = true; }); });
+    if (arena) part('materials', () => { S.mapObj.traverse(o => { if (!o.isMesh) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (!S.lite) stoneDetail(m); }); if (tier >= 1) o.receiveShadow = true; }); });
     if (arena) {
       let rad = 21;
       part('measure', () => { const rc = new T.Raycaster(), o = new V3(0, S.ground + .9, 0), d = []; S.mapObj.updateMatrixWorld(true); for (let i = 0; i < 24; i++) { const a = i / 24 * 2 * PI; rc.set(o, new V3(Math.cos(a), 0, Math.sin(a))); const h = rc.intersectObject(S.mapObj, true)[0]; if (h && h.distance > 13) d.push(h.distance); } if (d.length > 6) { d.sort((a, b) => a - b); rad = clamp(d[d.length >> 1] - .3, 17, 30); } G.rad = rad; });
@@ -244,7 +244,7 @@
       part('props', () => {   /* Instancing: أعمدة ومشاعل وحصى */
         G.bronze = new T.MeshStandardMaterial({ color: '#b8863b', metalness: .9, roughness: .32 }); G.poleGeo = new T.CylinderGeometry(.045, .055, 1, 10);
         const n = 8, pr = rad - 2.2, mtx = new T.Matrix4(), q = new T.Quaternion(), one = new V3(1, 1, 1);
-        const marble = new T.MeshStandardMaterial({ color: '#e6d3b3', roughness: .42, envMapIntensity: .9 }); stoneDetail(marble);
+        const marble = new T.MeshStandardMaterial({ color: '#e6d3b3', roughness: .42, envMapIntensity: .9 }); if (!S.lite) stoneDetail(marble);
         const inst = (geo, mat, y, count) => { const m = new T.InstancedMesh(geo, mat, count || n); for (let i = 0; i < n; i++) { const a = (i + .5) / n * 2 * PI; mtx.compose(new V3(Math.cos(a) * pr, S.ground + y, Math.sin(a) * pr), q, one); m.setMatrixAt(i, mtx); } m.castShadow = tier >= 1; m.receiveShadow = tier >= 1; sc.add(m); return m; };
         inst(beveledBox(1.1, .35, 1.1, .07), marble, .17); inst(new T.CylinderGeometry(.3, .38, 2.4, 20, 4), marble, 1.55); inst(beveledBox(.9, .22, .9, .06), marble, 2.86);
         inst(new T.CylinderGeometry(.46, .2, .36, 20, 1, false), G.bronze, 3.15);
@@ -255,12 +255,12 @@
         if (tier >= 2 && !TOUCH) for (let i = 0; i < 4; i++) {   /* الأضواء النقطية على الكمبيوتر بس */ const a = (i * 2 + .5) / n * 2 * PI, l = new T.PointLight('#ff8a32', 14, 13, 1.6); l.position.set(Math.cos(a) * (pr - .5), S.ground + 3.4, Math.sin(a) * (pr - .5)); sc.add(l); G.lights.push(l); }
         /* حصى: Subdivision + Noise */
         const rock = new T.IcosahedronGeometry(1, 2), rp = rock.attributes.position, v = new V3(); for (let i = 0; i < rp.count; i++) { v.fromBufferAttribute(rp, i); v.multiplyScalar(.65 + fbm(v.x * 2 + v.z, v.y * 2, 3) * .75); rp.setXYZ(i, v.x, v.y * .6, v.z); } rock.computeVertexNormals();
-        const N = tier >= 2 ? 420 : (tier >= 1 ? 220 : 80), rocks = new T.InstancedMesh(rock, new T.MeshStandardMaterial({ color: '#a98a66', roughness: .95 }), N), e = new T.Euler(), sv = new V3();
+        const N = S.lite ? 60 : tier >= 2 ? 420 : (tier >= 1 ? 220 : 80), rocks = new T.InstancedMesh(rock, new T.MeshStandardMaterial({ color: '#a98a66', roughness: .95 }), N), e = new T.Euler(), sv = new V3();
         for (let i = 0; i < N; i++) { const a = hash(i, 2) * 2 * PI, r = 9 + Math.sqrt(hash(i, 5)) * (rad - 9.4), s = .025 + Math.pow(hash(i, 9), 3) * .14; q.setFromEuler(e.set(0, hash(i, 3) * 6, hash(i, 4) * .4)); mtx.compose(new V3(Math.cos(a) * r, S.ground + .02 + (r > rad * .7 ? .06 : 0), Math.sin(a) * r), q, sv.setScalar(s)); rocks.setMatrixAt(i, mtx); }
         rocks.castShadow = tier >= 2; rocks.receiveShadow = tier >= 1; sc.add(rocks);
       });
-      part('cloth', () => { G.cloth = clothMat(); const n = tier >= 2 ? 8 : (tier >= 1 ? 6 : 4); for (let i = 0; i < n; i++) { const a = i / n * 2 * PI + (n === 8 ? 0 : PI / 8), r = rad - 2.6; const x = Math.cos(a) * r, z = Math.sin(a) * r; const b = banner(S, G, x, z, Math.atan2(-x, -z), 3.9); for (let k = 0; k < 40; k++) b.update(1 / 30); G.banners.push(b); } });
-      part('fog', () => {   /* Volumetric: طبقات ضباب رملي + أشعة شمس */
+      part('cloth', () => { G.cloth = clothMat(); const n = S.lite ? 4 : tier >= 2 ? 8 : (tier >= 1 ? 6 : 4); for (let i = 0; i < n; i++) { const a = i / n * 2 * PI + (n === 8 ? 0 : PI / 8), r = rad - 2.6; const x = Math.cos(a) * r, z = Math.sin(a) * r; const b = banner(S, G, x, z, Math.atan2(-x, -z), 3.9); for (let k = 0; k < 40; k++) b.update(1 / 30); G.banners.push(b); } });
+      if (!S.lite) part('fog', () => {   /* Volumetric: طبقات ضباب رملي + أشعة شمس */
         G.puffs = []; const n = TOUCH ? 16 : (tier >= 2 ? 34 : (tier >= 1 ? 20 : 8));
         for (let i = 0; i < n; i++) { const a = hash(i, 21) * 2 * PI, r = 13 + hash(i, 22) * (rad - 12), s = new T.Sprite(new T.SpriteMaterial({ map: G.smoke, color: '#f0b985', transparent: true, opacity: .16 + hash(i, 23) * .1, depthWrite: false, rotation: hash(i, 24) * 6 })); s.position.set(Math.cos(a) * r, S.ground + .6 + hash(i, 25) * 1.6, Math.sin(a) * r); const k = 6 + hash(i, 26) * 6; s.scale.set(k, k * .5, 1); sc.add(s); G.puffs.push({ s, a, r, v: .008 + hash(i, 27) * .02, o: s.material.opacity }); }
         if (tier >= 1) { const sh = tex(cnv(64, 256, g => { const im = g.createImageData(64, 256); for (let y = 0; y < 256; y++) for (let x = 0; x < 64; x++) { const a = Math.pow(Math.sin(PI * x / 63), 2) * Math.sin(PI * y / 255) * (.6 + .4 * vnoise(x / 9, y / 60)), i = (y * 64 + x) * 4; im.data[i] = 255; im.data[i + 1] = 196; im.data[i + 2] = 120; im.data[i + 3] = a * 255; } g.putImageData(im, 0, 0); }), true);
@@ -268,7 +268,15 @@
           for (let i = 0; i < 6; i++) { const w = 1.4 + hash(i, 31) * 2, p = new T.Mesh(new T.PlaneGeometry(w, 30), m); p.position.copy(side).multiplyScalar((i - 2.5) * 5.5).addScaledVector(SUN, 9).add(new V3(0, S.ground + 1, -4)); p.quaternion.setFromUnitVectors(new V3(0, 1, 0), SUN); sc.add(p); } }
       });
     }
-    if (tier >= 1) part('post', () => { if (!R.capabilities.isWebGL2) throw new Error('no webgl2'); G.post = makePost(S); });
+    if (tier >= 1 && !S.lite) part('post', () => { if (!R.capabilities.isWebGL2) throw new Error('no webgl2'); G.post = makePost(S); });
+    if (S.lite) part('lite', () => {   /* خامات أرخص للأرضية والمباني (الشخصيات زي ما هي) */
+      const cache = new Map();
+      const cheap = m => { if (!m || !m.isMeshStandardMaterial || Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') || m.metalness > .6) return m; let n = cache.get(m);
+        if (!n) { n = new T.MeshLambertMaterial({ map: m.map, color: m.color, emissive: m.emissive, emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity, vertexColors: m.vertexColors, transparent: m.transparent, opacity: m.opacity, side: m.side, alphaTest: m.alphaTest, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits, depthWrite: m.depthWrite }); cache.set(m, n); } return n; };
+      const skip = new Set((S.enemies || []).concat(S.hero || [], S.mates || []).map(e => e && e.A && e.A.holder));
+      const walk = o => { if (skip.has(o) || o.isSkinnedMesh) return; if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(cheap) : cheap(o.material); o.children.forEach(walk); };
+      walk(sc); sc.children.forEach(l => { if (l.isHemisphereLight) l.intensity *= 1.45; });   /* تعويض إضاءة السما */
+    });
     scanActors(S);
     part('warm', () => {
       if (!S.perf) { R.compile(sc, S.camera); return; }
